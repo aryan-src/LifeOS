@@ -5,7 +5,6 @@ import { Wallet } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils/format';
 import { resolveSemanticCategoryColor } from '@/lib/finances/derived';
 import { Card } from '@/components/ui/card';
-import { Pill } from '@/components/ui/pill';
 import { EmptyState } from '@/components/ui/empty-state';
 
 export interface CategoryOutflowItem {
@@ -22,6 +21,8 @@ export interface WhereDidMoneyGoCardProps {
   categoryBreakdown?: CategoryOutflowItem[];
   subtitle?: string;
   className?: string;
+  selectedCategory?: string;
+  onSelectCategory?: (categoryName: string) => void;
 }
 
 const LINING_NUMS_STYLE: React.CSSProperties = {
@@ -30,10 +31,10 @@ const LINING_NUMS_STYLE: React.CSSProperties = {
 
 export function WhereDidMoneyGoCard({
   currencySymbol = '₹',
-  totalSpent,
   categoryBreakdown,
-  subtitle = 'Categorical outflow breakdown',
   className = '',
+  selectedCategory,
+  onSelectCategory,
 }: WhereDidMoneyGoCardProps) {
   const activeCategories: CategoryOutflowItem[] = (categoryBreakdown || []).filter(
     (c) => c.value > 0
@@ -41,8 +42,6 @@ export function WhereDidMoneyGoCard({
   const hasData = activeCategories.length > 0;
 
   const totalCalculated = activeCategories.reduce((sum, c) => sum + c.value, 0);
-  const displayTotal =
-    typeof totalSpent === 'number' && totalSpent > 0 ? totalSpent : totalCalculated;
 
   const categoriesWithPercent = activeCategories.map((cat, idx) => {
     const rawPercent =
@@ -58,7 +57,6 @@ export function WhereDidMoneyGoCard({
   });
 
   const topListItems = categoriesWithPercent.slice(0, 5);
-  const activeCount = activeCategories.length;
 
   return (
     <Card
@@ -66,103 +64,103 @@ export function WhereDidMoneyGoCard({
       padding="md"
       surface="lowest"
       data-purpose="category-breakdown-card"
-      className={`flex h-full flex-col justify-between ${className}`}
+      className={`flex h-full flex-col justify-start gap-4 ${className}`}
     >
-      <div className="flex flex-1 flex-col justify-between gap-4">
-        <header className="flex items-center justify-between gap-2">
-          <h2 className="font-sans text-headline-sm font-semibold tracking-tight text-on-surface">
-            Categories
-          </h2>
-          {hasData && (
-            <span
-              className="font-mono text-label-sm text-on-surface-variant"
-              style={LINING_NUMS_STYLE}
-            >
-              {activeCount} {activeCount === 1 ? 'category' : 'categories'}
-            </span>
-          )}
-        </header>
+      {/* Header matching revised Figma Categories card */}
+      <header className="flex items-center justify-between gap-2 border-b border-outline-variant/30 pb-3">
+        <h2 className="font-serif text-headline-sm font-semibold tracking-tight text-on-surface">
+          Categories
+        </h2>
+        {selectedCategory && selectedCategory !== 'all' && onSelectCategory && (
+          <button
+            type="button"
+            onClick={() => onSelectCategory('all')}
+            className="font-mono text-label-sm text-secondary hover:underline cursor-pointer"
+          >
+            Clear filter
+          </button>
+        )}
+      </header>
 
-        {!hasData ? (
+      {!hasData ? (
+        <div className="flex flex-1 items-center justify-center">
           <EmptyState
             compact={true}
             icon={<Wallet className="h-5 w-5" />}
             title="No expenses yet"
             description="Recorded expenses will automatically group by category here."
           />
-        ) : (
-          <div className="flex flex-1 flex-col justify-center gap-4">
-            {/* Segmented Horizontal Bar */}
-            <div data-purpose="progress-segmented-bar">
-              <div className="flex h-3 w-full space-x-0.5 overflow-hidden rounded-full bg-surface-container-high p-0.5">
-                {categoriesWithPercent.map((cat, idx) => {
-                  const isFirst = idx === 0;
-                  const isLast = idx === categoriesWithPercent.length - 1;
-                  return (
-                    <div
-                      key={`seg-${idx}-${cat.name}`}
-                      className={`h-full transition-all ${isFirst ? 'rounded-l-full' : ''} ${
-                        isLast ? 'rounded-r-full' : ''
-                      }`}
-                      style={{
-                        width: `${cat.percentage}%`,
-                        backgroundColor: cat.color,
-                      }}
-                      title={`${cat.name}: ${cat.percentage}%`}
-                    />
-                  );
-                })}
-              </div>
-
-              <div
-                className="mt-2 flex items-center justify-between px-0.5 font-mono text-label-sm text-on-surface-variant"
-                style={LINING_NUMS_STYLE}
-              >
-                <span className="font-semibold text-on-surface">
-                  {currencySymbol}
-                  {formatCurrency(displayTotal)} spent
-                </span>
-                <span className="text-outline">
-                  {activeCount} {activeCount === 1 ? 'Category' : 'Categories'} active
-                </span>
-              </div>
-            </div>
-
-            {/* Category Breakdown List */}
-            <ul aria-label="Category Spending Breakdown" className="flex flex-col gap-2">
-              {topListItems.map((cat, idx) => (
-                <li
-                  key={`cat-${idx}-${cat.name}`}
-                  className="flex items-center justify-between rounded-xl border border-outline-variant/40 bg-surface-container-low/70 p-2.5 transition-colors hover:bg-surface-container"
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
+        </div>
+      ) : (
+        <ul
+          aria-label="Category Spending Breakdown"
+          className="flex flex-col justify-start gap-4 py-1"
+        >
+          {topListItems.map((cat, idx) => {
+            const isSelected = selectedCategory === cat.name;
+            const rowInner = (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     <span
                       aria-hidden="true"
-                      className="h-2.5 w-2.5 shrink-0 rounded-sm"
+                      className="h-2 w-2 shrink-0 rounded-full"
                       style={{ backgroundColor: cat.color }}
                     />
                     <span className="truncate font-sans text-body-sm font-medium text-on-surface">
                       {cat.name}
                     </span>
                   </div>
+
                   <div
-                    className="flex shrink-0 items-center gap-3 font-mono text-label-sm"
+                    className="flex shrink-0 items-baseline gap-1 font-mono text-label-sm"
                     style={LINING_NUMS_STYLE}
                   >
-                    <span className="rounded bg-surface-container-high px-1.5 py-0.5 text-on-surface-variant">
-                      {cat.percentage}%
-                    </span>
                     <span className="font-semibold text-on-surface">
-                      {currencySymbol}
-                      {formatCurrency(cat.value)}
+                      {`${currencySymbol}${formatCurrency(cat.value)}`}
+                    </span>
+                    <span className="text-[11px] text-on-surface-variant">
+                      {`(${cat.percentage}%)`}
                     </span>
                   </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+                </div>
+
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container">
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${Math.min(100, Math.max(0, cat.percentage))}%`,
+                      backgroundColor: cat.color,
+                    }}
+                  />
+                </div>
+              </>
+            );
+
+            return (
+              <li key={`cat-${idx}-${cat.name}`}>
+                {onSelectCategory ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onSelectCategory(isSelected ? 'all' : cat.name)
+                    }
+                    className={`flex w-full flex-col gap-1.5 rounded-lg px-1.5 py-1 text-left transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-secondary/10 ring-1 ring-secondary/30'
+                        : 'hover:bg-surface-container-low/80'
+                    }`}
+                  >
+                    {rowInner}
+                  </button>
+                ) : (
+                  <div className="flex flex-col gap-1.5">{rowInner}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </Card>
   );
 }

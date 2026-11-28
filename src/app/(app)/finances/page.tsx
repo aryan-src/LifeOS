@@ -20,7 +20,7 @@ export default async function FinancesPage() {
   ]);
 
   return (
-    <div className="flex flex-col w-full">
+    <div className="flex w-full flex-1 flex-col bg-surface transition-colors">
       <div className="w-full max-w-7xl mx-auto px-space-md sm:px-space-lg lg:px-margin py-space-xl flex flex-col gap-space-xl">
         <FinancesClientView
           initialTransactions={transactions}

@@ -86,7 +86,7 @@ export function computeBudgetUtilization(
   todayDateStr: string
 ): BudgetUtilizationSummary {
   const safeAllowance = Math.max(0, monthlyAllowance);
-  const safeSpent = Math.max(0, spentAmount);
+  const safeSpent = Math.max(0, Math.abs(spentAmount || 0));
   const remainingAmount = Math.max(0, safeAllowance - safeSpent);
   const percentUtilized =
     safeAllowance > 0

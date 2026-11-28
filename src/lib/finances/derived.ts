@@ -114,3 +114,74 @@ export function formatMonthHeading(dateStr: string): string {
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(y, m - 1, 1)));
 }
+
+const SHORT_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const;
+
+/**
+ * Formats YYYY-MM-DD deterministically as "Nov 24, 2026" without timezone drift.
+ */
+export function formatLedgerDate(dateStr: string | null | undefined): string {
+  if (!dateStr) return '';
+  const clean = dateStr.split('T')[0];
+  const parts = clean.split('-');
+  if (parts.length !== 3) return dateStr;
+  const year = parseInt(parts[0], 10);
+  const monthIdx = parseInt(parts[1], 10) - 1;
+  const day = parseInt(parts[2], 10);
+  if (!Number.isFinite(year) || !Number.isFinite(day) || monthIdx < 0 || monthIdx > 11) {
+    return dateStr;
+  }
+  return `${SHORT_MONTHS[monthIdx]} ${day}, ${year}`;
+}
+
+/**
+ * Computes total expenses in the 7 days immediately preceding the current 7-day window.
+ */
+export function computePreviousWeekSpent(
+  transactions: Array<{ date: string; amount: number | string; type?: string }>,
+  currentDate: string
+): number {
+  const parts = currentDate.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return 0;
+  const [y, m, d] = parts;
+  const baseUtc = Date.UTC(y, m - 1, d);
+  const prevEndMs = baseUtc - 7 * 24 * 60 * 60 * 1000;
+  const prevStartMs = baseUtc - 13 * 24 * 60 * 60 * 1000;
+
+  const formatUtc = (ms: number) => {
+    const dt = new Date(ms);
+    const yy = dt.getUTCFullYear();
+    const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getUTCDate()).padStart(2, '0');
+    return `${yy}-${mm}-${dd}`;
+  };
+
+  const prevStartStr = formatUtc(prevStartMs);
+  const prevEndStr = formatUtc(prevEndMs);
+
+  let sum = 0;
+  for (const tx of transactions) {
+    if (!tx || !tx.date) continue;
+    const isExpense =
+      tx.type === 'expense' || (tx.type !== 'income' && Number(tx.amount) < 0);
+    if (!isExpense) continue;
+    const txDate = tx.date.split('T')[0];
+    if (txDate >= prevStartStr && txDate <= prevEndStr) {
+      sum += Math.abs(Number(tx.amount) || 0);
+    }
+  }
+  return Number(sum.toFixed(2));
+}

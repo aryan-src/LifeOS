@@ -56,6 +56,21 @@ describe('Dashboard Derived-Value Helpers', () => {
     expect(critical.tone).toBe('error');
   });
 
+  it('correctly subtracts spent amount from allowance even if spent amount is passed with negative sign', () => {
+    // For ₹15,000 monthly allowance and ₹4,400 spent on Nov 25 (6 days left: 30 - 25 + 1)
+    const resultPositive = computeBudgetUtilization(4400, 15000, '2026-11-25');
+    expect(resultPositive.remainingAmount).toBe(10600);
+    expect(resultPositive.daysLeftInMonth).toBe(6);
+    expect(resultPositive.safeDailyPace).toBe(1766); // floor(10600 / 6)
+    expect(resultPositive.percentUtilized).toBe(29);
+
+    const resultNegative = computeBudgetUtilization(-4400, 15000, '2026-11-25');
+    expect(resultNegative.remainingAmount).toBe(10600);
+    expect(resultNegative.daysLeftInMonth).toBe(6);
+    expect(resultNegative.safeDailyPace).toBe(1766);
+    expect(resultNegative.percentUtilized).toBe(29);
+  });
+
   it('derives real calendar weekday, date, and ISO week from date string', () => {
     const meta = formatCalendarMetaFromDateString('2026-11-18');
     expect(meta.dayName).toBe('Wednesday');

@@ -114,6 +114,30 @@ describe('Zero-Limit State & Math Guards (Clean New User)', () => {
       expect(html).not.toContain('/day safe pace');
     });
 
+    it('renders PocketLedgerCard subtracting spent amount (₹4,400) from monthly allowance (₹15,000)', () => {
+      const html = renderToString(
+        <PocketLedgerCard
+          pocketLedger={{
+            spentAmount: 4400,
+            monthlyAllowance: 15000,
+            remainingAllowance: 10600,
+            allowancePercent: 29,
+            currentMonth: 'Nov',
+          }}
+          todayDateStr="2026-11-25"
+        />
+      );
+
+      expect(html).toContain('10,600');
+      expect(html).toContain('left of');
+      expect(html).toContain('15,000');
+      expect(html).toContain('1,766');
+      expect(html).toContain('/day safe pace');
+      expect(html).toContain('6');
+      expect(html).toContain('d left');
+      expect(html).not.toContain('19,400');
+    });
+
     it('renders ExpensesSummaryRow empty card when monthlyLimit is 0 and hides 75% notch', () => {
       const summary = computeExpensesSummary({
         totalSpent: 0,

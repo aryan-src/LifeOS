@@ -1,4 +1,5 @@
 import React from 'react';
+import { cn } from '@/lib/utils';
 
 export interface PageTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {
   as?: 'h1' | 'h2' | 'h3';
@@ -39,20 +40,30 @@ export function PageTitle({
 }
 
 export interface PageHeaderProps extends React.HTMLAttributes<HTMLElement> {
+  as?: 'div' | 'header';
   children: React.ReactNode;
 }
 
 /**
  * PageHeader provides the standard hairline divider and ~32px bottom spacing
- * below page titles.
+ * below page titles. Renders a transparent container (`div` by default) so
+ * theme navbar `<header>` styles never create a separate band over the page.
  */
-export function PageHeader({ className = '', children, ...props }: PageHeaderProps) {
+export function PageHeader({
+  as: Component = 'div',
+  className = '',
+  children,
+  ...props
+}: PageHeaderProps) {
   return (
-    <header
-      className={`flex flex-col justify-between gap-4 border-b border-outline-variant/40 pb-5 mb-8 sm:flex-row sm:items-end ${className}`}
+    <Component
+      className={cn(
+        'flex w-full shrink-0 flex-col justify-between gap-4 border-b border-outline-variant/40 pb-5 mb-8 sm:flex-row sm:items-end',
+        className
+      )}
       {...props}
     >
       {children}
-    </header>
+    </Component>
   );
 }

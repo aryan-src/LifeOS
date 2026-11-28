@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useTransition, useMemo } from 'react';
+import React, { useState, useTransition, useMemo, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
 import { ExpensesSummaryRow } from './expenses-summary-row';
 import { ExpensesPaceChart } from './expenses-pace-chart';
@@ -18,18 +19,21 @@ import type { Category } from '@/types/database.types';
 import type { ProjectOption } from '@/lib/actions/projects-options';
 import {
   computeExpensesSummary,
+  computePreviousWeekSpent,
   formatMonthHeading,
   resolveSemanticCategoryColor,
 } from '@/lib/finances/derived';
-import { Pill } from '@/components/ui/pill';
-import { PageTitle } from '@/components/ui/page-title';
+import { PageTitle, PageHeader } from '@/components/ui/page-title';
 import {
   AlertTriangle,
   CheckCircle2,
   BarChart2,
   Table as TableIcon,
+  LayoutGrid,
   Plus,
   Calendar,
+  ChevronDown,
+  Settings,
 } from 'lucide-react';
 import { getTodayDate } from '@/lib/utils/date';
 
@@ -74,9 +78,14 @@ export function FinancesClientView({
 }: FinancesClientViewProps) {
   const [transactions, setTransactions] = useState(initialTransactions);
   const [isRecordModalOpen, setIsRecordModalOpen] = useState(false);
+
   const [isChartsVisible, setIsChartsVisible] = useState(true);
   const [activeTab, setActiveTab] = useState<TimeFilterTab>('monthly');
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('table');
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [isMonthMenuOpen, setIsMonthMenuOpen] = useState(false);
+  const monthMenuRef = useRef<HTMLDivElement>(null);
+
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [editingTransaction, setEditingTransaction] =
     useState<TransactionWithRelations | null>(null);
@@ -86,9 +95,45 @@ export function FinancesClientView({
   } | null>(null);
   const [, startTransition] = useTransition();
 
-  React.useEffect(() => {
+  const todayStr = analytics.currentDate || getTodayDate();
+  const currentYearMonth = todayStr.substring(0, 7);
+  const [selectedMonth, setSelectedMonth] = useState<string>(currentYearMonth);
+
+  useEffect(() => {
     setTransactions(initialTransactions);
   }, [initialTransactions]);
+
+  useEffect(() => {
+    setSelectedMonth(currentYearMonth);
+  }, [currentYearMonth]);
+
+  useEffect(() => {
+    if (!isMonthMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (monthMenuRef.current && !monthMenuRef.current.contains(e.target as Node)) {
+        setIsMonthMenuOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMonthMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [isMonthMenuOpen]);
+
+  const availableMonths = useMemo(() => {
+    const months = new Set<string>([currentYearMonth]);
+    for (const t of transactions) {
+      if (t.date && /^\d{4}-\d{2}/.test(t.date)) {
+        months.add(t.date.substring(0, 7));
+      }
+    }
+    return Array.from(months).sort((a, b) => b.localeCompare(a));
+  }, [transactions, currentYearMonth]);
 
   const handleTabChange = (tab: TimeFilterTab) => {
     startTransition(() => {
@@ -136,31 +181,31 @@ export function FinancesClientView({
   };
 
   const monthlyBaseline =
-    analytics.monthlyAllowance > 0 ? analytics.monthlyAllowance : 5000;
+    analytics.monthlyAllowance > 0 ? analytics.monthlyAllowance : 0;
 
-  const todayStr = analytics.currentDate || getTodayDate();
-  const [currentYearStr, currentMonthStr] = todayStr.split('-');
-  const totalDaysInMonth = useMemo(() => {
-    const y = parseInt(currentYearStr || '2026', 10);
-    const m = parseInt(currentMonthStr || '11', 10);
+  const [selectedYearStr, selectedMonthStr] = selectedMonth.split('-');
+  const totalDaysInSelectedMonth = useMemo(() => {
+    const y = parseInt(selectedYearStr || '2026', 10);
+    const m = parseInt(selectedMonthStr || '11', 10);
     return new Date(y, m, 0).getDate() || 30;
-  }, [currentYearStr, currentMonthStr]);
+  }, [selectedYearStr, selectedMonthStr]);
 
   const recordedCyclesCount = useMemo(() => {
     const months = new Set<string>();
-    months.add(todayStr.substring(0, 7));
+    months.add(currentYearMonth);
     for (const t of transactions) {
       if (t.date) {
         months.add(t.date.substring(0, 7));
       }
     }
     return Math.max(1, months.size);
-  }, [transactions, todayStr]);
+  }, [transactions, currentYearMonth]);
 
   const filteredLimit = useMemo(() => {
+    if (monthlyBaseline <= 0) return 0;
     switch (activeTab) {
       case 'today':
-        return Number((monthlyBaseline / totalDaysInMonth).toFixed(2));
+        return Number((monthlyBaseline / totalDaysInSelectedMonth).toFixed(2));
       case 'this_week':
         return Number((monthlyBaseline / 4).toFixed(2));
       case 'monthly':
@@ -170,7 +215,7 @@ export function FinancesClientView({
       default:
         return monthlyBaseline;
     }
-  }, [activeTab, monthlyBaseline, totalDaysInMonth, recordedCyclesCount]);
+  }, [activeTab, monthlyBaseline, totalDaysInSelectedMonth, recordedCyclesCount]);
 
   const filteredTransactions = useMemo(() => {
     if (activeTab === 'all') return transactions;
@@ -192,12 +237,11 @@ export function FinancesClientView({
     }
 
     if (activeTab === 'monthly') {
-      const currentYearMonth = todayStr.substring(0, 7);
-      return transactions.filter((t) => t.date.startsWith(currentYearMonth));
+      return transactions.filter((t) => t.date.startsWith(selectedMonth));
     }
 
     return transactions;
-  }, [transactions, activeTab, todayStr, analytics.weeklyDays]);
+  }, [transactions, activeTab, todayStr, selectedMonth, analytics.weeklyDays]);
 
   const filteredSpent = useMemo(() => {
     return filteredTransactions
@@ -235,28 +279,110 @@ export function FinancesClientView({
         totalSpent: filteredSpent,
         monthlyLimit: filteredLimit,
         currentDate: todayStr,
-        daysLeftOverride: activeTab === 'monthly' ? analytics.daysLeftInMonth : undefined,
+        daysLeftOverride:
+          activeTab === 'monthly'
+            ? selectedMonth === currentYearMonth
+              ? analytics.daysLeftInMonth
+              : 1
+            : undefined,
         weeklyDays: analytics.weeklyDays || [],
       }),
-    [filteredSpent, filteredLimit, todayStr, activeTab, analytics.daysLeftInMonth, analytics.weeklyDays]
+    [
+      filteredSpent,
+      filteredLimit,
+      todayStr,
+      activeTab,
+      selectedMonth,
+      currentYearMonth,
+      analytics.daysLeftInMonth,
+      analytics.weeklyDays,
+    ]
+  );
+
+  const previousWeekTotal = useMemo(
+    () => computePreviousWeekSpent(transactions, todayStr),
+    [transactions, todayStr]
   );
 
   const currencySymbol = analytics.currencySymbol || '₹';
-  const monthHeading = formatMonthHeading(todayStr);
+  const monthHeading = formatMonthHeading(`${selectedMonth}-01`);
+
+  const overviewTitle =
+    activeTab === 'today'
+      ? 'Daily Overview'
+      : activeTab === 'this_week'
+      ? 'Weekly Overview'
+      : activeTab === 'all'
+      ? 'All-Time Overview'
+      : 'Monthly Overview';
 
   return (
-    <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6 pb-8">
-      {/* Expenses Page Header */}
-      <header
-        className="flex flex-col justify-between gap-4 border-b border-outline-variant/40 pb-5 mb-2 sm:flex-row sm:items-end"
+    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 pb-8">
+      {/* Expenses Page Header matching Dashboard hairline header */}
+      <PageHeader
+        className="mb-2 pb-4 sm:flex-col sm:items-stretch md:flex-row md:items-center"
         data-purpose="workspace-header"
       >
         <PageTitle>Expenses</PageTitle>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-outline-variant/40 bg-surface-container-lowest px-3 py-2 text-on-surface shadow-xs">
-            <Calendar className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
-            <span className="font-sans text-body-sm font-medium">{monthHeading}</span>
+          {/* Month / Billing Cycle Selector Dropdown */}
+          <div className="relative" ref={monthMenuRef}>
+            <button
+              type="button"
+              onClick={() => setIsMonthMenuOpen((prev) => !prev)}
+              aria-haspopup="listbox"
+              aria-expanded={isMonthMenuOpen}
+              aria-label="Select billing month"
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-outline-variant/40 bg-surface-container-lowest px-3.5 py-2 text-on-surface shadow-xs transition-colors hover:bg-surface-container-low cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+            >
+              <Calendar className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
+              <span className="font-sans text-body-sm font-medium">{monthHeading}</span>
+              <ChevronDown
+                className={`h-4 w-4 text-on-surface-variant transition-transform ${
+                  isMonthMenuOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {isMonthMenuOpen && (
+              <div
+                role="listbox"
+                aria-label="Available billing months"
+                className="absolute right-0 z-40 mt-1.5 min-w-[190px] rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-1.5 shadow-lg"
+              >
+                {availableMonths.map((ym) => {
+                  const label = formatMonthHeading(`${ym}-01`);
+                  const isActive = ym === selectedMonth && activeTab === 'monthly';
+                  return (
+                    <button
+                      key={ym}
+                      type="button"
+                      role="option"
+                      aria-selected={isActive}
+                      onClick={() => {
+                        setSelectedMonth(ym);
+                        setActiveTab('monthly');
+                        setIsMonthMenuOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-sans text-body-sm transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-secondary/10 font-semibold text-secondary'
+                          : 'text-on-surface hover:bg-surface-container-low'
+                      }`}
+                    >
+                      <span>{label}</span>
+                      {ym === currentYearMonth && (
+                        <span className="font-mono text-[10px] text-on-surface-variant">
+                          Current
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <button
@@ -281,8 +407,17 @@ export function FinancesClientView({
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Add expense</span>
           </button>
+
+          <Link
+            href="/settings"
+            aria-label="Budget settings"
+            title="Budget & allowance settings"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-outline-variant/40 bg-surface-container-lowest text-on-surface-variant shadow-xs transition-colors hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+          >
+            <Settings className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
-      </header>
+      </PageHeader>
 
       {/* Global Error Banner */}
       {errorMessage && (
@@ -301,7 +436,7 @@ export function FinancesClientView({
         </div>
       )}
 
-      {/* Collapsible Stitch Telemetry & Charts */}
+      {/* Collapsible 3-Column Bento Analytics Row (3 / 5 / 4 grid matching Figma) */}
       <AnimatePresence initial={false}>
         {isChartsVisible && (
           <motion.div
@@ -310,28 +445,31 @@ export function FinancesClientView({
             animate={{ opacity: 1, height: 'auto', overflow: 'visible' }}
             exit={{ opacity: 0, height: 0, overflow: 'hidden' }}
             transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-            className="space-y-4"
           >
-            <ExpensesSummaryRow
-              summary={derivedSummary}
-              currencySymbol={currencySymbol}
-            />
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-              <div className="lg:col-span-7">
+            <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
+              <div className="lg:col-span-3">
+                <ExpensesSummaryRow
+                  summary={derivedSummary}
+                  currencySymbol={currencySymbol}
+                  overviewTitle={overviewTitle}
+                />
+              </div>
+              <div className="lg:col-span-5">
                 <ExpensesPaceChart
                   weeklyDays={analytics.weeklyDays || []}
                   safeDailyPace={derivedSummary.safeDailyPace}
                   paceStatusText={derivedSummary.paceStatusText}
                   currencySymbol={currencySymbol}
+                  previousWeekTotal={previousWeekTotal}
                 />
               </div>
-              <div className="lg:col-span-5">
+              <div className="lg:col-span-4">
                 <WhereDidMoneyGoCard
                   currencySymbol={currencySymbol}
                   totalSpent={filteredSpent}
                   categoryBreakdown={filteredCategoryBreakdown}
-                  subtitle={`${monthHeading} categorical outflow`}
+                  selectedCategory={selectedCategory}
+                  onSelectCategory={(cat) => setSelectedCategory(cat)}
                 />
               </div>
             </div>
@@ -339,7 +477,10 @@ export function FinancesClientView({
         )}
       </AnimatePresence>
 
-      {/* Ledger Table or Card Feed */}
+      {/* Distinct Horizontal Partition matching Figma 8:511 */}
+      <hr className="border-t border-outline-variant/40" />
+
+      {/* Monthly Spending Ledger Table or Card Feed */}
       {viewMode === 'table' ? (
         <LedgerTable
           transactions={filteredTransactions}
@@ -356,22 +497,82 @@ export function FinancesClientView({
           onRecordExpense={() => setIsRecordModalOpen(true)}
           analytics={analytics}
           showKpiStrip={false}
+          selectedCategory={selectedCategory}
+          onCategoryChange={setSelectedCategory}
         />
       ) : (
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-sans text-headline-md font-semibold text-on-surface">
-              Expense Feed
-            </h2>
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('table')}
-              className="flex items-center gap-1.5 font-mono text-label-sm text-on-surface-variant transition-colors hover:text-on-surface cursor-pointer"
-            >
-              <TableIcon className="h-4 w-4" aria-hidden="true" />
-              <span>Table view</span>
-            </button>
+        <div className="flex flex-col gap-4 rounded-2xl border border-outline-variant/40 bg-surface-container-lowest p-5 shadow-xs sm:p-6">
+          <div className="flex flex-col justify-between gap-3 border-b border-outline-variant/30 pb-4 sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="font-serif text-headline-md font-semibold tracking-tight text-on-surface">
+                {activeTab === 'monthly'
+                  ? 'This Month’s Log'
+                  : activeTab === 'today'
+                  ? 'Today’s Log'
+                  : activeTab === 'this_week'
+                  ? 'This Week’s Log'
+                  : 'All Transactions'}
+              </h2>
+              <span className="inline-flex items-center rounded-full border border-outline-variant/40 bg-surface-container-low px-2.5 py-0.5 font-mono text-[11px] font-medium text-on-surface-variant">
+                {`${filteredTransactions.length} records`}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div
+                className="inline-flex rounded-lg border border-outline-variant/40 bg-surface-container-low p-0.5"
+                role="tablist"
+                aria-label="Spending timeframe filter"
+              >
+                {[
+                  { id: 'today', label: 'Today' },
+                  { id: 'this_week', label: 'This Week' },
+                  { id: 'monthly', label: 'Monthly' },
+                  { id: 'all', label: 'All Feed' },
+                ].map((tab) => {
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => handleTabChange(tab.id as TimeFilterTab)}
+                      className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-surface-container-lowest font-semibold text-on-surface shadow-2xs'
+                          : 'text-on-surface-variant hover:text-on-surface'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="inline-flex rounded-lg border border-outline-variant/40 bg-surface-container-low p-0.5">
+                <button
+                  type="button"
+                  onClick={() => handleViewModeChange('table')}
+                  title="Table View"
+                  aria-label="Table View"
+                  className="rounded-md p-1.5 text-on-surface-variant transition-colors hover:text-on-surface cursor-pointer"
+                >
+                  <TableIcon className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleViewModeChange('cards')}
+                  title="Grid Cards View"
+                  aria-label="Grid Cards View"
+                  className="rounded-md bg-surface-container-lowest p-1.5 text-on-surface shadow-2xs transition-colors cursor-pointer"
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
           </div>
+
           <StudentExpenseFeed
             transactions={filteredTransactions}
             activeTab={activeTab}
@@ -379,6 +580,8 @@ export function FinancesClientView({
             onDelete={handleDelete}
             onEdit={(tx) => setEditingTransaction(tx)}
             currencySymbol={currencySymbol}
+            selectedCategory={selectedCategory}
+            onCategoryChange={setSelectedCategory}
           />
         </div>
       )}

@@ -30,6 +30,10 @@ export function PocketLedgerCard({
   );
 
   const isLimitSet = monthlyAllowance > 0;
+  const displayRemaining =
+    typeof derived.remainingAmount === 'number'
+      ? derived.remainingAmount
+    : remainingAllowance;
 
   return (
     <Link
@@ -58,7 +62,7 @@ export function PocketLedgerCard({
                 className="font-mono text-numeric-timer font-semibold tracking-tight text-on-surface truncate"
                 style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
               >
-                ₹{Math.round(remainingAllowance).toLocaleString('en-IN')}
+                ₹{Math.round(displayRemaining).toLocaleString('en-IN')}
               </span>
               <span
                 className="font-sans text-body-sm text-on-surface-variant shrink-0"

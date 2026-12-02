@@ -35,31 +35,43 @@ export function DailyStreakCard({
 
   return (
     <Card
-      padding="md"
+      padding="sm"
       surface="lowest"
       className="relative flex flex-col justify-between gap-3 min-w-0"
       data-purpose="daily-streak-card"
     >
-      <div className="flex items-start justify-between gap-2">
-        <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
-          Daily Streak
-        </span>
-        <button
-          type="button"
-          onClick={() => setIsPopoverOpen((prev) => !prev)}
-          aria-expanded={isPopoverOpen}
-          aria-label="Toggle daily streak details"
-          className="cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-        >
-          <Pill tone={badgeTone}>{badgeText}</Pill>
-        </button>
-      </div>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <h2 className="font-sans text-title-md font-semibold tracking-tight text-on-surface">
+            Daily Streak
+          </h2>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setIsPopoverOpen((prev) => !prev)}
+              aria-expanded={isPopoverOpen}
+              aria-label="Toggle daily streak details"
+              className="cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+            >
+              <Pill tone={badgeTone}>{badgeText}</Pill>
+            </button>
 
-      <div className="flex items-baseline justify-between gap-2">
+            {onOpenMilestones && (
+              <button
+                type="button"
+                onClick={onOpenMilestones}
+                className="font-mono text-label-sm text-on-surface-variant hover:text-secondary transition-colors cursor-pointer rounded-md px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+              >
+                Milestones
+              </button>
+            )}
+          </div>
+        </div>
+
         <button
           type="button"
           onClick={() => setIsPopoverOpen((prev) => !prev)}
-          className="group flex items-baseline gap-1.5 text-left cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+          className="group flex shrink-0 items-baseline gap-1.5 border-b border-outline-variant/30 pb-1 text-right cursor-pointer rounded-t-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
         >
           <span
             className="font-mono text-numeric-timer font-semibold tracking-tight text-on-surface transition-colors group-hover:text-secondary"
@@ -71,16 +83,6 @@ export function DailyStreakCard({
             {currentStreak === 1 ? 'day' : 'days'}
           </span>
         </button>
-
-        {onOpenMilestones && (
-          <button
-            type="button"
-            onClick={onOpenMilestones}
-            className="font-mono text-label-sm text-on-surface-variant hover:text-secondary transition-colors cursor-pointer rounded-md px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-          >
-            Milestones
-          </button>
-        )}
       </div>
 
       {/* 7-Day M–S Dot Strip */}
@@ -89,7 +91,7 @@ export function DailyStreakCard({
         onClick={() => setIsPopoverOpen((prev) => !prev)}
         title="Click to view streak breakdown"
         aria-label="Weekly streak progress strip"
-        className="grid grid-cols-7 gap-1 pt-2 border-t border-outline-variant/30 cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+        className="grid grid-cols-7 gap-1 pt-1 cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
       >
         {weekStrip.map((day) => {
           let dotStyle = 'bg-surface-container-highest';
@@ -103,7 +105,7 @@ export function DailyStreakCard({
           }
 
           return (
-            <div key={day.date} className="flex flex-col items-center gap-1">
+            <div key={day.date} className="flex flex-col items-center gap-1.5">
               <span
                 className={`font-mono text-[10px] ${
                   day.isToday
@@ -113,7 +115,7 @@ export function DailyStreakCard({
               >
                 {day.dayLabel}
               </span>
-              <span className={`h-2.5 w-2.5 rounded-full transition-all ${dotStyle}`} />
+              <span className={`h-2 w-2 rounded-full transition-all ${dotStyle}`} />
             </div>
           );
         })}

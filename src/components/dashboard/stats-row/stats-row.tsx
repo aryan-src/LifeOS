@@ -86,9 +86,10 @@ interface StatsRowProps {
   onToggleDevMock?: () => void;
   devForcedTodayMode?: TodayMode | null;
   onChangeDevTodayMode?: (mode: TodayMode | null) => void;
+  hideDevControls?: boolean;
 }
 
-const DEV_MODE_OPTIONS: Array<{ value: TodayMode | null; label: string }> = [
+export const DEV_MODE_OPTIONS: Array<{ value: TodayMode | null; label: string }> = [
   { value: null, label: 'Auto' },
   { value: 'morning', label: 'Morning' },
   { value: 'daytime', label: 'Daytime' },
@@ -103,6 +104,7 @@ export function StatsRow({
   onToggleDevMock,
   devForcedTodayMode = null,
   onChangeDevTodayMode,
+  hideDevControls = false,
 }: StatsRowProps) {
   const isDev = process.env.NODE_ENV !== 'production';
   const [internalDevMock, setInternalDevMock] = useState(false);
@@ -123,10 +125,10 @@ export function StatsRow({
     isDev && isDevMockActive ? buildDevMockDailyLoopData(data) : data;
 
   return (
-    <section className="relative my-1 sm:my-2 shrink-0" data-purpose="wide-focus-ribbon">
+    <section className="relative flex flex-col gap-4 shrink-0 min-w-0" data-purpose="left-telemetry-stack">
       {/* Dev-only Visual Check Controls (strictly disabled in production) */}
-      {isDev && (
-        <div className="flex flex-wrap items-center justify-end gap-1.5 mb-2">
+      {isDev && !hideDevControls && (
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
           {onChangeDevTodayMode && (
             <div className="inline-flex items-center rounded-lg border border-dashed border-outline-variant p-0.5 text-[10px] font-mono">
               <span className="px-1.5 text-outline">Today:</span>
@@ -158,27 +160,25 @@ export function StatsRow({
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {/* Card 1: Life Score */}
+      {/* Row 1: Life Score & Time Focused side by side */}
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-4 items-stretch">
         <LifeScoreCard lifeScore={activeData.lifeScore} />
-
-        {/* Card 2: Daily Streak */}
-        <DailyStreakCard
-          streakState={activeData.streakState}
-          weekStrip={activeData.weekStrip}
-          onOpenQuickCapture={onOpenQuickCapture}
-          onOpenMilestones={onOpenMilestones}
-        />
-
-        {/* Card 3: Time Focused */}
         <TimeFocusedCard timeFocused={activeData.timeFocused} />
-
-        {/* Card 4: Pocket Ledger */}
-        <PocketLedgerCard
-          pocketLedger={activeData.pocketLedger}
-          todayDateStr={activeData.todayDateStr}
-        />
       </div>
+
+      {/* Row 2: Daily Streak spanning same width as row above */}
+      <DailyStreakCard
+        streakState={activeData.streakState}
+        weekStrip={activeData.weekStrip}
+        onOpenQuickCapture={onOpenQuickCapture}
+        onOpenMilestones={onOpenMilestones}
+      />
+
+      {/* Temporarily retained in Step 2 until moved inside Expenses card in Step 4 */}
+      <PocketLedgerCard
+        pocketLedger={activeData.pocketLedger}
+        todayDateStr={activeData.todayDateStr}
+      />
     </section>
   );
 }

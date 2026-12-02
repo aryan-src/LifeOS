@@ -58,7 +58,10 @@ export function DaytimeState({
     incompleteTasks[0] ||
     null;
 
-  const displayTasks = tasks.slice(0, 4);
+  const remainingTasks = topPriorityTask
+    ? tasks.filter((t) => t.id !== topPriorityTask.id)
+    : tasks;
+  const displayTasks = remainingTasks.slice(0, 4);
   const isTimerLive =
     activeTimer !== null &&
     (activeTimer.status === 'running' ||
@@ -71,15 +74,28 @@ export function DaytimeState({
   };
 
   return (
-    <div className="flex-1 flex flex-col justify-between gap-4">
+    <div className="flex-1 flex flex-col justify-between gap-5">
       <div className="flex flex-col gap-4">
         {/* Top Priority Focus Launch Panel */}
-        <div className="rounded-xl border border-outline-variant/40 bg-surface-container-low p-4">
-          <span className="mb-1 block font-mono text-label-sm uppercase tracking-[0.08em] text-on-tertiary-container">
-            Top Priority
-          </span>
+        <div className="rounded-xl border border-outline-variant/40 bg-surface-container-low p-4 sm:p-5">
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-tertiary-container">
+              Top Priority
+            </span>
+            {topPriorityTask && (
+              <button
+                type="button"
+                onClick={() => onToggleTask(topPriorityTask.id)}
+                aria-label={`Mark ${topPriorityTask.title} as complete`}
+                title="Mark top priority complete"
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-outline-variant/70 text-transparent transition-colors hover:border-secondary hover:bg-secondary/10 hover:text-secondary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+              >
+                <Check className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
+              </button>
+            )}
+          </div>
 
-          <p className="mb-3 font-sans text-headline-sm font-semibold leading-snug tracking-tight text-on-surface">
+          <p className="mb-3.5 font-sans text-headline-sm font-semibold leading-snug tracking-tight text-on-surface">
             {isTimerLive && activeTimer.taskTitle
               ? activeTimer.taskTitle
               : topPriorityTask
@@ -177,152 +193,7 @@ export function DaytimeState({
           )}
         </div>
 
-        {/* Daily Minimum Checklist (2 of 3 required) */}
-        <div>
-          <div className="mb-2 flex items-center justify-between">
-            <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
-              Daily minimum
-            </span>
-            <span
-              className={`font-mono text-label-sm font-medium ${
-                checklist.isQualified ? 'text-secondary' : 'text-on-surface-variant'
-              }`}
-              style={LINING_NUMS_STYLE}
-            >
-              {checklist.isQualified
-                ? `${checklist.completedCount}/3 · streak safe`
-                : `${checklist.completedCount}/${checklist.totalRequired} required for streak`}
-            </span>
-          </div>
-
-          <div className="space-y-1.5">
-            {/* 1. Focus Session */}
-            <div
-              className={`flex items-center justify-between rounded-lg border px-2.5 py-2 ${
-                checklist.hasFocusSession
-                  ? 'border-outline-variant/30 bg-surface-container-low/70'
-                  : 'border-dashed border-outline-variant/60 bg-surface-container-lowest'
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <span
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                    checklist.hasFocusSession
-                      ? 'bg-secondary text-on-secondary'
-                      : 'border border-outline-variant'
-                  }`}
-                >
-                  {checklist.hasFocusSession && (
-                    <Check className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" />
-                  )}
-                </span>
-                <span
-                  className={`font-sans text-body-sm ${
-                    checklist.hasFocusSession
-                      ? 'text-outline line-through'
-                      : 'font-medium text-on-surface'
-                  }`}
-                >
-                  1 focus session
-                </span>
-              </div>
-              <span
-                className={`font-mono text-label-sm ${
-                  checklist.hasFocusSession ? 'text-secondary' : 'text-outline'
-                }`}
-              >
-                {checklist.hasFocusSession ? 'Done' : 'Pending'}
-              </span>
-            </div>
-
-            {/* 2. Habit Done */}
-            <div
-              className={`flex items-center justify-between rounded-lg border px-2.5 py-2 ${
-                checklist.hasHabitCompleted
-                  ? 'border-outline-variant/30 bg-surface-container-low/70'
-                  : 'border-dashed border-outline-variant/60 bg-surface-container-lowest'
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <span
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                    checklist.hasHabitCompleted
-                      ? 'bg-secondary text-on-secondary'
-                      : 'border border-outline-variant'
-                  }`}
-                >
-                  {checklist.hasHabitCompleted && (
-                    <Check className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" />
-                  )}
-                </span>
-                <span
-                  className={`font-sans text-body-sm ${
-                    checklist.hasHabitCompleted
-                      ? 'text-outline line-through'
-                      : 'font-medium text-on-surface'
-                  }`}
-                >
-                  1 habit done
-                </span>
-              </div>
-              {checklist.hasHabitCompleted ? (
-                <span className="font-mono text-label-sm text-secondary">Done</span>
-              ) : (
-                <Link
-                  href="/habits"
-                  className="font-mono text-label-sm font-medium text-secondary hover:underline"
-                >
-                  Check off
-                </Link>
-              )}
-            </div>
-
-            {/* 3. Expense Logged */}
-            <div
-              className={`flex items-center justify-between rounded-lg border px-2.5 py-2 ${
-                checklist.hasExpenseLogged
-                  ? 'border-outline-variant/30 bg-surface-container-low/70'
-                  : 'border-dashed border-outline-variant/60 bg-surface-container-lowest'
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <span
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                    checklist.hasExpenseLogged
-                      ? 'bg-secondary text-on-secondary'
-                      : 'border border-outline-variant'
-                  }`}
-                >
-                  {checklist.hasExpenseLogged && (
-                    <Check className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" />
-                  )}
-                </span>
-                <span
-                  className={`font-sans text-body-sm ${
-                    checklist.hasExpenseLogged
-                      ? 'text-outline line-through'
-                      : 'font-medium text-on-surface'
-                  }`}
-                >
-                  1 expense logged
-                </span>
-              </div>
-              {checklist.hasExpenseLogged ? (
-                <span className="font-mono text-label-sm text-secondary">Done</span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => onOpenQuickCapture?.('Expense: ')}
-                  className="font-mono text-label-sm font-medium text-secondary hover:underline cursor-pointer"
-                >
-                  Log now
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Focus Queue */}
+        {/* Focus Queue (excludes featured Top Priority task) */}
         <div>
           <div className="mb-2 flex items-center justify-between">
             <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
@@ -338,24 +209,23 @@ export function DaytimeState({
             </button>
           </div>
 
-          {displayTasks.length === 0 ? (
+          {tasks.length === 0 ? (
             <EmptyState compact={true} title="Your focus queue is clear." />
+          ) : displayTasks.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-outline-variant/50 bg-surface-container-low/40 px-3.5 py-3 text-center font-sans text-body-xs text-on-surface-variant">
+              No other tasks queued for today.
+            </div>
           ) : (
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               {displayTasks.map((task, idx) => {
-                const isSelected = topPriorityTask?.id === task.id;
                 const sequence = String(idx + 1).padStart(2, '0');
                 return (
                   <div
                     key={task.id}
                     onClick={() => onSelectTask(task.id)}
-                    className={`flex items-center justify-between gap-2.5 rounded-xl border p-2.5 transition-colors cursor-pointer ${
-                      isSelected && !task.is_completed
-                        ? 'border-secondary/35 bg-secondary/10'
-                        : 'border-outline-variant/40 bg-surface-container-low/70 hover:bg-surface-container-low'
-                    }`}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-outline-variant/40 bg-surface-container-low/70 px-3.5 py-2.5 transition-colors hover:bg-surface-container-low cursor-pointer"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center gap-3 min-w-0">
                       <button
                         type="button"
                         onClick={(e) => {
@@ -366,23 +236,17 @@ export function DaytimeState({
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
                           task.is_completed
                             ? 'bg-secondary text-on-secondary'
-                            : isSelected
-                            ? 'bg-secondary/15 text-secondary'
                             : 'border border-outline-variant text-transparent hover:border-secondary'
                         }`}
                       >
                         {task.is_completed ? (
                           <Check className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
-                        ) : isSelected ? (
-                          <Play className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
                         ) : null}
                       </button>
                       <p
-                        className={`truncate font-sans text-body-sm ${
+                        className={`font-sans text-body-sm leading-snug break-words ${
                           task.is_completed
                             ? 'text-outline line-through'
-                            : isSelected
-                            ? 'font-semibold text-on-surface'
                             : 'font-medium text-on-surface'
                         }`}
                       >
@@ -390,9 +254,7 @@ export function DaytimeState({
                       </p>
                     </div>
                     <span
-                      className={`font-mono text-label-sm shrink-0 ${
-                        isSelected && !task.is_completed ? 'text-secondary font-semibold' : 'text-outline'
-                      }`}
+                      className="font-mono text-label-sm shrink-0 text-outline"
                       style={LINING_NUMS_STYLE}
                     >
                       {sequence}
@@ -405,13 +267,160 @@ export function DaytimeState({
         </div>
       </div>
 
-      {/* Insight Footer */}
-      {focusInsight.hasEnoughData && focusInsight.insightText && (
-        <div className="flex shrink-0 items-center gap-2 border-t border-outline-variant/30 pt-3 text-on-surface-variant">
-          <Lightbulb className="h-4 w-4 shrink-0 text-on-tertiary-container" aria-hidden="true" />
-          <span className="font-sans text-body-sm">{focusInsight.insightText}</span>
+      {/* Bottom Zone: Daily Minimum Checklist (2 of 3 required) + Insight Footer */}
+      <div className="mt-auto flex flex-col gap-3 pt-2">
+        <div className="border-t border-outline-variant/30 pt-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
+              Daily minimum
+            </span>
+            <span
+              className={`font-mono text-label-sm font-medium ${
+                checklist.isQualified ? 'text-secondary' : 'text-on-surface-variant'
+              }`}
+              style={LINING_NUMS_STYLE}
+            >
+              {checklist.isQualified
+                ? `${checklist.completedCount}/3 · streak safe`
+                : `${checklist.completedCount}/${checklist.totalRequired} required for streak`}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {/* 1. Focus Session */}
+            <div
+              className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 ${
+                checklist.hasFocusSession
+                  ? 'border-outline-variant/30 bg-surface-container-low/70'
+                  : 'border-dashed border-outline-variant/60 bg-surface-container-lowest'
+              }`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
+                    checklist.hasFocusSession
+                      ? 'bg-secondary text-on-secondary'
+                      : 'border border-outline-variant'
+                  }`}
+                >
+                  {checklist.hasFocusSession && (
+                    <Check className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" />
+                  )}
+                </span>
+                <span
+                  className={`font-sans text-body-xs leading-tight ${
+                    checklist.hasFocusSession
+                      ? 'text-outline line-through'
+                      : 'font-medium text-on-surface'
+                  }`}
+                >
+                  1 focus session
+                </span>
+              </div>
+              <span
+                className={`shrink-0 font-mono text-[11px] ${
+                  checklist.hasFocusSession ? 'text-secondary' : 'text-outline'
+                }`}
+              >
+                {checklist.hasFocusSession ? 'Done' : 'Pending'}
+              </span>
+            </div>
+
+            {/* 2. Habit Done */}
+            <div
+              className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 ${
+                checklist.hasHabitCompleted
+                  ? 'border-outline-variant/30 bg-surface-container-low/70'
+                  : 'border-dashed border-outline-variant/60 bg-surface-container-lowest'
+              }`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
+                    checklist.hasHabitCompleted
+                      ? 'bg-secondary text-on-secondary'
+                      : 'border border-outline-variant'
+                  }`}
+                >
+                  {checklist.hasHabitCompleted && (
+                    <Check className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" />
+                  )}
+                </span>
+                <span
+                  className={`font-sans text-body-xs leading-tight ${
+                    checklist.hasHabitCompleted
+                      ? 'text-outline line-through'
+                      : 'font-medium text-on-surface'
+                  }`}
+                >
+                  1 habit done
+                </span>
+              </div>
+              {checklist.hasHabitCompleted ? (
+                <span className="shrink-0 font-mono text-[11px] text-secondary">Done</span>
+              ) : (
+                <Link
+                  href="/habits"
+                  className="shrink-0 font-mono text-[11px] font-medium text-secondary hover:underline"
+                >
+                  Check off
+                </Link>
+              )}
+            </div>
+
+            {/* 3. Expense Logged */}
+            <div
+              className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 ${
+                checklist.hasExpenseLogged
+                  ? 'border-outline-variant/30 bg-surface-container-low/70'
+                  : 'border-dashed border-outline-variant/60 bg-surface-container-lowest'
+              }`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
+                    checklist.hasExpenseLogged
+                      ? 'bg-secondary text-on-secondary'
+                      : 'border border-outline-variant'
+                  }`}
+                >
+                  {checklist.hasExpenseLogged && (
+                    <Check className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" />
+                  )}
+                </span>
+                <span
+                  className={`font-sans text-body-xs leading-tight ${
+                    checklist.hasExpenseLogged
+                      ? 'text-outline line-through'
+                      : 'font-medium text-on-surface'
+                  }`}
+                >
+                  1 expense logged
+                </span>
+              </div>
+              {checklist.hasExpenseLogged ? (
+                <span className="shrink-0 font-mono text-[11px] text-secondary">Done</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onOpenQuickCapture?.('Expense: ')}
+                  className="shrink-0 font-mono text-[11px] font-medium text-secondary hover:underline cursor-pointer"
+                >
+                  Log now
+                </button>
+              )}
+            </div>
+          </div>
         </div>
-      )}
+
+        {/* Insight Footer */}
+        {focusInsight.hasEnoughData && focusInsight.insightText && (
+          <div className="flex shrink-0 items-center gap-2 border-t border-outline-variant/30 pt-3 text-on-surface-variant">
+            <Lightbulb className="h-4 w-4 shrink-0 text-on-tertiary-container" aria-hidden="true" />
+            <span className="font-sans text-body-sm">{focusInsight.insightText}</span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -41,13 +41,13 @@ export function DashboardRightColumn({
   const recentIdeas = notes.slice(0, 2);
 
   return (
-    <div className="lg:col-span-3 space-y-6 min-w-0">
+    <>
       {/* Assignments Card */}
       <Card
         as="article"
         padding="md"
         surface="lowest"
-        className="flex flex-col justify-between gap-3"
+        className="flex h-full flex-col justify-between gap-3 min-w-0"
         data-purpose="submissions-card"
       >
         <div className="flex items-center justify-between border-b border-outline-variant/30 pb-3">
@@ -103,7 +103,8 @@ export function DashboardRightColumn({
         as="article"
         padding="md"
         surface="lowest"
-        className="flex flex-col justify-between gap-3"
+        className="flex h-full flex-col justify-between gap-3 min-w-0"
+        data-purpose="projects-card"
       >
         <div className="flex items-center justify-between border-b border-outline-variant/30 pb-3">
           <div className="flex items-center gap-2">
@@ -234,6 +235,6 @@ export function DashboardRightColumn({
           </span>
         </button>
       </Card>
-    </div>
+    </>
   );
 }

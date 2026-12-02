@@ -16,26 +16,17 @@ export function LifeScoreCard({ lifeScore }: LifeScoreCardProps) {
   const hasDelta = typeof delta === 'number' && delta !== 0;
 
   const deltaText = `${isPositive ? '+' : ''}${delta} vs yesterday`;
-  const statusLabel =
-    lifeScore.total >= 70
-      ? 'Strong rhythm'
-      : lifeScore.total >= 40
-      ? 'Building momentum'
-      : lifeScore.total > 0
-      ? 'Starting today'
-      : 'Fresh start';
-
   return (
     <Card
-      padding="md"
+      padding="sm"
       surface="lowest"
-      className="flex flex-col justify-between gap-3 min-w-0"
+      className="flex h-full flex-col justify-between gap-3 min-w-0"
       data-purpose="life-score-card"
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
+        <h2 className="font-sans text-title-md font-semibold tracking-tight text-on-surface">
           Life Score
-        </span>
+        </h2>
         {hasDelta && (
           <Pill tone={isPositive ? 'secondary' : 'tertiary'}>
             {deltaText}
@@ -58,17 +49,13 @@ export function LifeScoreCard({ lifeScore }: LifeScoreCardProps) {
         </span>
       </div>
 
-      <div className="space-y-2">
+      <div className="pt-0.5">
         <ProgressBar
           value={lifeScore.total}
           tone="secondary"
           size="xs"
           label="Life Score"
         />
-        <div className="flex items-center justify-between text-body-sm text-on-surface-variant">
-          <span className="font-mono text-label-sm text-outline">Daily index</span>
-          <span className="font-mono text-label-sm text-secondary">{statusLabel}</span>
-        </div>
       </div>
     </Card>
   );

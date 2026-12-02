@@ -136,8 +136,8 @@ export function TodayCard({
       data-today-mode={effectiveMode}
     >
       {/* Header */}
-      <div className="mb-4 flex shrink-0 items-center justify-between border-b border-outline-variant/30 pb-3">
-        <h2 className="font-sans text-headline-sm font-semibold tracking-tight text-on-surface">
+      <div className="mb-4 flex shrink-0 items-center justify-between gap-2">
+        <h2 className="font-sans text-title-md font-semibold tracking-tight text-on-surface">
           Today
         </h2>
 

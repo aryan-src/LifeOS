@@ -11,7 +11,7 @@ import type { FinancialAnalytics } from '@/lib/actions/finances';
 import { toggleTask, type TaskWithProject } from '@/lib/actions/tasks';
 import type { DailyLoopDashboardData } from '@/lib/actions/daily-loop';
 import type { TodayMode } from '@/lib/daily-loop/types';
-import { StatsRow, buildDevMockDailyLoopData } from './stats-row/stats-row';
+import { StatsRow, DEV_MODE_OPTIONS, buildDevMockDailyLoopData } from './stats-row/stats-row';
 import { StreakMilestonesModal } from './stats-row/streak-milestones-modal';
 import { TimezoneSync } from './timezone-sync';
 import { TodayCard } from './today-card/today-card';
@@ -20,7 +20,6 @@ import type { FinishedTodayItem } from './today-card/evening-state';
 import { DashboardExpensesCard } from './dashboard-expenses-card';
 import { DashboardHabitsCard } from './dashboard-habits-card';
 import { DashboardRightColumn } from './dashboard-right-column';
-import { Pill } from '@/components/ui/pill';
 import { PageHeader } from '@/components/ui/page-title';
 import { daysBetweenDateStrings } from '@/lib/daily-loop/business-logic';
 import { formatCalendarMetaFromDateString } from '@/lib/daily-loop/dashboard-derived';
@@ -325,38 +324,66 @@ export function Variant3DashboardView({
           {/* Automatic Client Timezone Sync */}
           <TimezoneSync isTimezoneNull={effectiveDailyLoop.isTimezoneNull} />
 
-          {/* 2. Four Stitch Telemetry Stat Cards */}
-          <StatsRow
-            data={effectiveDailyLoop}
-            onOpenQuickCapture={openQuickCapture}
-            onOpenMilestones={onOpenMilestones ?? (() => setIsMilestonesOpen(true))}
-            isDevMockActive={isDevMockActive}
-            onToggleDevMock={() => setIsDevMockActive((prev) => !prev)}
-            devForcedTodayMode={devForcedTodayMode}
-            onChangeDevTodayMode={setDevForcedTodayMode}
-          />
+          {/* Dev-only Visual Check Controls (strictly disabled in production) */}
+          {isDev && (
+            <div className="flex flex-wrap items-center justify-end gap-1.5 -mt-2">
+              <div className="inline-flex items-center rounded-lg border border-dashed border-outline-variant p-0.5 text-[10px] font-mono">
+                <span className="px-1.5 text-outline">Today:</span>
+                {DEV_MODE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    onClick={() => setDevForcedTodayMode(opt.value)}
+                    className={`px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
+                      devForcedTodayMode === opt.value
+                        ? 'bg-primary text-on-primary font-semibold'
+                        : 'text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
 
-          {/* 3. Three-Column Editorial Workspace (4 / 5 / 3 grid distribution) */}
+              <button
+                type="button"
+                onClick={() => setIsDevMockActive((prev) => !prev)}
+                className="text-[10px] font-mono px-2 py-0.5 rounded-lg border border-dashed border-outline-variant text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
+                title="Development-only visual check: toggle mock data numbers vs real database values"
+              >
+                Dev Mock: {isDevMockActive ? 'ON (72 Life / 12D / 2h10m)' : 'OFF (Real DB)'}
+              </button>
+            </div>
+          )}
+
+          {/* 2. Upper Two-Column Grid: Left (Telemetry + Expenses) & Right (Stretched Today Card) */}
           <section
-            className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-h-0"
-            data-purpose="2x2-bento-matrix"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch min-h-0"
+            data-purpose="dashboard-upper-grid"
           >
-            {/* Left Column: Expenses & Habits (4 cols) */}
-            <div className="lg:col-span-4 space-y-6 min-w-0">
-              <DashboardExpensesCard
-                financialAnalytics={financialAnalytics}
-                currentMonth={currentMonth}
+            {/* Left Column: Life Score + Time Focused, Daily Streak, Expenses */}
+            <div className="lg:col-span-5 xl:col-span-4 flex flex-col gap-4 min-w-0">
+              <StatsRow
+                data={effectiveDailyLoop}
                 onOpenQuickCapture={openQuickCapture}
+                onOpenMilestones={onOpenMilestones ?? (() => setIsMilestonesOpen(true))}
+                isDevMockActive={isDevMockActive}
+                onToggleDevMock={() => setIsDevMockActive((prev) => !prev)}
+                devForcedTodayMode={devForcedTodayMode}
+                onChangeDevTodayMode={setDevForcedTodayMode}
+                hideDevControls={true}
               />
-              <DashboardHabitsCard
-                habits={localHabits}
-                weekStrip={effectiveDailyLoop.weekStrip}
-                onToggleHabitDay={handleToggleHabitDay}
-              />
+              <div className="flex-1 flex flex-col min-w-0">
+                <DashboardExpensesCard
+                  financialAnalytics={financialAnalytics}
+                  currentMonth={currentMonth}
+                  onOpenQuickCapture={openQuickCapture}
+                />
+              </div>
             </div>
 
-            {/* Center Column: Time-Aware Today Card (5 cols) */}
-            <div className="lg:col-span-5 space-y-6 min-w-0">
+            {/* Right Column: Time-Aware Today Card stretching to match Left Column bottom */}
+            <div className="lg:col-span-7 xl:col-span-8 flex flex-col min-w-0">
               <TodayCard
                 initialMode={activeTodayLoopData.todayMode}
                 userTimezone={activeTodayLoopData.userTimezone}
@@ -373,8 +400,18 @@ export function Variant3DashboardView({
                 onOpenQuickCapture={openQuickCapture}
               />
             </div>
+          </section>
 
-            {/* Right Column: Assignments, Projects & Ideas (3 cols) */}
+          {/* 3. Bottom Four Equal-Width, Equal-Height Cards: Habits, Assignments, Projects, Ideas */}
+          <section
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 items-stretch min-h-0"
+            data-purpose="dashboard-bottom-band"
+          >
+            <DashboardHabitsCard
+              habits={localHabits}
+              weekStrip={effectiveDailyLoop.weekStrip}
+              onToggleHabitDay={handleToggleHabitDay}
+            />
             <DashboardRightColumn
               assignments={initialAssignments}
               projects={initialProjects}

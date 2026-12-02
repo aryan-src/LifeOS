@@ -49,7 +49,10 @@ export function MorningState({
     incompleteTasks[0] ||
     null;
 
-  const displayTasks = tasks.slice(0, 4);
+  const remainingTasks = topPriorityTask
+    ? tasks.filter((t) => t.id !== topPriorityTask.id)
+    : tasks;
+  const displayTasks = remainingTasks.slice(0, 4);
   const isTimerLive =
     activeTimer !== null &&
     (activeTimer.status === 'running' ||
@@ -60,14 +63,27 @@ export function MorningState({
     <div className="flex-1 flex flex-col justify-between gap-4">
       <div className="flex flex-col gap-4">
         {/* Top Priority Panel */}
-        <div className="rounded-xl border border-outline-variant/40 bg-surface-container-low p-4">
-          <div className="flex items-center justify-between mb-1.5">
+        <div className="rounded-xl border border-outline-variant/40 bg-surface-container-low p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2 mb-1.5">
             <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-tertiary-container">
               Top Priority
             </span>
-            <span className="font-sans text-body-sm text-on-surface-variant">
-              Ready for today?
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="font-sans text-body-sm text-on-surface-variant">
+                Ready for today?
+              </span>
+              {topPriorityTask && (
+                <button
+                  type="button"
+                  onClick={() => onToggleTask(topPriorityTask.id)}
+                  aria-label={`Mark ${topPriorityTask.title} as complete`}
+                  title="Mark top priority complete"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-outline-variant/70 text-transparent transition-colors hover:border-secondary hover:bg-secondary/10 hover:text-secondary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+                >
+                  <Check className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
+                </button>
+              )}
+            </div>
           </div>
 
           <p className="font-sans text-headline-sm font-semibold text-on-surface tracking-tight mb-3 leading-snug">
@@ -170,7 +186,7 @@ export function MorningState({
             </div>
           </div>
 
-          {displayTasks.length === 0 ? (
+          {tasks.length === 0 ? (
             <EmptyState
               compact={true}
               title="No tasks scheduled for today yet."
@@ -184,19 +200,18 @@ export function MorningState({
                 </button>
               }
             />
+          ) : displayTasks.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-outline-variant/50 bg-surface-container-low/40 px-3.5 py-3 text-center font-sans text-body-xs text-on-surface-variant">
+              No other tasks scheduled for today.
+            </div>
           ) : (
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               {displayTasks.map((task) => {
-                const isSelected = topPriorityTask?.id === task.id;
                 return (
                   <div
                     key={task.id}
                     onClick={() => onSelectTask(task.id)}
-                    className={`flex items-center justify-between gap-2.5 rounded-xl border p-2.5 transition-colors cursor-pointer ${
-                      isSelected && !task.is_completed
-                        ? 'border-secondary/35 bg-secondary/10'
-                        : 'border-outline-variant/40 bg-surface-container-low/70 hover:bg-surface-container-low'
-                    }`}
+                    className="flex items-center justify-between gap-2.5 rounded-xl border border-outline-variant/40 bg-surface-container-low/70 px-3.5 py-2.5 transition-colors hover:bg-surface-container-low cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <button
@@ -209,23 +224,17 @@ export function MorningState({
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
                           task.is_completed
                             ? 'bg-secondary text-on-secondary'
-                            : isSelected
-                            ? 'bg-secondary/15 text-secondary'
                             : 'border border-outline-variant text-transparent hover:border-secondary'
                         }`}
                       >
                         {task.is_completed ? (
                           <Check className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
-                        ) : isSelected ? (
-                          <Play className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
                         ) : null}
                       </button>
                       <p
-                        className={`truncate font-sans text-body-sm ${
+                        className={`font-sans text-body-sm leading-snug break-words ${
                           task.is_completed
                             ? 'text-outline line-through'
-                            : isSelected
-                            ? 'font-semibold text-on-surface'
                             : 'font-medium text-on-surface'
                         }`}
                       >

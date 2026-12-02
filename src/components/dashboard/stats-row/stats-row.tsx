@@ -160,7 +160,7 @@ export function StatsRow({
       )}
 
       {/* Row 1: Life Score & Time Focused side by side */}
-      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 lg:min-h-[clamp(82px,11.4dvh,112px)] items-stretch">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 lg:min-h-[clamp(76px,11.2dvh,104px)] items-stretch">
         <LifeScoreCard lifeScore={activeData.lifeScore} />
         <TimeFocusedCard timeFocused={activeData.timeFocused} />
       </div>

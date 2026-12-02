@@ -30,7 +30,7 @@ export function TimeFocusedCard({ timeFocused }: TimeFocusedCardProps) {
         padding="none"
         surface="lowest"
         interactive={true}
-        className="flex h-full flex-col justify-between gap-1.5 p-3 lg:px-4 lg:py-[clamp(10px,1.6dvh,15px)] min-w-0 !border-outline-variant"
+        className="flex h-full flex-col justify-between gap-1 p-3 lg:px-4 lg:py-[clamp(8px,1.4dvh,15px)] min-w-0 overflow-hidden !border-outline-variant"
         data-purpose="time-focused-card"
       >
         <div className="flex items-start justify-between gap-2">

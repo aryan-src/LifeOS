@@ -8,11 +8,11 @@ export default function DashboardLoading() {
       data-purpose="dashboard-stage"
     >
       <div
-        className="flex flex-1 min-h-0 w-full flex-col p-3 md:p-4 lg:px-6 lg:py-[clamp(8px,1.25dvh,14px)] animate-pulse"
+        className="flex flex-1 min-h-0 w-full flex-col p-3 md:p-4 lg:px-6 lg:py-[clamp(6px,1.1dvh,12px)] animate-pulse"
         data-purpose="dashboard-viewport-container"
       >
         <div
-          className="flex flex-1 min-h-0 flex-col gap-2.5 lg:gap-[clamp(8px,1.2dvh,12px)] min-w-0 pb-0"
+          className="flex flex-1 min-h-0 flex-col gap-2.5 lg:gap-[clamp(6px,1.05dvh,12px)] min-w-0 pb-0"
           data-purpose="dashboard-workspace"
         >
           {/* Header Skeleton (no bottom hairline on dashboard) */}
@@ -32,12 +32,12 @@ export default function DashboardLoading() {
               data-purpose="left-telemetry-stack"
             >
               {/* Life Score + Time Focused */}
-              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 lg:min-h-[clamp(82px,11.4dvh,112px)] shrink-0 items-stretch">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 lg:min-h-[clamp(76px,11.2dvh,104px)] shrink-0 items-stretch">
                 {(['life-score-card', 'time-focused-card'] as const).map((purpose) => (
                   <div
                     key={purpose}
                     data-purpose={purpose}
-                    className="flex h-full flex-col justify-between gap-1.5 rounded-2xl border border-outline-variant bg-surface-container-lowest p-3 lg:px-4 lg:py-[clamp(10px,1.6dvh,15px)]"
+                    className="flex h-full flex-col justify-between gap-1 rounded-2xl border border-outline-variant bg-surface-container-lowest p-3 lg:px-4 lg:py-[clamp(8px,1.4dvh,15px)]"
                   >
                     <div className="h-3.5 w-20 rounded bg-surface-container" />
                     <div className="h-7 w-20 rounded-lg bg-surface-container" />
@@ -49,7 +49,7 @@ export default function DashboardLoading() {
               {/* Daily Streak */}
               <div
                 data-purpose="daily-streak-card"
-                className="flex shrink-0 flex-col justify-between gap-2 rounded-2xl border border-outline-variant bg-surface-container-lowest p-3 lg:px-4 lg:py-[clamp(10px,1.6dvh,15px)] lg:min-h-[clamp(100px,14dvh,132px)]"
+                className="flex shrink-0 flex-col justify-between gap-1.5 rounded-2xl border border-outline-variant bg-surface-container-lowest p-3 lg:px-4 lg:py-[clamp(8px,1.4dvh,15px)] lg:min-h-[clamp(90px,13.6dvh,126px)]"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -81,7 +81,7 @@ export default function DashboardLoading() {
               {/* Expenses + Compact 1-Line Pocket Money */}
               <div
                 data-purpose="pocket-money-card"
-                className="flex flex-1 min-h-0 flex-col justify-between gap-2 rounded-[20px] border border-outline-variant bg-surface-container-lowest p-3 lg:px-4 lg:py-[clamp(10px,1.6dvh,16px)]"
+                className="flex flex-1 min-h-0 flex-col justify-between gap-1.5 lg:gap-[clamp(6px,1dvh,10px)] rounded-[20px] border border-outline-variant bg-surface-container-lowest p-3 lg:px-4 lg:py-[clamp(8px,1.4dvh,15px)]"
               >
                 <div className="flex shrink-0 items-center justify-between gap-2">
                   <div className="h-4 w-20 rounded bg-surface-container" />
@@ -92,12 +92,12 @@ export default function DashboardLoading() {
                 </div>
 
                 <div className="flex flex-1 min-h-0 flex-col sm:flex-row items-center justify-between gap-3 lg:gap-4">
-                  <div className="h-[clamp(86px,13.8dvh,128px)] w-[clamp(86px,13.8dvh,128px)] shrink-0 rounded-full border-[10px] border-surface-container bg-transparent" />
-                  <div className="flex-1 w-full flex flex-col justify-center gap-[clamp(6px,1dvh,10px)]">
+                  <div className="h-[clamp(72px,13dvh,128px)] w-[clamp(72px,13dvh,128px)] shrink-0 rounded-full border-[10px] border-surface-container bg-transparent" />
+                  <div className="flex-1 w-full flex flex-col justify-center gap-[clamp(4px,0.9dvh,10px)]">
                     {[0, 1, 2].map((idx) => (
                       <div
                         key={idx}
-                        className="h-9 w-full rounded-full border border-outline-variant bg-background"
+                        className="h-8 w-full rounded-full border border-outline-variant bg-background"
                       />
                     ))}
                   </div>
@@ -114,9 +114,9 @@ export default function DashboardLoading() {
             <div className="lg:col-span-8 flex flex-col min-h-0 min-w-0">
               <div
                 data-purpose="today-card"
-                className="flex h-full min-h-0 flex-1 flex-col justify-between p-3.5 lg:px-[clamp(16px,2vw,26px)] lg:py-[clamp(14px,2.2dvh,22px)] rounded-2xl border border-outline-variant bg-surface-container-lowest"
+                className="flex h-full min-h-0 flex-1 flex-col justify-between p-3.5 lg:px-[clamp(16px,2vw,26px)] lg:py-[clamp(10px,2dvh,22px)] rounded-2xl border border-outline-variant bg-surface-container-lowest"
               >
-                <div className="flex flex-1 min-h-0 flex-col gap-2.5 lg:gap-[clamp(8px,1.25dvh,14px)]">
+                <div className="flex flex-1 min-h-0 flex-col gap-2 lg:gap-[clamp(6px,1.15dvh,14px)]">
                   <div className="flex shrink-0 items-center justify-between">
                     <div className="h-5 w-16 rounded bg-surface-container" />
                     <div className="h-[25px] w-20 rounded-full border border-outline-variant bg-surface-container" />
@@ -124,7 +124,7 @@ export default function DashboardLoading() {
 
                   <div
                     data-purpose="today-featured-block"
-                    className="shrink-0 rounded-xl border border-outline-variant bg-surface-container p-3 lg:px-4 lg:py-[clamp(10px,1.5dvh,15px)] space-y-2"
+                    className="shrink-0 rounded-xl border border-outline-variant bg-surface-container p-3 lg:px-4 lg:py-[clamp(8px,1.4dvh,15px)] space-y-2"
                   >
                     <div className="h-3 w-20 rounded bg-surface-container-high" />
                     <div className="h-5 w-72 max-w-full rounded bg-surface-container-high" />
@@ -139,12 +139,12 @@ export default function DashboardLoading() {
                       <div className="h-3 w-20 rounded bg-surface-container" />
                       <div className="h-3 w-16 rounded bg-surface-container" />
                     </div>
-                    <div className="flex-1 min-h-0 space-y-2 lg:space-y-[clamp(6px,1.15dvh,11px)]">
+                    <div className="flex-1 min-h-0 space-y-1.5 lg:space-y-[clamp(5px,1.05dvh,11px)]">
                       {[0, 1, 2].map((idx) => (
                         <div
                           key={idx}
                           data-purpose="today-task-row"
-                          className="h-[38px] lg:h-[clamp(34px,4.4dvh,42px)] w-full rounded-xl border border-outline-variant bg-background"
+                          className="h-[34px] lg:h-[clamp(32px,4.3dvh,42px)] w-full rounded-xl border border-outline-variant bg-background"
                         />
                       ))}
                     </div>
@@ -166,7 +166,7 @@ export default function DashboardLoading() {
 
           {/* Bottom 4 Equal-Width, Equal-Height Cards */}
           <section
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 lg:gap-[clamp(10px,0.9vw,12px)] items-stretch shrink-0 min-h-0 lg:h-[clamp(176px,27.5dvh,252px)]"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 lg:gap-[clamp(10px,0.9vw,12px)] items-stretch shrink-0 min-h-0 lg:h-[clamp(170px,calc(43dvh-140px),252px)]"
             data-purpose="dashboard-bottom-band"
           >
             {(['habits-card', 'submissions-card', 'projects-card', 'projects-ideas-card'] as const).map(
@@ -176,7 +176,7 @@ export default function DashboardLoading() {
                   data-purpose={purpose}
                   className="flex h-full flex-col overflow-hidden rounded-3xl border border-outline-variant bg-surface-container-lowest"
                 >
-                  <div className="flex h-11 lg:h-[clamp(38px,5.3dvh,48px)] shrink-0 items-center justify-between border-b border-outline-variant/60 bg-surface-container-lowest px-4">
+                  <div className="flex h-11 lg:h-[clamp(36px,5.1dvh,48px)] shrink-0 items-center justify-between border-b border-outline-variant/60 bg-surface-container-lowest px-4">
                     <div className="h-4 w-24 rounded bg-surface-container" />
                     <div className="h-5 w-5 rounded-full border border-outline-variant bg-surface-container-lowest" />
                   </div>

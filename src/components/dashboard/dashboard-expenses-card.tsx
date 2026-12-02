@@ -103,7 +103,7 @@ export function DashboardExpensesCard({
       as="article"
       padding="none"
       surface="lowest"
-      className={`flex h-full min-h-0 flex-1 flex-col justify-between gap-2 p-3 lg:px-4 lg:py-[clamp(10px,1.6dvh,16px)] min-w-0 !border-outline-variant overflow-y-auto ${className}`}
+      className={`flex h-full min-h-0 flex-1 flex-col justify-between gap-1.5 lg:gap-[clamp(6px,1dvh,10px)] p-3 lg:px-4 lg:py-[clamp(8px,1.4dvh,15px)] min-w-0 !border-outline-variant overflow-y-auto ${className}`}
       data-purpose="pocket-money-card"
     >
       {/* Header: Title on left + monthly total & circular "+" button on right */}
@@ -154,7 +154,7 @@ export function DashboardExpensesCard({
           {/* Thick Semantic Donut with Empty Center */}
           <div className="relative flex items-center justify-center shrink-0">
             <svg
-              className="h-[clamp(86px,13.8dvh,128px)] w-[clamp(86px,13.8dvh,128px)] -rotate-90"
+              className="h-[clamp(72px,13dvh,128px)] w-[clamp(72px,13dvh,128px)] -rotate-90"
               viewBox="0 0 128 128"
               fill="none"
               aria-hidden="true"
@@ -191,7 +191,7 @@ export function DashboardExpensesCard({
             className="flex-1 w-full min-w-0 min-h-0 max-h-full overflow-y-auto pr-0.5"
             data-purpose="expenses-category-list"
           >
-            <div className="flex flex-col justify-center gap-[clamp(6px,1dvh,10px)]">
+            <div className="flex flex-col justify-center gap-[clamp(4px,0.9dvh,10px)]">
               {categories.map((cat) => (
                 <button
                   key={cat.key}
@@ -201,7 +201,7 @@ export function DashboardExpensesCard({
                       cat.key === 'other-aggregated' ? 'Expense: ' : `Expense ${cat.name}: `
                     )
                   }
-                  className="flex w-full min-w-0 items-center justify-between gap-2 rounded-full border border-outline-variant bg-background px-3 py-[clamp(5px,1dvh,9px)] text-left transition-colors hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+                  className="flex w-full min-w-0 items-center justify-between gap-2 rounded-full border border-outline-variant bg-background px-3 py-[clamp(4px,0.85dvh,8.5px)] text-left transition-colors hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span

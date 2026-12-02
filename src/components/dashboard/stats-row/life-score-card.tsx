@@ -20,15 +20,18 @@ export function LifeScoreCard({ lifeScore }: LifeScoreCardProps) {
     <Card
       padding="none"
       surface="lowest"
-      className="flex h-full flex-col justify-between gap-1.5 p-3 lg:px-4 lg:py-[clamp(10px,1.6dvh,15px)] min-w-0 !border-outline-variant"
+      className="flex h-full flex-col justify-between gap-1 p-3 lg:px-4 lg:py-[clamp(8px,1.4dvh,15px)] min-w-0 overflow-hidden !border-outline-variant"
       data-purpose="life-score-card"
     >
-      <div className="flex items-start justify-between gap-2">
-        <h2 className="font-sans text-title-md font-semibold !text-[clamp(12px,1.45dvh,14px)] !leading-tight tracking-tight text-on-surface">
+      <div className="flex flex-wrap items-center justify-between gap-1 min-w-0">
+        <h2 className="font-sans text-title-md font-semibold !text-[clamp(12px,1.45dvh,14px)] !leading-tight tracking-tight text-on-surface shrink-0 whitespace-nowrap">
           Life Score
         </h2>
         {hasDelta && (
-          <Pill tone={isPositive ? 'secondary' : 'tertiary'}>
+          <Pill
+            tone={isPositive ? 'secondary' : 'tertiary'}
+            className="!px-1.5 !py-0 !text-[9.5px] !normal-case !tracking-tight shrink-0 max-w-full truncate"
+          >
             {deltaText}
           </Pill>
         )}

@@ -74,11 +74,11 @@ export function DaytimeState({
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col justify-between gap-2">
-      <div className="flex flex-1 min-h-0 flex-col gap-2.5 lg:gap-[clamp(8px,1.25dvh,14px)]">
+    <div className="flex-1 min-h-0 flex flex-col justify-between gap-1.5">
+      <div className="flex flex-1 min-h-0 flex-col gap-2 lg:gap-[clamp(6px,1.15dvh,14px)]">
         {/* Top Priority Focus Launch Panel */}
         <div
-          className="shrink-0 rounded-xl border border-outline-variant bg-surface-container p-3 lg:px-4 lg:py-[clamp(10px,1.5dvh,15px)]"
+          className="shrink-0 rounded-xl border border-outline-variant bg-surface-container p-3 lg:px-4 lg:py-[clamp(8px,1.4dvh,15px)]"
           data-purpose="today-featured-block"
         >
           <div className="mb-0.5 flex items-center justify-between gap-2">
@@ -223,7 +223,7 @@ export function DaytimeState({
             </div>
           ) : (
             <div
-              className="flex-1 min-h-0 overflow-y-auto space-y-2 lg:space-y-[clamp(6px,1.15dvh,11px)] pr-0.5"
+              className="flex-1 min-h-0 overflow-y-auto space-y-1.5 lg:space-y-[clamp(5px,1.05dvh,11px)] pr-0.5"
               data-purpose="today-focus-queue-list"
             >
               {displayTasks.map((task, idx) => {
@@ -233,7 +233,7 @@ export function DaytimeState({
                     key={task.id}
                     onClick={() => onSelectTask(task.id)}
                     data-purpose="today-task-row"
-                    className="flex min-h-[38px] lg:min-h-[clamp(34px,4.4dvh,42px)] items-center justify-between gap-2.5 rounded-xl border border-outline-variant bg-background px-4 py-1.5 transition-colors hover:bg-surface-container cursor-pointer"
+                    className="flex min-h-[34px] lg:min-h-[clamp(32px,4.3dvh,42px)] items-center justify-between gap-2.5 rounded-xl border border-outline-variant bg-background px-4 py-1 transition-colors hover:bg-surface-container cursor-pointer"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <button

@@ -33,7 +33,7 @@ export function DashboardHabitsCard({
       data-purpose="habits-card"
     >
       {/* Zone 1: Header Strip */}
-      <div className="flex h-11 lg:h-[clamp(38px,5.3dvh,48px)] shrink-0 items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-lowest px-4">
+      <div className="flex h-11 lg:h-[clamp(36px,5.1dvh,48px)] shrink-0 items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-lowest px-4">
         <div className="flex items-center gap-2 min-w-0">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-outline" aria-hidden="true" />
           <h2 className="font-sans text-title-md font-semibold !text-[clamp(13px,1.6dvh,15px)] tracking-tight text-on-surface">

@@ -64,7 +64,7 @@ export function MorningState({
       <div className="flex flex-1 min-h-0 flex-col gap-2">
         {/* Top Priority Panel */}
         <div
-          className="shrink-0 rounded-xl border border-outline-variant bg-surface-container p-3 lg:px-4 lg:py-[clamp(10px,1.5dvh,15px)]"
+          className="shrink-0 rounded-xl border border-outline-variant bg-surface-container p-3 lg:px-4 lg:py-[clamp(8px,1.4dvh,15px)]"
           data-purpose="today-featured-block"
         >
           <div className="flex items-center justify-between gap-2 mb-0.5">

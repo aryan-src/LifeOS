@@ -37,7 +37,7 @@ export function DailyStreakCard({
     <Card
       padding="none"
       surface="lowest"
-      className="relative flex flex-col justify-between gap-2 p-3 lg:px-4 lg:py-[clamp(10px,1.6dvh,15px)] lg:min-h-[clamp(100px,14dvh,132px)] min-w-0 !border-outline-variant"
+      className="relative flex flex-col justify-between gap-1.5 p-3 lg:px-4 lg:py-[clamp(8px,1.4dvh,15px)] lg:min-h-[clamp(90px,13.6dvh,126px)] min-w-0 !border-outline-variant"
       data-purpose="daily-streak-card"
     >
       {/* Single Compact Top Row: Title + "0 of 2 today" pill + Milestones on left, Day count + short bar on right */}

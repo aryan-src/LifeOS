@@ -21,7 +21,7 @@ import { DashboardExpensesCard } from './dashboard-expenses-card';
 import { DashboardHabitsCard } from './dashboard-habits-card';
 import { DashboardRightColumn } from './dashboard-right-column';
 import { Pill } from '@/components/ui/pill';
-import { PageTitle } from '@/components/ui/page-title';
+import { PageHeader } from '@/components/ui/page-title';
 import { daysBetweenDateStrings } from '@/lib/daily-loop/business-logic';
 import { formatCalendarMetaFromDateString } from '@/lib/daily-loop/dashboard-derived';
 
@@ -307,7 +307,7 @@ export function Variant3DashboardView({
       data-purpose="dashboard-stage"
     >
       <div
-        className="flex w-full flex-1 flex-col bg-surface p-2.5 md:p-3.5 lg:p-4 transition-colors"
+        className="flex w-full flex-1 flex-col p-2.5 md:p-3.5 lg:p-4 transition-colors"
         data-purpose="dashboard-viewport-container"
       >
         <div
@@ -315,14 +315,12 @@ export function Variant3DashboardView({
           data-purpose="dashboard-workspace"
         >
           {/* 1. Greeting & Real Date Header */}
-          <header className="flex w-full shrink-0 flex-col justify-between gap-2 border-b border-surface-container-high/60 pb-4 mb-2 sm:flex-row sm:items-baseline">
-            <PageTitle isDashboardGreeting>
-              {greetingTime}, {firstName}
-            </PageTitle>
-            <div className="font-mono text-label-sm text-on-surface-variant">
-              {resolvedDayName}, {resolvedDateFormatted}
-            </div>
-          </header>
+          <PageHeader
+            title={`${greetingTime}, ${firstName}`}
+            isDashboardGreeting
+            subtitle={`${resolvedDayName}, ${resolvedDateFormatted}`}
+            align="baseline"
+          />
 
           {/* Automatic Client Timezone Sync */}
           <TimezoneSync isTimezoneNull={effectiveDailyLoop.isTimezoneNull} />

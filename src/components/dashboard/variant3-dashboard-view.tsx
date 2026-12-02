@@ -11,7 +11,7 @@ import type { FinancialAnalytics } from '@/lib/actions/finances';
 import { toggleTask, type TaskWithProject } from '@/lib/actions/tasks';
 import type { DailyLoopDashboardData } from '@/lib/actions/daily-loop';
 import type { TodayMode } from '@/lib/daily-loop/types';
-import { StatsRow, DEV_MODE_OPTIONS, buildDevMockDailyLoopData } from './stats-row/stats-row';
+import { StatsRow } from './stats-row/stats-row';
 import { StreakMilestonesModal } from './stats-row/streak-milestones-modal';
 import { TimezoneSync } from './timezone-sync';
 import { TodayCard } from './today-card/today-card';
@@ -37,6 +37,7 @@ interface Variant3DashboardProps {
   financialAnalytics?: FinancialAnalytics | null;
   todayTasks?: TaskWithProject[];
   dailyLoopData?: DailyLoopDashboardData | null;
+  forcedTodayMode?: TodayMode | null;
   onOpenMilestones?: () => void;
 }
 
@@ -53,6 +54,7 @@ export function Variant3DashboardView({
   financialAnalytics = null,
   todayTasks = [],
   dailyLoopData = null,
+  forcedTodayMode = null,
   onOpenMilestones,
 }: Variant3DashboardProps) {
   const openQuickCapture = useUIStore((s) => s.openQuickCapture);
@@ -125,27 +127,15 @@ export function Variant3DashboardView({
     todayExpenseAmount: 0,
   };
 
-  const isDev = process.env.NODE_ENV !== 'production';
-  const [isDevMockActive, setIsDevMockActive] = useState(false);
-  const [devForcedTodayMode, setDevForcedTodayMode] = useState<TodayMode | null>(null);
   const [isMilestonesOpen, setIsMilestonesOpen] = useState(false);
 
   const effectiveDailyLoop = dailyLoopData || defaultDailyLoopData;
-  const activeTodayLoopData =
-    isDev && isDevMockActive
-      ? buildDevMockDailyLoopData(effectiveDailyLoop)
-      : effectiveDailyLoop;
 
   const setTimerTimezone = useFocusTimerStore((s) => s.setUserTimezone);
-  const setTimerDevMock = useFocusTimerStore((s) => s.setDevMockActive);
 
   useEffect(() => {
     setTimerTimezone(effectiveDailyLoop.userTimezone);
   }, [effectiveDailyLoop.userTimezone, setTimerTimezone]);
-
-  useEffect(() => {
-    setTimerDevMock(isDev && isDevMockActive);
-  }, [isDev, isDevMockActive, setTimerDevMock]);
 
   // Habits Matrix state
   const [localHabits, setLocalHabits] = useState(initialHabits);
@@ -209,20 +199,7 @@ export function Variant3DashboardView({
     );
   }, [todayTasks]);
 
-  const [mockTasks, setMockTasks] = useState<TodayTaskItem[]>([
-    { id: 'dev-mock-1', title: 'Revise OS Ch. 4 (Virtual Memory)', is_completed: false },
-    { id: 'dev-mock-2', title: 'Prepare Product Architecture RFC doc', is_completed: false },
-    { id: 'dev-mock-3', title: 'Review PRs & design tokens', is_completed: false },
-  ]);
-
   const handleToggleTask = async (taskId: string) => {
-    if (isDev && isDevMockActive && taskId.startsWith('dev-mock-')) {
-      setMockTasks((prev) =>
-        prev.map((t) => (t.id === taskId ? { ...t, is_completed: !t.is_completed } : t))
-      );
-      return;
-    }
-
     const target = localTasks.find((t) => t.id === taskId);
     if (!target) return;
     const nextCompleted = !target.is_completed;
@@ -241,62 +218,46 @@ export function Variant3DashboardView({
     }
   };
 
-  const effectiveTodayTasks: TodayTaskItem[] =
-    isDev && isDevMockActive ? mockTasks : localTasks;
-
   const pendingAssignments = (initialAssignments || []).filter(
     (a) => a.status !== 'graded' && a.status !== 'submitted'
   );
 
-  const deadlines48hCount =
-    isDev && isDevMockActive
-      ? 2
-      : pendingAssignments.filter((a) => {
-          if (!a.due_date) return false;
-          const dueDay = a.due_date.slice(0, 10);
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDay)) return false;
-          const diffDays = daysBetweenDateStrings(effectiveDailyLoop.todayDateStr, dueDay);
-          return diffDays >= 0 && diffDays <= 2;
-        }).length;
+  const deadlines48hCount = pendingAssignments.filter((a) => {
+    if (!a.due_date) return false;
+    const dueDay = a.due_date.slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDay)) return false;
+    const diffDays = daysBetweenDateStrings(effectiveDailyLoop.todayDateStr, dueDay);
+    return diffDays >= 0 && diffDays <= 2;
+  }).length;
 
-  const pendingHabitsCount =
-    isDev && isDevMockActive
-      ? 3
-      : localHabits.filter((h) => !h.is_completed_today).length;
+  const pendingHabitsCount = localHabits.filter((h) => !h.is_completed_today).length;
 
-  const finishedTodayItems: FinishedTodayItem[] =
-    isDev && isDevMockActive
+  const finishedTodayItems: FinishedTodayItem[] = [
+    ...localTasks
+      .filter((t) => t.is_completed)
+      .map((t) => ({ id: `task-${t.id}`, title: t.title, meta: 'Task' })),
+    ...localHabits
+      .filter((h) => h.is_completed_today)
+      .map((h) => ({ id: `habit-${h.id}`, title: h.title, meta: 'Habit' })),
+    ...(effectiveDailyLoop.timeFocused.minutes > 0
       ? [
-          { id: 'mock-fin-1', title: 'Revise OS Ch. 4 (Virtual Memory)', meta: '2h 10m' },
-          { id: 'mock-fin-2', title: 'Morning Sunlight & Walk', meta: 'Habit' },
-          { id: 'mock-fin-3', title: 'Logged daily expenses', meta: '₹840' },
+          {
+            id: 'focus-today',
+            title: 'Focus session',
+            meta: effectiveDailyLoop.timeFocused.formattedTime,
+          },
         ]
-      : [
-          ...localTasks
-            .filter((t) => t.is_completed)
-            .map((t) => ({ id: `task-${t.id}`, title: t.title, meta: 'Task' })),
-          ...localHabits
-            .filter((h) => h.is_completed_today)
-            .map((h) => ({ id: `habit-${h.id}`, title: h.title, meta: 'Habit' })),
-          ...(effectiveDailyLoop.timeFocused.minutes > 0
-            ? [
-                {
-                  id: 'focus-today',
-                  title: 'Focus session',
-                  meta: effectiveDailyLoop.timeFocused.formattedTime,
-                },
-              ]
-            : []),
-          ...(effectiveDailyLoop.todayExpenseAmount > 0
-            ? [
-                {
-                  id: 'expense-today',
-                  title: 'Logged daily expenses',
-                  meta: `₹${Math.round(effectiveDailyLoop.todayExpenseAmount).toLocaleString('en-IN')}`,
-                },
-              ]
-            : []),
-        ];
+      : []),
+    ...(effectiveDailyLoop.todayExpenseAmount > 0
+      ? [
+          {
+            id: 'expense-today',
+            title: 'Logged daily expenses',
+            meta: `₹${Math.round(effectiveDailyLoop.todayExpenseAmount).toLocaleString('en-IN')}`,
+          },
+        ]
+      : []),
+  ];
 
   const firstName = displayName.split(' ')[0] || 'Student';
 
@@ -324,38 +285,6 @@ export function Variant3DashboardView({
           {/* Automatic Client Timezone Sync */}
           <TimezoneSync isTimezoneNull={effectiveDailyLoop.isTimezoneNull} />
 
-          {/* Dev-only Visual Check Controls (strictly disabled in production) */}
-          {isDev && (
-            <div className="flex flex-wrap items-center justify-end gap-1.5 -mt-2">
-              <div className="inline-flex items-center rounded-lg border border-dashed border-outline-variant p-0.5 text-[10px] font-mono">
-                <span className="px-1.5 text-outline">Today:</span>
-                {DEV_MODE_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.label}
-                    type="button"
-                    onClick={() => setDevForcedTodayMode(opt.value)}
-                    className={`px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
-                      devForcedTodayMode === opt.value
-                        ? 'bg-primary text-on-primary font-semibold'
-                        : 'text-on-surface-variant hover:text-on-surface'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setIsDevMockActive((prev) => !prev)}
-                className="text-[10px] font-mono px-2 py-0.5 rounded-lg border border-dashed border-outline-variant text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
-                title="Development-only visual check: toggle mock data numbers vs real database values"
-              >
-                Dev Mock: {isDevMockActive ? 'ON (72 Life / 12D / 2h10m)' : 'OFF (Real DB)'}
-              </button>
-            </div>
-          )}
-
           {/* 2. Upper Two-Column Grid: Left (Telemetry + Expenses) & Right (Stretched Today Card) */}
           <section
             className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch min-h-0"
@@ -367,10 +296,6 @@ export function Variant3DashboardView({
                 data={effectiveDailyLoop}
                 onOpenQuickCapture={openQuickCapture}
                 onOpenMilestones={onOpenMilestones ?? (() => setIsMilestonesOpen(true))}
-                isDevMockActive={isDevMockActive}
-                onToggleDevMock={() => setIsDevMockActive((prev) => !prev)}
-                devForcedTodayMode={devForcedTodayMode}
-                onChangeDevTodayMode={setDevForcedTodayMode}
                 hideDevControls={true}
               />
               <div className="flex-1 flex flex-col min-w-0">
@@ -378,8 +303,8 @@ export function Variant3DashboardView({
                   financialAnalytics={financialAnalytics}
                   currentMonth={currentMonth}
                   onOpenQuickCapture={openQuickCapture}
-                  pocketLedger={activeTodayLoopData.pocketLedger}
-                  todayDateStr={activeTodayLoopData.todayDateStr}
+                  pocketLedger={effectiveDailyLoop.pocketLedger}
+                  todayDateStr={effectiveDailyLoop.todayDateStr}
                   className="flex-1"
                 />
               </div>
@@ -388,17 +313,16 @@ export function Variant3DashboardView({
             {/* Right Column: Time-Aware Today Card stretching to match Left Column bottom */}
             <div className="lg:col-span-7 xl:col-span-8 flex flex-col min-w-0">
               <TodayCard
-                initialMode={activeTodayLoopData.todayMode}
-                userTimezone={activeTodayLoopData.userTimezone}
-                forcedMode={isDev ? devForcedTodayMode : null}
-                tasks={effectiveTodayTasks}
+                initialMode={effectiveDailyLoop.todayMode}
+                userTimezone={effectiveDailyLoop.userTimezone}
+                forcedMode={forcedTodayMode}
+                tasks={localTasks}
                 deadlines48hCount={deadlines48hCount}
                 pendingHabitsCount={pendingHabitsCount}
-                streakState={activeTodayLoopData.streakState}
-                focusInsight={activeTodayLoopData.focusInsight}
-                initialCheckIn={activeTodayLoopData.todayCheckIn}
+                streakState={effectiveDailyLoop.streakState}
+                focusInsight={effectiveDailyLoop.focusInsight}
+                initialCheckIn={effectiveDailyLoop.todayCheckIn}
                 finishedTodayItems={finishedTodayItems}
-                isDevMockActive={isDev && isDevMockActive}
                 onToggleTask={handleToggleTask}
                 onOpenQuickCapture={openQuickCapture}
               />
@@ -428,7 +352,7 @@ export function Variant3DashboardView({
       <StreakMilestonesModal
         open={isMilestonesOpen}
         onClose={() => setIsMilestonesOpen(false)}
-        streakState={activeTodayLoopData.streakState}
+        streakState={effectiveDailyLoop.streakState}
       />
     </div>
   );

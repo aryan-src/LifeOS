@@ -103,7 +103,7 @@ export function StatsRow({
   onToggleDevMock,
   devForcedTodayMode = null,
   onChangeDevTodayMode,
-  hideDevControls = false,
+  hideDevControls = true,
 }: StatsRowProps) {
   const isDev = process.env.NODE_ENV !== 'production';
   const [internalDevMock, setInternalDevMock] = useState(false);

@@ -140,11 +140,11 @@ export function EveningState({
   const { currentStreak, isTodayQualified, streakPreview } = streakState;
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col justify-between gap-2.5">
-      <div className="flex flex-1 min-h-0 flex-col gap-2.5 overflow-y-auto pr-0.5">
+    <div className="flex flex-1 flex-col justify-between gap-4">
+      <div className="flex flex-col gap-3">
         {/* Heading Prompt */}
         <div className="flex shrink-0 flex-col gap-0.5">
-          <h3 className="font-sans text-headline-sm sm:text-headline-md font-semibold tracking-tight text-on-surface">
+          <h3 className="font-sans text-headline-sm font-semibold tracking-tight text-on-surface">
             How was today?
           </h3>
           <p className="font-sans text-body-xs sm:text-body-sm text-on-surface-variant">
@@ -154,7 +154,7 @@ export function EveningState({
 
         {/* 5-Mood Selector */}
         <div
-          className="flex shrink-0 items-center justify-between rounded-xl border border-outline-variant bg-surface-container px-2.5 py-1.5"
+          className="flex shrink-0 items-center justify-between rounded-xl border border-outline-variant bg-surface-container px-2.5 py-2"
           role="radiogroup"
           aria-label="Today's mood rating"
           data-purpose="today-featured-block"
@@ -186,8 +186,8 @@ export function EveningState({
         </div>
 
         {/* What You Finished Today */}
-        <div className="flex flex-1 min-h-0 flex-col">
-          <div className="mb-1.5 flex shrink-0 items-center justify-between">
+        <div className="flex flex-col gap-2">
+          <div className="flex shrink-0 items-center justify-between">
             <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-outline">
               What you finished today
             </span>
@@ -203,14 +203,14 @@ export function EveningState({
             <EmptyState compact={true} title="No completed items logged yet today." />
           ) : (
             <div
-              className="flex-1 min-h-0 overflow-y-auto space-y-2 pr-0.5"
+              className="space-y-2.5"
               data-purpose="today-evening-finished-list"
             >
               {visibleFinished.map((item) => (
                 <div
                   key={item.id}
                   data-purpose="today-task-row"
-                  className="flex min-h-[38px] items-center justify-between gap-2.5 rounded-xl border border-outline-variant bg-background px-4 py-1.5"
+                  className="flex min-h-[40px] items-center justify-between gap-2.5 rounded-xl border border-outline-variant bg-background px-4 py-2"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
@@ -245,7 +245,7 @@ export function EveningState({
             placeholder="Anything to remember?"
             aria-label="Daily reflection note"
             maxLength={1000}
-            className="w-full rounded-xl border border-outline-variant bg-background px-3 py-1.5 pr-10 font-sans text-body-sm text-on-surface placeholder:text-outline transition-colors focus:border-primary focus:outline-none"
+            className="w-full rounded-xl border border-outline-variant bg-background px-3 py-2 pr-10 font-sans text-body-sm text-on-surface placeholder:text-outline transition-colors focus:border-primary focus:outline-none"
           />
           <kbd className="pointer-events-none absolute right-2.5 rounded border border-outline-variant bg-surface-container-lowest px-1 font-mono text-[10px] text-outline">
             ↵
@@ -263,8 +263,8 @@ export function EveningState({
         )}
       </div>
 
-      {/* Footer CTA & Streak Preview */}
-      <div className="flex shrink-0 flex-col gap-1.5 border-t border-outline-variant/60 pt-2">
+      {/* Footer CTA */}
+      <div className="flex shrink-0 flex-col gap-1.5 pt-2">
         <button
           type="button"
           onClick={() => void handleSaveCheckIn()}

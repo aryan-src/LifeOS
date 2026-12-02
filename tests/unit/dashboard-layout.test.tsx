@@ -228,7 +228,7 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
 
     // 1. Master frame container & responsive shell padding
     expect(html).toContain('data-purpose="dashboard-stage"');
-    expect(html).toContain('flex-1 min-h-0');
+    expect(html).toContain('flex-col justify-start');
     expect(html).toContain('data-purpose="dashboard-viewport-container"');
     expect(html).toContain('p-3 md:p-4 lg:px-6');
 
@@ -452,8 +452,9 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
     expect(daytimeHtml).toContain('data-today-mode="daytime"');
     expect(daytimeHtml).toContain('Daytime');
     expect(daytimeHtml).toContain('Start Focus (');
-    expect(daytimeHtml).toContain('Daily minimum');
-    expect(daytimeHtml).toContain('Focus Queue');
+    expect(daytimeHtml).not.toContain('Daily minimum');
+    expect(daytimeHtml).not.toContain('Focus Queue');
+    expect(daytimeHtml).not.toContain('Top Priority');
     expect(daytimeHtml).not.toContain('italic');
 
     const eveningHtml = renderToString(

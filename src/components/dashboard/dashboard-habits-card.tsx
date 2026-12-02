@@ -29,14 +29,14 @@ export function DashboardHabitsCard({
       as="article"
       padding="none"
       surface="lowest"
-      className="flex h-full lg:h-[clamp(142px,20dvh,186px)] lg:max-h-[clamp(142px,20dvh,186px)] flex-col overflow-hidden min-w-0"
+      className="flex h-full lg:h-full flex-col overflow-hidden min-w-0 !border-outline-variant"
       data-purpose="habits-card"
     >
       {/* Zone 1: Header Strip */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-outline-variant/30 px-3.5 py-2">
+      <div className="flex h-11 lg:h-[clamp(38px,5.3dvh,48px)] shrink-0 items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-lowest px-4">
         <div className="flex items-center gap-2 min-w-0">
-          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-on-surface-variant" aria-hidden="true" />
-          <h2 className="font-sans text-title-md font-semibold tracking-tight text-on-surface">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-outline" aria-hidden="true" />
+          <h2 className="font-sans text-title-md font-semibold !text-[clamp(13px,1.6dvh,15px)] tracking-tight text-on-surface">
             Habits
           </h2>
         </div>
@@ -45,34 +45,38 @@ export function DashboardHabitsCard({
           href="/habits"
           aria-label="Add Habit"
           title="Add Habit"
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-outline-variant/60 text-on-surface-variant transition-colors hover:border-secondary hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-primary transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
         >
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+          <Plus className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
         </Link>
       </div>
 
       {/* Zone 2: Tinted Body Zone with Padded Inset Panel */}
-      <div className="flex flex-1 min-h-0 flex-col gap-1.5 bg-surface-container-low/55 p-2.5 sm:p-3 min-w-0">
+      <div
+        className="flex flex-1 min-h-0 flex-col gap-2 bg-surface-container p-2.5 lg:p-[clamp(8px,1.4dvh,12.5px)] min-w-0"
+        data-purpose="bottom-body-zone"
+      >
         <div
-          className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-outline-variant/40 bg-surface-container p-2.5 sm:p-3 min-w-0"
+          className="flex-1 min-h-0 overflow-y-auto rounded-[20px] border border-outline-variant bg-surface-container-high p-3 lg:p-3.5 min-w-0"
           data-purpose="bottom-inset-panel"
         >
           {habits.length === 0 ? (
             <div className="flex min-h-full flex-col items-center justify-center gap-1 text-center">
-              <div className="flex items-center gap-1.5">
-                <span
-                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface-container-high text-on-surface-variant"
-                  aria-hidden="true"
-                >
-                  <Check className="h-3 w-3" strokeWidth={2.25} />
-                </span>
-                <p className="font-sans text-body-xs font-semibold text-on-surface leading-snug">
-                  No habits tracked yet.
-                </p>
-              </div>
+              <span
+                className="mb-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-container text-primary"
+                aria-hidden="true"
+              >
+                <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+              </span>
+              <p className="font-sans text-[13px] font-semibold text-on-surface leading-snug">
+                No habits tracked yet.
+              </p>
+              <p className="font-sans text-[11px] text-outline leading-snug">
+                Create habits to build momentum.
+              </p>
               <Link
                 href="/habits"
-                className="inline-flex items-center gap-1 font-sans text-body-xs font-semibold text-primary transition-colors hover:text-secondary hover:underline"
+                className="mt-0.5 inline-flex items-center gap-1 font-sans text-[12px] font-semibold text-primary transition-colors hover:underline"
               >
                 <span>Create first habit</span>
                 <span aria-hidden="true">+</span>

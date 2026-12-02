@@ -1,0 +1,230 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import React from 'react';
+import { renderToString } from 'react-dom/server';
+import { computeFinancialAnalytics } from '@/lib/finances/compute';
+import type { TransactionWithRelations } from '@/lib/actions/finances';
+import { DashboardExpensesCard } from '@/components/dashboard/dashboard-expenses-card';
+import { DaytimeState } from '@/components/dashboard/today-card/daytime-state';
+import { MorningState } from '@/components/dashboard/today-card/morning-state';
+
+function makeTx(
+  id: string,
+  amount: number,
+  date: string,
+  categoryName: string,
+  color = '#3E8E7E'
+): TransactionWithRelations {
+  return {
+    id,
+    user_id: 'user-1',
+    project_id: null,
+    category_id: `cat-${categoryName.toLowerCase().replace(/\s+/g, '-')}`,
+    amount: -Math.abs(amount),
+    type: 'expense',
+    description: `${categoryName} item`,
+    date,
+    payee_or_source: null,
+    created_at: `${date}T10:00:00Z`,
+    category: {
+      id: `cat-${categoryName.toLowerCase().replace(/\s+/g, '-')}`,
+      name: categoryName,
+      color,
+    },
+    project: null,
+  };
+}
+
+describe('Dashboard Expenses Card & Monthly Category Breakdown', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('(a) expenses only in the previous month gives total 0 and an empty category list', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-01T12:00:00Z'));
+
+    const txs: TransactionWithRelations[] = [
+      makeTx('tx-1', 273, '2026-11-28', 'Groceries'),
+      makeTx('tx-2', 222, '2026-11-25', 'Junk Food'),
+      makeTx('tx-3', 51, '2026-11-20', 'Commute'),
+    ];
+
+    const analytics = computeFinancialAnalytics(txs, 15000, '₹');
+
+    expect(analytics.monthlySpent).toBe(0);
+    expect(analytics.monthlyCategoryBreakdown).toEqual([]);
+    // All-time categoryBreakdown remains intact for Finances page consumers
+    expect(analytics.categoryBreakdown.length).toBe(3);
+
+    const html = renderToString(
+      <DashboardExpensesCard
+        financialAnalytics={analytics}
+        currentMonth="Dec"
+        onOpenQuickCapture={() => {}}
+      />
+    ).replace(/<!--.*?-->/g, '');
+
+    expect(html).toContain('No expenses recorded this month');
+    expect(html).not.toContain('Groceries');
+    expect(html).not.toContain('Junk Food');
+    expect(html).not.toContain('Commute');
+    expect(html).not.toContain('₹273');
+  });
+
+  it('(b) expenses in the current month give a total equal to the sum of the rows with full names', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-02T10:00:00Z'));
+
+    // Mix current month (Dec) and previous month (Nov) to ensure prior months don't leak into Dec totals
+    const txs: TransactionWithRelations[] = [
+      makeTx('tx-dec-1', 273, '2026-12-01', 'Groceries'),
+      makeTx('tx-dec-2', 222, '2026-12-02', 'Junk Food'),
+      makeTx('tx-dec-3', 51, '2026-12-01', 'Commute'),
+      makeTx('tx-nov-old', 999, '2026-11-29', 'Groceries'),
+    ];
+
+    const analytics = computeFinancialAnalytics(txs, 15000, '₹');
+
+    expect(analytics.monthlySpent).toBe(546);
+    expect(analytics.monthlyCategoryBreakdown).toHaveLength(3);
+    const sumOfMonthlyCategories = (analytics.monthlyCategoryBreakdown ?? []).reduce(
+      (sum, c) => sum + c.value,
+      0
+    );
+    expect(sumOfMonthlyCategories).toBe(analytics.monthlySpent);
+
+    const html = renderToString(
+      <DashboardExpensesCard
+        financialAnalytics={analytics}
+        currentMonth="Dec"
+        onOpenQuickCapture={() => {}}
+        pocketLedger={{
+          spentAmount: 546,
+          monthlyAllowance: 15000,
+          remainingAllowance: 14454,
+          allowancePercent: 4,
+          currentMonth: 'Dec',
+        }}
+        todayDateStr="2026-12-02"
+      />
+    ).replace(/<!--.*?-->/g, '');
+
+    // Center of ring displays the monthly total (sum of rows = 546)
+    expect(html).toMatch(/data-purpose="expenses-ring-total"[^>]*>₹546</);
+    // Repeated total next to the Expenses title is removed, while "+" button stays in place
+    expect(html).not.toMatch(/<h2[^>]*>Expenses<\/h2>[\s\S]*?₹546[\s\S]*?aria-label="Log quick expense"/);
+    expect(html).toContain('aria-label="Log quick expense"');
+
+    // Full category names rendered without truncation class
+    expect(html).toContain('Groceries');
+    expect(html).toContain('Junk Food');
+    expect(html).toContain('Commute');
+    expect(html).not.toMatch(/truncate[^>]*>(Groceries|Junk Food|Commute)/);
+    expect(html).toContain('₹273');
+    expect(html).toContain('₹222');
+    expect(html).toContain('₹51');
+
+    // Embedded Pocket money inside Expenses card
+    expect(html).toContain('Pocket money');
+    expect(html).toContain('left of ₹');
+    expect(html).toContain('15,000');
+  });
+
+  it('(c) more than 3 categories in the current month combine remaining categories into Other and still add up', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-05T10:00:00Z'));
+
+    const txs: TransactionWithRelations[] = [
+      makeTx('tx-1', 400, '2026-12-01', 'Groceries'),
+      makeTx('tx-2', 300, '2026-12-02', 'Junk Food'),
+      makeTx('tx-3', 150, '2026-12-03', 'Commute'),
+      makeTx('tx-4', 100, '2026-12-04', 'Stationary'),
+      makeTx('tx-5', 50, '2026-12-05', 'Juice'),
+    ];
+
+    const analytics = computeFinancialAnalytics(txs, 15000, '₹');
+    expect(analytics.monthlySpent).toBe(1000);
+    expect(analytics.monthlyCategoryBreakdown).toHaveLength(5);
+
+    const html = renderToString(
+      <DashboardExpensesCard
+        financialAnalytics={analytics}
+        currentMonth="Dec"
+        onOpenQuickCapture={() => {}}
+      />
+    ).replace(/<!--.*?-->/g, '');
+
+    // Top 2 categories + combined Other (150 + 100 + 50 = 300), totaling ₹1,000
+    expect(html).toContain('Groceries');
+    expect(html).toContain('₹400');
+    expect(html).toContain('Junk Food');
+    expect(html).toContain('₹300');
+    expect(html).toContain('Other');
+    expect(html).not.toContain('Commute');
+    expect(html).not.toContain('Stationary');
+    expect(html).not.toContain('Juice');
+    expect(html).toMatch(/data-purpose="expenses-ring-total"[^>]*>₹1,000</);
+  });
+
+  it('TodayCard DaytimeState and MorningState exclude the featured task from the list below it', () => {
+    const tasks = [
+      { id: 't-1', title: 'Review course syllabus and exam schedule', is_completed: false },
+      { id: 't-2', title: 'Discovery & Wireframes', is_completed: false },
+      { id: 't-3', title: 'Set up monthly allowance and budget targets', is_completed: false },
+      { id: 't-4', title: 'Try quick capture with ⌘K', is_completed: false },
+    ];
+
+    const baseChecklist = {
+      hasFocusSession: false,
+      hasHabitCompleted: false,
+      hasExpenseLogged: false,
+      completedCount: 0,
+      totalRequired: 2,
+      isQualified: false,
+    };
+
+    const baseInsight = {
+      peakHour: null,
+      formattedPeakTime: null,
+      totalSessions: 0,
+      totalMinutes: 0,
+      daysTracked: 0,
+      hasEnoughData: false,
+      insightText: null,
+    };
+
+    const daytimeHtml = renderToString(
+      <DaytimeState
+        tasks={tasks}
+        selectedTaskId="t-1"
+        checklist={baseChecklist}
+        focusInsight={baseInsight}
+        onSelectTask={() => {}}
+        onToggleTask={() => {}}
+      />
+    );
+
+    // Featured task appears exactly once (in Top Priority block), not repeated in Focus Queue
+    expect(daytimeHtml.match(/Review course syllabus and exam schedule</g)).toHaveLength(1);
+    expect(daytimeHtml).toContain('Discovery &amp; Wireframes');
+    expect(daytimeHtml).toContain('Set up monthly allowance and budget targets');
+    expect(daytimeHtml).toContain('Try quick capture with ⌘K');
+
+    const morningHtml = renderToString(
+      <MorningState
+        tasks={tasks}
+        selectedTaskId="t-1"
+        deadlines48hCount={0}
+        pendingHabitsCount={0}
+        focusInsight={baseInsight}
+        onSelectTask={() => {}}
+        onToggleTask={() => {}}
+        onStartDay={() => {}}
+        onAddTask={() => {}}
+      />
+    );
+
+    expect(morningHtml.match(/Review course syllabus and exam schedule</g)).toHaveLength(1);
+    expect(morningHtml).toContain('Discovery &amp; Wireframes');
+  });
+});

@@ -81,6 +81,7 @@ export interface FinancialAnalytics {
 
   // Category & Project Breakdown
   categoryBreakdown: CategoryBreakdownItem[];
+  monthlyCategoryBreakdown?: CategoryBreakdownItem[];
   projectSpendTotal: number;
 
   // Cash Flow & Compatibility

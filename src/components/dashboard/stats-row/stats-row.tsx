@@ -6,7 +6,6 @@ import type { TodayMode } from '@/lib/daily-loop/types';
 import { LifeScoreCard } from './life-score-card';
 import { DailyStreakCard } from './daily-streak-card';
 import { TimeFocusedCard } from './time-focused-card';
-import { PocketLedgerCard } from './pocket-ledger-card';
 
 export function buildDevMockDailyLoopData(
   data: DailyLoopDashboardData
@@ -172,12 +171,6 @@ export function StatsRow({
         weekStrip={activeData.weekStrip}
         onOpenQuickCapture={onOpenQuickCapture}
         onOpenMilestones={onOpenMilestones}
-      />
-
-      {/* Temporarily retained in Step 2 until moved inside Expenses card in Step 4 */}
-      <PocketLedgerCard
-        pocketLedger={activeData.pocketLedger}
-        todayDateStr={activeData.todayDateStr}
       />
     </section>
   );

@@ -42,6 +42,7 @@ export function computeFinancialAnalytics(
   let projectSpendTotal = 0;
 
   const categoryMap = new Map<string, { value: number; color: string; count: number }>();
+  const monthlyCategoryMap = new Map<string, { value: number; color: string; count: number }>();
 
   for (const t of (transactions || [])) {
     if (!t) continue;
@@ -85,6 +86,16 @@ export function computeFinancialAnalytics(
       } else {
         categoryMap.set(catName, { value: amt, color: catColor, count: 1 });
       }
+
+      if (isCurrentMonth) {
+        const existingMonthly = monthlyCategoryMap.get(catName);
+        if (existingMonthly) {
+          existingMonthly.value += amt;
+          existingMonthly.count += 1;
+        } else {
+          monthlyCategoryMap.set(catName, { value: amt, color: catColor, count: 1 });
+        }
+      }
     }
   }
 
@@ -123,6 +134,16 @@ export function computeFinancialAnalytics(
     }))
     .sort((a, b) => b.value - a.value);
 
+  const monthlyCategoryBreakdown: CategoryBreakdownItem[] = Array.from(monthlyCategoryMap.entries())
+    .map(([name, data]) => ({
+      name,
+      value: Number(data.value.toFixed(2)),
+      color: data.color,
+      count: data.count,
+      percentage: monthlySpent > 0 ? Math.round((data.value / monthlySpent) * 100) : 0,
+    }))
+    .sort((a, b) => b.value - a.value);
+
   const netCashflow = Number((totalInflow - totalOutflow).toFixed(2));
 
   const cashflowComparison = [
@@ -143,6 +164,7 @@ export function computeFinancialAnalytics(
     weekSpent: Number(weekSpent.toFixed(2)),
     weeklyDays,
     categoryBreakdown,
+    monthlyCategoryBreakdown,
     projectSpendTotal: Number(projectSpendTotal.toFixed(2)),
     totalInflow: Number(totalInflow.toFixed(2)),
     totalOutflow: Number(totalOutflow.toFixed(2)),

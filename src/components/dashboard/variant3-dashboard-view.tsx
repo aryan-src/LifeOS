@@ -378,6 +378,9 @@ export function Variant3DashboardView({
                   financialAnalytics={financialAnalytics}
                   currentMonth={currentMonth}
                   onOpenQuickCapture={openQuickCapture}
+                  pocketLedger={activeTodayLoopData.pocketLedger}
+                  todayDateStr={activeTodayLoopData.todayDateStr}
+                  className="flex-1"
                 />
               </div>
             </div>

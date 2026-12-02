@@ -242,13 +242,13 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
     expect(html).toContain('data-purpose="left-telemetry-stack"');
     expect(html).toContain('data-purpose="dashboard-upper-grid"');
     expect(html).toContain('data-purpose="dashboard-bottom-band"');
-    expect(html).toContain('items-stretch min-h-0');
+    expect(html).toContain('items-stretch');
 
     // 4. Daily Loop Stats Row and Today Card (placeholder removed)
     expect(html).toContain('Life Score');
     expect(html).toContain('Daily Streak');
     expect(html).toContain('Time Focused');
-    expect(html).toContain('Pocket money');
+    expect(html).not.toContain('Pocket money');
     expect(html).toContain('data-purpose="today-card"');
     expect(html).toContain('Today');
     expect(html).not.toContain('Today Card Slot');
@@ -348,9 +348,10 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
     expect(html).toContain('title="W (2026-11-18): Upcoming"');
     expect(html).not.toContain('title="W (2026-11-18): Completed"');
 
-    // 3. Dynamic Daily Streak pill (0 of 2 today, never hardcoded 2 of 3 today)
-    expect(html).toContain('0 of 2 today');
+    // 3. Minimal Daily Streak header without extra badge pills or milestones CTA
+    expect(html).not.toContain('0 of 2 today');
     expect(html).not.toContain('2 of 3 today');
+    expect(html).not.toContain('Milestones');
 
     // 4. Zero italics on the dashboard
     expect(html).not.toContain('italic');
@@ -359,11 +360,10 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
     expect(html).toContain('font-serif text-page-title');
     expect(html).toMatch(/font-sans[^>]*>Expenses<\/h2>/);
 
-    // 7. Pocket Ledger clearly labeled with "left"
-    expect(html).toContain('left of ₹');
-    expect(html).toContain('15,000');
+    // 7. Embedded Pocket Ledger omitted on strict Figma dashboard
+    expect(html).not.toContain('left of ₹');
 
-    // 8. "vs yesterday" pill hidden when deltaVsYesterday is 0
+    // 8. "vs yesterday" pill hidden on dashboard Life Score card
     expect(html).not.toContain('vs yesterday');
   });
 

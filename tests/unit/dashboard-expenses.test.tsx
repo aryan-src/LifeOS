@@ -127,10 +127,9 @@ describe('Dashboard Expenses Card & Monthly Category Breakdown', () => {
     expect(html).toContain('₹222');
     expect(html).toContain('₹51');
 
-    // Embedded Pocket money inside Expenses card
-    expect(html).toContain('Pocket money');
-    expect(html).toContain('left of ₹');
-    expect(html).toContain('15,000');
+    // Embedded Pocket money row is excluded to match the clean Expenses card in the Figma frame
+    expect(html).not.toContain('Pocket money');
+    expect(html).not.toContain('left of ₹');
   });
 
   it('(c) more than 3 categories in the current month combine remaining categories into Other and still add up', () => {
@@ -332,15 +331,10 @@ describe('Dashboard Expenses Card & Monthly Category Breakdown', () => {
     expect(populatedHtml).not.toContain('Dev Mock:');
     expect(populatedHtml).not.toContain('>Today:</span>');
 
-    // Change 2: Upper grid constrains row height to fill remaining space cleanly; lists scroll inside cards
-    expect(populatedHtml).toContain('lg:grid-rows-[minmax(0,1fr)]');
-    expect(populatedHtml).toContain('data-purpose="today-focus-queue-list"');
-    expect(populatedHtml).toContain('data-purpose="expenses-category-list"');
+    // Change 2: Full-page scrollable grid without fixed 100dvh clamping or old Daily Streak Milestones CTA
+    expect(populatedHtml).not.toContain('lg:grid-rows-[minmax(0,1fr)]');
     expect(populatedHtml).toContain('data-purpose="bottom-inset-panel"');
-    expect(populatedHtml).toContain('overflow-y-auto');
-
-    // Daily Streak compact single top row places badge pill + milestones alongside title & day count
-    expect(populatedHtml).toContain('Milestones');
+    expect(populatedHtml).not.toContain('Milestones');
 
     // Expenses compact empty state removes oversized dashed container
     const emptyExpensesHtml = renderToString(

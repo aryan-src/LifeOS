@@ -12,7 +12,6 @@ import { toggleTask, type TaskWithProject } from '@/lib/actions/tasks';
 import type { DailyLoopDashboardData } from '@/lib/actions/daily-loop';
 import type { TodayMode } from '@/lib/daily-loop/types';
 import { StatsRow } from './stats-row/stats-row';
-import { StreakMilestonesModal } from './stats-row/streak-milestones-modal';
 import { TimezoneSync } from './timezone-sync';
 import { TodayCard } from './today-card/today-card';
 import type { TodayTaskItem } from './today-card/morning-state';
@@ -47,7 +46,6 @@ export function Variant3DashboardView({
   greetingTime = 'Good morning',
   dayName,
   dateFormatted,
-  weekNumber,
   initialHabits = [],
   initialProjects = [],
   initialNotes = [],
@@ -56,7 +54,6 @@ export function Variant3DashboardView({
   todayTasks = [],
   dailyLoopData = null,
   forcedTodayMode = null,
-  onOpenMilestones,
 }: Variant3DashboardProps) {
   const openQuickCapture = useUIStore((s) => s.openQuickCapture);
 
@@ -64,7 +61,6 @@ export function Variant3DashboardView({
   const derivedMeta = formatCalendarMetaFromDateString(fallbackTodayStr);
   const resolvedDayName = dayName || derivedMeta.dayName;
   const resolvedDateFormatted = dateFormatted || derivedMeta.dateFormatted;
-  const resolvedWeekNumber = weekNumber ?? derivedMeta.weekNumber;
   const currentMonth = resolvedDateFormatted.split(' ')[1] || derivedMeta.monthShort;
 
   const defaultDailyLoopData: DailyLoopDashboardData = {
@@ -127,8 +123,6 @@ export function Variant3DashboardView({
     },
     todayExpenseAmount: 0,
   };
-
-  const [isMilestonesOpen, setIsMilestonesOpen] = useState(false);
 
   const effectiveDailyLoop = dailyLoopData || defaultDailyLoopData;
 
@@ -264,15 +258,15 @@ export function Variant3DashboardView({
 
   return (
     <div
-      className="mx-auto flex flex-1 min-h-0 w-full max-w-[1440px] flex-col justify-start font-sans antialiased"
+      className="mx-auto flex w-full max-w-[1440px] flex-col justify-start font-sans antialiased"
       data-purpose="dashboard-stage"
     >
       <div
-        className="flex w-full flex-1 min-h-0 flex-col p-3 md:p-4 lg:px-6 lg:py-[clamp(6px,1.1dvh,12px)] transition-colors"
+        className="flex w-full flex-col p-3 md:p-4 lg:px-6 lg:pt-4 lg:pb-8 transition-colors"
         data-purpose="dashboard-viewport-container"
       >
         <div
-          className="flex flex-1 min-h-0 flex-col gap-2.5 lg:gap-[clamp(6px,1.05dvh,12px)] min-w-0 pb-0"
+          className="flex flex-col gap-[13px] min-w-0 pb-0"
           data-purpose="dashboard-workspace"
         >
           {/* 1. Greeting & Real Date Header (dashboard-only: no bottom hairline) */}
@@ -281,39 +275,36 @@ export function Variant3DashboardView({
             isDashboardGreeting
             subtitle={`${resolvedDayName}, ${resolvedDateFormatted}`}
             align="baseline"
-            className="!border-b-0 !pb-0 !mb-0 [&_h1]:text-[clamp(1.875rem,1.3vw+1.25rem,2.75rem)] [&_h1]:leading-[1.06]"
+            className="!border-b-0 !pb-0 !mb-0 [&_h1]:text-[clamp(1.875rem,1.4vw+1.1rem,2.5rem)] [&_h1]:leading-[1.08]"
           />
 
           {/* Automatic Client Timezone Sync */}
           <TimezoneSync isTimezoneNull={effectiveDailyLoop.isTimezoneNull} />
 
-          {/* 2. Upper Two-Column Grid: Left (Telemetry + Expenses) & Right (Stretched Today Card) */}
+          {/* 2. Upper Two-Column Grid: Left (Telemetry + Expenses) & Right (Today Card) */}
           <section
-            className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] gap-2.5 lg:gap-[clamp(10px,0.8vw,12px)] items-stretch lg:flex-1 min-h-0"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-[10px] items-stretch"
             data-purpose="dashboard-upper-grid"
           >
             {/* Left Column: Life Score + Time Focused, Daily Streak, Expenses */}
-            <div className="lg:col-span-4 flex flex-col gap-2 lg:gap-[clamp(8px,0.9dvh,10px)] min-h-0 min-w-0">
+            <div className="lg:col-span-4 flex flex-col gap-[8px] min-w-0">
               <StatsRow
                 data={effectiveDailyLoop}
                 onOpenQuickCapture={openQuickCapture}
-                onOpenMilestones={onOpenMilestones ?? (() => setIsMilestonesOpen(true))}
                 hideDevControls={true}
               />
-              <div className="flex-1 flex flex-col min-h-0 min-w-0">
+              <div className="flex-1 flex flex-col min-w-0">
                 <DashboardExpensesCard
                   financialAnalytics={financialAnalytics}
                   currentMonth={currentMonth}
                   onOpenQuickCapture={openQuickCapture}
-                  pocketLedger={effectiveDailyLoop.pocketLedger}
-                  todayDateStr={effectiveDailyLoop.todayDateStr}
-                  className="flex-1 min-h-0"
+                  className="flex-1"
                 />
               </div>
             </div>
 
-            {/* Right Column: Time-Aware Today Card stretching to match Left Column bottom */}
-            <div className="lg:col-span-8 flex flex-col min-h-0 min-w-0">
+            {/* Right Column: Time-Aware Today Card matching Left Column height and expanding smoothly */}
+            <div className="lg:col-span-8 flex flex-col min-w-0">
               <TodayCard
                 initialMode={effectiveDailyLoop.todayMode}
                 userTimezone={effectiveDailyLoop.userTimezone}
@@ -333,7 +324,7 @@ export function Variant3DashboardView({
 
           {/* 3. Bottom Four Equal-Width, Equal-Height Cards: Habits, Assignments, Projects, Ideas */}
           <section
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 lg:gap-[clamp(10px,0.9vw,12px)] items-stretch min-h-0 shrink-0 lg:h-[clamp(170px,calc(43dvh-140px),252px)]"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[11px] items-stretch"
             data-purpose="dashboard-bottom-band"
           >
             <DashboardHabitsCard
@@ -350,12 +341,6 @@ export function Variant3DashboardView({
           </section>
         </div>
       </div>
-
-      <StreakMilestonesModal
-        open={isMilestonesOpen}
-        onClose={() => setIsMilestonesOpen(false)}
-        streakState={effectiveDailyLoop.streakState}
-      />
     </div>
   );
 }

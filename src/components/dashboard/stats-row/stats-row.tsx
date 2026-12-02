@@ -124,7 +124,7 @@ export function StatsRow({
     isDev && isDevMockActive ? buildDevMockDailyLoopData(data) : data;
 
   return (
-    <section className="relative flex flex-col gap-2 lg:gap-[clamp(8px,0.9dvh,10px)] shrink-0 min-w-0" data-purpose="left-telemetry-stack">
+    <section className="relative flex flex-col gap-[8px] shrink-0 min-w-0" data-purpose="left-telemetry-stack">
       {/* Dev-only Visual Check Controls (strictly disabled in production) */}
       {isDev && !hideDevControls && (
         <div className="flex flex-wrap items-center justify-end gap-1.5">
@@ -160,7 +160,7 @@ export function StatsRow({
       )}
 
       {/* Row 1: Life Score & Time Focused side by side */}
-      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 lg:min-h-[clamp(76px,11.2dvh,104px)] items-stretch">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-[8px] items-stretch">
         <LifeScoreCard lifeScore={activeData.lifeScore} />
         <TimeFocusedCard timeFocused={activeData.timeFocused} />
       </div>

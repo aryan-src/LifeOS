@@ -1,11 +1,9 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { Plus, PlusCircle } from 'lucide-react';
 import type { CategoryBreakdownItem, FinancialAnalytics } from '@/lib/actions/finances';
 import { Card } from '@/components/ui/card';
-import { PocketLedgerCard } from './stats-row/pocket-ledger-card';
 
 interface DashboardExpensesCardProps {
   financialAnalytics: FinancialAnalytics | null;
@@ -28,10 +26,7 @@ const LINING_NUMS_STYLE: React.CSSProperties = {
 
 export function DashboardExpensesCard({
   financialAnalytics,
-  currentMonth,
   onOpenQuickCapture,
-  pocketLedger,
-  todayDateStr = '',
   className = '',
 }: DashboardExpensesCardProps) {
   const rawBreakdown = (financialAnalytics?.monthlyCategoryBreakdown ?? []).filter(
@@ -103,7 +98,7 @@ export function DashboardExpensesCard({
       as="article"
       padding="none"
       surface="lowest"
-      className={`flex h-full min-h-0 flex-1 flex-col justify-between gap-1.5 lg:gap-[clamp(6px,1dvh,10px)] p-3 lg:px-4 lg:py-[clamp(8px,1.4dvh,15px)] min-w-0 !border-outline-variant overflow-y-auto ${className}`}
+      className={`flex h-full min-h-[249px] flex-1 flex-col justify-between gap-4 px-5 py-[18px] min-w-0 !border-outline-variant ${className}`}
       data-purpose="pocket-money-card"
     >
       {/* Header: Title on left + monthly total & circular "+" button on right */}
@@ -112,9 +107,9 @@ export function DashboardExpensesCard({
           Expenses
         </h2>
 
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-3">
           <span
-            className="font-mono text-[clamp(15px,2.1dvh,19px)] font-bold leading-none tracking-tight text-on-surface"
+            className="font-mono text-[20px] font-bold leading-none tracking-tight text-on-surface"
             style={LINING_NUMS_STYLE}
             data-purpose="expenses-header-total"
           >
@@ -125,7 +120,7 @@ export function DashboardExpensesCard({
             onClick={() => onOpenQuickCapture('Expense: ')}
             aria-label="Log quick expense"
             title="Log expense"
-            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-primary transition-colors hover:border-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+            className="flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-primary transition-colors hover:border-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
           >
             <Plus className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
           </button>
@@ -134,7 +129,7 @@ export function DashboardExpensesCard({
 
       {rawBreakdown.length === 0 ? (
         <div
-          className="flex flex-1 min-h-0 flex-col items-center justify-center gap-2 py-2 text-center"
+          className="flex flex-1 flex-col items-center justify-center gap-2.5 py-4 text-center"
           data-purpose="expenses-empty-state"
         >
           <p className="font-sans text-body-xs font-medium text-on-surface-variant">
@@ -150,11 +145,11 @@ export function DashboardExpensesCard({
           </button>
         </div>
       ) : (
-        <div className="flex flex-1 min-h-0 flex-col sm:flex-row items-center justify-between gap-3 lg:gap-4 min-w-0">
+        <div className="flex flex-1 flex-col sm:flex-row items-center justify-between gap-4 min-w-0">
           {/* Thick Semantic Donut with Empty Center */}
           <div className="relative flex items-center justify-center shrink-0">
             <svg
-              className="h-[clamp(72px,13dvh,128px)] w-[clamp(72px,13dvh,128px)] -rotate-90"
+              className="h-[128px] w-[128px] -rotate-90"
               viewBox="0 0 128 128"
               fill="none"
               aria-hidden="true"
@@ -186,12 +181,12 @@ export function DashboardExpensesCard({
             </svg>
           </div>
 
-          {/* Category Breakdown Pills (full category names, scrolls inside card when overflowed) */}
+          {/* Category Breakdown Pills */}
           <div
-            className="flex-1 w-full min-w-0 min-h-0 max-h-full overflow-y-auto pr-0.5"
+            className="flex-1 w-full min-w-0"
             data-purpose="expenses-category-list"
           >
-            <div className="flex flex-col justify-center gap-[clamp(4px,0.9dvh,10px)]">
+            <div className="flex flex-col justify-center gap-[10px]">
               {categories.map((cat) => (
                 <button
                   key={cat.key}
@@ -201,20 +196,20 @@ export function DashboardExpensesCard({
                       cat.key === 'other-aggregated' ? 'Expense: ' : `Expense ${cat.name}: `
                     )
                   }
-                  className="flex w-full min-w-0 items-center justify-between gap-2 rounded-full border border-outline-variant bg-background px-3 py-[clamp(4px,0.85dvh,8.5px)] text-left transition-colors hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+                  className="flex min-h-[41px] w-full min-w-0 items-center justify-between gap-2 rounded-full border border-outline-variant bg-background px-3.5 py-2 text-left transition-colors hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
                 >
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <span
                       className="h-2 w-2 shrink-0 rounded-full"
                       style={{ backgroundColor: cat.strokeColor }}
                       aria-hidden="true"
                     />
-                    <span className="font-sans text-[12px] font-medium text-on-surface break-words leading-tight">
+                    <span className="font-sans text-[13px] font-medium text-on-surface break-words leading-snug">
                       {cat.name}
                     </span>
                   </div>
                   <span
-                    className="shrink-0 font-mono text-[11px] font-medium text-outline"
+                    className="shrink-0 font-mono text-[12px] font-medium text-outline"
                     style={LINING_NUMS_STYLE}
                   >
                     ₹{Math.round(cat.spend).toLocaleString('en-IN')}
@@ -223,29 +218,6 @@ export function DashboardExpensesCard({
               ))}
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Embedded Pocket Money + Link to Full Finances */}
-      {pocketLedger ? (
-        <div className="mt-auto shrink-0">
-          <PocketLedgerCard
-            variant="embedded"
-            pocketLedger={pocketLedger}
-            todayDateStr={todayDateStr}
-          />
-        </div>
-      ) : (
-        <div className="flex items-center justify-between border-t border-outline-variant/60 pt-1.5 mt-auto shrink-0">
-          <span className="font-mono text-[11px] text-outline">
-            {totalExpenses === 0 ? `${currentMonth} overview` : `${currentMonth} spending`}
-          </span>
-          <Link
-            href="/finances"
-            className="font-mono text-[11px] font-medium text-primary hover:underline"
-          >
-            Expenses →
-          </Link>
         </div>
       )}
     </Card>

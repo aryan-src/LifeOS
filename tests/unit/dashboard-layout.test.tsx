@@ -511,5 +511,15 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
       /<h2[^>]*>Expenses<\/h2>[\s\S]*?data-purpose="expenses-header-total"[^>]*>₹0<[\s\S]*?aria-label="Log quick expense"/
     );
     expect(html).not.toContain('data-purpose="expenses-ring-total"');
+
+    // Removed old-dashboard clutter and 100dvh clamping on dashboard
+    expect(html).not.toContain('Pocket money');
+    expect(html).not.toContain('Milestones');
+    expect(html).not.toContain('0 of 2 today');
+    expect(html).not.toContain('Daily minimum');
+    expect(html).not.toContain('Top Priority');
+    expect(html).not.toContain('Focus Queue');
+    expect(html).not.toContain('Add Task');
+    expect(html).not.toContain('vs yesterday');
   });
 });

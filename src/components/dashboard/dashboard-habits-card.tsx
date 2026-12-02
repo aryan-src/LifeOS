@@ -29,14 +29,14 @@ export function DashboardHabitsCard({
       as="article"
       padding="none"
       surface="lowest"
-      className="flex h-full lg:h-full flex-col overflow-hidden min-w-0 !border-outline-variant"
+      className="flex h-full min-h-[248px] flex-col overflow-hidden min-w-0 !border-outline-variant"
       data-purpose="habits-card"
     >
       {/* Zone 1: Header Strip */}
-      <div className="flex h-11 lg:h-[clamp(36px,5.1dvh,48px)] shrink-0 items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-lowest px-4">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-lowest px-4">
         <div className="flex items-center gap-2 min-w-0">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-outline" aria-hidden="true" />
-          <h2 className="font-sans text-title-md font-semibold !text-[clamp(13px,1.6dvh,15px)] tracking-tight text-on-surface">
+          <h2 className="font-sans text-title-md font-semibold !text-[14px] tracking-tight text-on-surface">
             Habits
           </h2>
         </div>
@@ -45,7 +45,7 @@ export function DashboardHabitsCard({
           href="/habits"
           aria-label="Add Habit"
           title="Add Habit"
-          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-primary transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+          className="flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-primary transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
         >
           <Plus className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
         </Link>
@@ -53,15 +53,15 @@ export function DashboardHabitsCard({
 
       {/* Zone 2: Tinted Body Zone with Padded Inset Panel */}
       <div
-        className="flex flex-1 min-h-0 flex-col gap-2 bg-surface-container p-2.5 lg:p-[clamp(8px,1.4dvh,12.5px)] min-w-0"
+        className="flex flex-1 flex-col bg-surface-container p-[12.5px] min-w-0"
         data-purpose="bottom-body-zone"
       >
         <div
-          className="flex-1 min-h-0 overflow-y-auto rounded-[20px] border border-outline-variant bg-surface-container-high p-3 lg:p-3.5 min-w-0"
+          className="flex flex-1 flex-col rounded-[20px] border border-outline-variant bg-surface-container-high p-3.5 min-w-0"
           data-purpose="bottom-inset-panel"
         >
           {habits.length === 0 ? (
-            <div className="flex min-h-full flex-col items-center justify-center gap-1 text-center">
+            <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
               <span
                 className="mb-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-container text-primary"
                 aria-hidden="true"
@@ -83,7 +83,7 @@ export function DashboardHabitsCard({
               </Link>
             </div>
           ) : (
-            <div className="flex min-h-full flex-col justify-start divide-y divide-outline-variant/30">
+            <div className="flex flex-col justify-start divide-y divide-outline-variant/30">
               {habits.map((habit) => (
                 <div
                   key={habit.id}

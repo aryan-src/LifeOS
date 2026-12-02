@@ -21,7 +21,7 @@ const LINING_NUMS_STYLE: React.CSSProperties = {
 };
 
 const CIRCLE_PLUS_BTN_CLASS =
-  'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-primary transition-colors hover:border-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50';
+  'flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-primary transition-colors hover:border-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50';
 
 export function DashboardRightColumn({
   assignments,
@@ -48,14 +48,14 @@ export function DashboardRightColumn({
         as="article"
         padding="none"
         surface="lowest"
-        className="flex h-full lg:h-full flex-col overflow-hidden min-w-0 !border-outline-variant"
+        className="flex h-full min-h-[248px] flex-col overflow-hidden min-w-0 !border-outline-variant"
         data-purpose="submissions-card"
       >
         {/* Zone 1: Header Strip */}
-        <div className="flex h-11 lg:h-[clamp(36px,5.1dvh,48px)] shrink-0 items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-lowest px-4">
+        <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-lowest px-4">
           <div className="flex items-center gap-2 min-w-0">
             <FileText className="h-4 w-4 shrink-0 text-outline" aria-hidden="true" />
-            <h2 className="font-sans text-title-md font-semibold !text-[clamp(13px,1.6dvh,15px)] tracking-tight text-on-surface">
+            <h2 className="font-sans text-title-md font-semibold !text-[14px] tracking-tight text-on-surface">
               Assignments
             </h2>
           </div>
@@ -81,32 +81,32 @@ export function DashboardRightColumn({
 
         {/* Zone 2: Tinted Body Zone with Padded Inset Panel */}
         <div
-          className="flex flex-1 min-h-0 flex-col gap-2 bg-surface-container p-2.5 lg:p-[clamp(8px,1.4dvh,12.5px)] min-w-0"
+          className="flex flex-1 flex-col bg-surface-container p-[12.5px] min-w-0"
           data-purpose="bottom-body-zone"
         >
           <div
-            className="flex-1 min-h-0 overflow-y-auto rounded-[20px] border border-outline-variant bg-surface-container-high p-3 lg:p-3.5 min-w-0"
+            className="flex flex-1 flex-col rounded-[20px] border border-outline-variant bg-surface-container-high p-3.5 min-w-0"
             data-purpose="bottom-inset-panel"
           >
             {displayAssignments.length === 0 ? (
-              <div className="flex min-h-full flex-col items-center justify-center gap-1 text-center">
+              <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
                 <p className="font-sans text-[13px] font-semibold text-on-surface leading-snug">
                   No pending submissions
                 </p>
                 <Link
                   href="/assignments"
-                  className="font-sans text-[11px] text-outline hover:text-primary hover:underline"
+                  className="font-sans text-[11px] text-outline hover:text-primary hover:underline leading-snug"
                 >
-                  All coursework up to date
+                  All coursework and assignments are up to date.
                 </Link>
               </div>
             ) : (
-              <div className="flex min-h-full flex-col justify-start divide-y divide-outline-variant/40">
+              <div className="flex flex-col justify-start divide-y divide-outline-variant/40">
                 {displayAssignments.map((assignment) => (
                   <Link
                     key={assignment.id}
                     href="/assignments"
-                    className="flex items-center justify-between gap-2 py-1.5 first:pt-0 last:pb-0 transition-colors hover:text-primary"
+                    className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0 transition-colors hover:text-primary"
                   >
                     <div className="min-w-0">
                       <p className="font-sans text-body-xs sm:text-body-sm font-medium text-on-surface leading-snug line-clamp-2 break-words">
@@ -133,14 +133,14 @@ export function DashboardRightColumn({
         as="article"
         padding="none"
         surface="lowest"
-        className="flex h-full lg:h-full flex-col overflow-hidden min-w-0 !border-outline-variant"
+        className="flex h-full min-h-[248px] flex-col overflow-hidden min-w-0 !border-outline-variant"
         data-purpose="projects-card"
       >
         {/* Zone 1: Header Strip */}
-        <div className="flex h-11 lg:h-[clamp(36px,5.1dvh,48px)] shrink-0 items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-lowest px-4">
+        <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-lowest px-4">
           <div className="flex items-center gap-2 min-w-0">
             <Folder className="h-4 w-4 shrink-0 text-outline" aria-hidden="true" />
-            <h2 className="font-sans text-title-md font-semibold !text-[clamp(13px,1.6dvh,15px)] tracking-tight text-on-surface">
+            <h2 className="font-sans text-title-md font-semibold !text-[14px] tracking-tight text-on-surface">
               Projects
             </h2>
           </div>
@@ -166,15 +166,15 @@ export function DashboardRightColumn({
 
         {/* Zone 2: Tinted Body Zone with Padded Inset Panel */}
         <div
-          className="flex flex-1 min-h-0 flex-col gap-2 bg-surface-container p-2.5 lg:p-[clamp(8px,1.4dvh,12.5px)] min-w-0"
+          className="flex flex-1 flex-col bg-surface-container p-[12.5px] min-w-0"
           data-purpose="bottom-body-zone"
         >
           <div
-            className="flex-1 min-h-0 overflow-y-auto rounded-[20px] border border-outline-variant bg-surface-container-high p-4 min-w-0"
+            className="flex flex-1 flex-col rounded-[20px] border border-outline-variant bg-surface-container-high p-4 min-w-0"
             data-purpose="bottom-inset-panel"
           >
             {displayProjects.length === 0 ? (
-              <div className="flex min-h-full flex-col items-center justify-center gap-1 text-center">
+              <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
                 <p className="font-sans text-[13px] font-semibold text-on-surface leading-snug">
                   No active projects
                 </p>
@@ -186,7 +186,7 @@ export function DashboardRightColumn({
                 </Link>
               </div>
             ) : (
-              <div className="flex min-h-full flex-col justify-start divide-y divide-outline-variant/40">
+              <div className="flex flex-col justify-start divide-y divide-outline-variant/40">
                 {displayProjects.map((project) => {
                   const total = project.total_tasks ?? 0;
                   const completed = project.completed_tasks ?? 0;
@@ -220,14 +220,14 @@ export function DashboardRightColumn({
         as="article"
         padding="none"
         surface="lowest"
-        className="flex h-full lg:h-full flex-col overflow-hidden min-w-0 !border-outline-variant"
+        className="flex h-full min-h-[248px] flex-col overflow-hidden min-w-0 !border-outline-variant"
         data-purpose="projects-ideas-card"
       >
         {/* Zone 1: Header Strip */}
-        <div className="flex h-11 lg:h-[clamp(36px,5.1dvh,48px)] shrink-0 items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-lowest px-4">
+        <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-lowest px-4">
           <div className="flex items-center gap-2 min-w-0">
             <Lightbulb className="h-4 w-4 shrink-0 text-outline" aria-hidden="true" />
-            <h2 className="font-sans text-title-md font-semibold !text-[clamp(13px,1.6dvh,15px)] tracking-tight text-on-surface">
+            <h2 className="font-sans text-title-md font-semibold !text-[14px] tracking-tight text-on-surface">
               <Link href="/notes" className="transition-colors hover:text-primary">
                 Ideas
               </Link>
@@ -245,26 +245,26 @@ export function DashboardRightColumn({
           </button>
         </div>
 
-        {/* Zone 2: Tinted Body Zone with Padded Inset Panel + Capture Input */}
+        {/* Zone 2: Tinted Body Zone with Shorter Inset Panel + Capture Input */}
         <div
-          className="flex flex-1 min-h-0 flex-col gap-2 lg:gap-[clamp(6px,1.1dvh,10px)] bg-surface-container p-2.5 lg:p-[clamp(8px,1.4dvh,12.5px)] min-w-0"
+          className="flex flex-1 flex-col gap-[10px] bg-surface-container p-[12.5px] min-w-0"
           data-purpose="bottom-body-zone"
         >
           <div
-            className="flex-1 min-h-0 overflow-y-auto rounded-[20px] border border-outline-variant bg-surface-container-high px-3 py-2 min-w-0"
+            className="flex flex-1 min-h-[129.5px] flex-col rounded-[20px] border border-outline-variant bg-surface-container-high px-3.5 py-2.5 min-w-0"
             data-purpose="bottom-inset-panel"
           >
             {recentIdeas.length === 0 ? (
-              <div className="flex min-h-full flex-col items-center justify-center gap-1 text-center">
+              <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
                 <p className="font-sans text-[13px] font-semibold text-on-surface leading-tight">
                   No ideas yet.
                 </p>
-                <p className="font-sans text-[11px] text-outline leading-tight break-words">
-                  Routes to Notes.
+                <p className="font-sans text-[11px] text-outline leading-snug break-words">
+                  Jot a quick thought and it routes directly to your Notes.
                 </p>
               </div>
             ) : (
-              <div className="flex min-h-full flex-col justify-start divide-y divide-outline-variant/40">
+              <div className="flex flex-col justify-start divide-y divide-outline-variant/40">
                 {recentIdeas.map((note) => (
                   <Link
                     key={note.id}

@@ -73,12 +73,6 @@ export function DashboardExpensesCard({
         : idx === 1
         ? 'rgb(var(--color-on-tertiary-container))'
         : 'rgb(var(--color-outline))',
-    dotClass:
-      idx === 0
-        ? 'bg-secondary'
-        : idx === 1
-        ? 'bg-on-tertiary-container'
-        : 'bg-outline',
     spend: cat.value,
   }));
 
@@ -123,7 +117,7 @@ export function DashboardExpensesCard({
           onClick={() => onOpenQuickCapture('Expense: ')}
           aria-label="Log quick expense"
           title="Log expense"
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-outline-variant/60 bg-surface-container-lowest text-on-surface-variant transition-colors hover:border-secondary hover:text-secondary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-outline-variant/60 text-on-surface-variant transition-colors hover:border-secondary hover:text-secondary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -210,7 +204,11 @@ export function DashboardExpensesCard({
                 className="flex w-full min-w-0 items-center justify-between gap-2.5 rounded-full border border-outline-variant/40 bg-surface-container-low/70 px-3.5 py-2 text-left transition-colors hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className={`h-2 w-2 shrink-0 rounded-full ${cat.dotClass}`} aria-hidden="true" />
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: cat.strokeColor }}
+                    aria-hidden="true"
+                  />
                   <span className="font-sans text-body-sm font-medium text-on-surface break-words leading-snug">
                     {cat.name}
                   </span>

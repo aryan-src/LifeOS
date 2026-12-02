@@ -33,7 +33,7 @@ export function DashboardHabitsCard({
       data-purpose="habits-card"
     >
       {/* Zone 1: Header Strip */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-outline-variant/30 bg-surface-container-lowest px-4 py-3.5">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-outline-variant/30 px-4 py-3.5">
         <div className="flex items-center gap-2 min-w-0">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-on-surface-variant" aria-hidden="true" />
           <h2 className="font-sans text-title-md font-semibold tracking-tight text-on-surface">
@@ -45,7 +45,7 @@ export function DashboardHabitsCard({
           href="/habits"
           aria-label="Add Habit"
           title="Add Habit"
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-outline-variant/60 bg-surface-container-lowest text-on-surface-variant transition-colors hover:border-secondary hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-outline-variant/60 text-on-surface-variant transition-colors hover:border-secondary hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>

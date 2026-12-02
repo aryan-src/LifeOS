@@ -101,13 +101,13 @@ export function DashboardExpensesCard({
   return (
     <Card
       as="article"
-      padding="md"
+      padding="none"
       surface="lowest"
-      className={`flex h-full flex-col justify-between gap-4 min-w-0 ${className}`}
+      className={`flex h-full min-h-0 flex-1 flex-col justify-between gap-1.5 p-3 lg:py-2.5 lg:px-3.5 min-w-0 ${className}`}
       data-purpose="pocket-money-card"
     >
       {/* Header: Title + circular "+" button (no repeated total) */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex shrink-0 items-center justify-between gap-2">
         <h2 className="font-sans text-title-md font-semibold tracking-tight text-on-surface">
           Expenses
         </h2>
@@ -124,28 +124,28 @@ export function DashboardExpensesCard({
       </div>
 
       {rawBreakdown.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-5 text-center rounded-xl border border-dashed border-outline-variant/40 bg-surface-container-low/40 my-1">
-          <p className="font-sans text-body-sm text-on-surface font-medium">
+        <div
+          className="flex flex-1 min-h-0 flex-col items-center justify-center gap-2 py-2 text-center"
+          data-purpose="expenses-empty-state"
+        >
+          <p className="font-sans text-body-xs font-medium text-on-surface-variant">
             No expenses recorded this month
-          </p>
-          <p className="font-sans text-body-xs text-on-surface-variant mt-1">
-            Track your daily spending and campus coffee or meals with quick capture.
           </p>
           <button
             type="button"
             onClick={() => onOpenQuickCapture('Expense: ')}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-secondary px-3.5 py-1.5 font-sans text-label-md font-medium text-on-secondary transition-opacity hover:opacity-95 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-secondary px-3 py-1.5 font-sans text-label-sm font-medium text-on-secondary transition-opacity hover:opacity-95 cursor-pointer"
           >
             <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Log first expense</span>
           </button>
         </div>
       ) : (
-        <div className="flex flex-col sm:flex-row items-center gap-4 min-w-0">
+        <div className="flex flex-1 min-h-0 flex-col sm:flex-row items-stretch sm:items-center gap-3 min-w-0">
           {/* Slim Semantic Donut with Total in Center */}
           <div className="relative flex items-center justify-center shrink-0">
             <svg
-              className="h-28 w-28 sm:h-[120px] sm:w-[120px] -rotate-90"
+              className="h-[clamp(60px,9dvh,96px)] w-[clamp(60px,9dvh,96px)] -rotate-90"
               viewBox="0 0 200 200"
               fill="none"
               aria-hidden="true"
@@ -190,52 +190,57 @@ export function DashboardExpensesCard({
             </div>
           </div>
 
-          {/* Category Breakdown Pills (full category names, no truncation) */}
-          <div className="flex flex-1 w-full flex-col justify-center gap-2 min-w-0">
-            {categories.map((cat) => (
-              <button
-                key={cat.key}
-                type="button"
-                onClick={() =>
-                  onOpenQuickCapture(
-                    cat.key === 'other-aggregated' ? 'Expense: ' : `Expense ${cat.name}: `
-                  )
-                }
-                className="flex w-full min-w-0 items-center justify-between gap-2.5 rounded-full border border-outline-variant/40 bg-surface-container-low/70 px-3.5 py-2 text-left transition-colors hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span
-                    className="h-2 w-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: cat.strokeColor }}
-                    aria-hidden="true"
-                  />
-                  <span className="font-sans text-body-sm font-medium text-on-surface break-words leading-snug">
-                    {cat.name}
-                  </span>
-                </div>
-                <span
-                  className="shrink-0 font-mono text-label-sm text-on-surface-variant"
-                  style={LINING_NUMS_STYLE}
+          {/* Category Breakdown Pills (full category names, scrolls inside card when overflowed) */}
+          <div
+            className="flex-1 self-stretch w-full min-w-0 min-h-0 sm:h-full max-h-full overflow-y-auto pr-0.5"
+            data-purpose="expenses-category-list"
+          >
+            <div className="flex min-h-full flex-col justify-center gap-1">
+              {categories.map((cat) => (
+                <button
+                  key={cat.key}
+                  type="button"
+                  onClick={() =>
+                    onOpenQuickCapture(
+                      cat.key === 'other-aggregated' ? 'Expense: ' : `Expense ${cat.name}: `
+                    )
+                  }
+                  className="flex w-full min-w-0 items-center justify-between gap-2 rounded-full border border-outline-variant/40 bg-surface-container-low/70 px-3 py-1 text-left transition-colors hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
                 >
-                  ₹{Math.round(cat.spend).toLocaleString('en-IN')}
-                </span>
-              </button>
-            ))}
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: cat.strokeColor }}
+                      aria-hidden="true"
+                    />
+                    <span className="font-sans text-body-xs sm:text-body-sm font-medium text-on-surface break-words leading-snug">
+                      {cat.name}
+                    </span>
+                  </div>
+                  <span
+                    className="shrink-0 font-mono text-label-sm text-on-surface-variant"
+                    style={LINING_NUMS_STYLE}
+                  >
+                    ₹{Math.round(cat.spend).toLocaleString('en-IN')}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}
 
       {/* Embedded Pocket Money + Link to Full Finances */}
-      <div className="flex flex-col gap-3 mt-auto">
-        {pocketLedger && (
+      {pocketLedger ? (
+        <div className="mt-auto shrink-0">
           <PocketLedgerCard
             variant="embedded"
             pocketLedger={pocketLedger}
             todayDateStr={todayDateStr}
           />
-        )}
-
-        <div className="flex items-center justify-between border-t border-outline-variant/30 pt-2.5">
+        </div>
+      ) : (
+        <div className="flex items-center justify-between border-t border-outline-variant/30 pt-2 mt-auto shrink-0">
           <span className="font-mono text-label-sm text-outline">
             {totalExpenses === 0 ? `${currentMonth} overview` : `${currentMonth} spending`}
           </span>
@@ -246,7 +251,7 @@ export function DashboardExpensesCard({
             Expenses →
           </Link>
         </div>
-      </div>
+      )}
     </Card>
   );
 }

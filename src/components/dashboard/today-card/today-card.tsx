@@ -129,14 +129,14 @@ export function TodayCard({
   return (
     <Card
       as="article"
-      padding="md"
+      padding="none"
       surface="lowest"
-      className="relative flex h-full flex-col justify-between"
+      className="relative flex h-full min-h-0 flex-1 flex-col justify-between p-3 lg:py-3 lg:px-3.5"
       data-purpose="today-card"
       data-today-mode={effectiveMode}
     >
       {/* Header */}
-      <div className="mb-4 flex shrink-0 items-center justify-between gap-2">
+      <div className="mb-1.5 flex shrink-0 items-center justify-between gap-2">
         <h2 className="font-sans text-title-md font-semibold tracking-tight text-on-surface">
           Today
         </h2>

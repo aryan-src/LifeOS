@@ -40,26 +40,36 @@ export function PocketLedgerCard({
   if (variant === 'embedded') {
     return (
       <div
-        className="border-t border-outline-variant/30 pt-3.5"
+        className="border-t border-outline-variant/30 pt-2 shrink-0"
         data-purpose="pocket-ledger-card"
       >
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
+              Pocket money
+            </span>
+            <Pill tone="neutral" className="py-0 text-[10px]">
+              {currentMonth}
+            </Pill>
+          </div>
+          <Link
+            href="/finances"
+            className="shrink-0 font-mono text-label-sm font-medium text-secondary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 rounded"
+          >
+            Expenses →
+          </Link>
+        </div>
+
         <Link
           href="/settings"
           className="block rounded-xl p-1 -m-1 transition-colors hover:bg-surface-container-low/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
           aria-label={isLimitSet ? 'Open Settings to manage Pocket money' : 'Set monthly limit in Settings'}
         >
-          <div className="flex items-center justify-between gap-2 mb-1.5">
-            <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
-              Pocket money
-            </span>
-            <Pill tone="neutral">{currentMonth}</Pill>
-          </div>
-
           {isLimitSet ? (
             <>
-              <div className="flex items-baseline gap-1.5 min-w-0 mb-2">
+              <div className="flex items-baseline gap-1.5 min-w-0 mb-1">
                 <span
-                  className="font-mono text-title-md font-semibold tracking-tight text-on-surface truncate"
+                  className="font-mono text-body-md sm:text-title-md font-semibold tracking-tight text-on-surface truncate leading-tight"
                   style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
                 >
                   ₹{Math.round(displayRemaining).toLocaleString('en-IN')}
@@ -79,7 +89,7 @@ export function PocketLedgerCard({
                 label="Monthly allowance utilization"
               />
 
-              <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] text-on-surface-variant">
+              <div className="mt-1 flex items-center justify-between font-mono text-[11px] leading-tight text-on-surface-variant">
                 <span style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}>
                   ₹{derived.safeDailyPace.toLocaleString('en-IN')}/day safe pace
                 </span>

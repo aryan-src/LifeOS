@@ -52,7 +52,7 @@ export function MorningState({
   const remainingTasks = topPriorityTask
     ? tasks.filter((t) => t.id !== topPriorityTask.id)
     : tasks;
-  const displayTasks = remainingTasks.slice(0, 4);
+  const displayTasks = remainingTasks;
   const isTimerLive =
     activeTimer !== null &&
     (activeTimer.status === 'running' ||
@@ -60,11 +60,11 @@ export function MorningState({
       activeTimer.status === 'break');
 
   return (
-    <div className="flex-1 flex flex-col justify-between gap-4">
-      <div className="flex flex-col gap-4">
+    <div className="flex-1 min-h-0 flex flex-col justify-between gap-2">
+      <div className="flex flex-1 min-h-0 flex-col gap-2">
         {/* Top Priority Panel */}
-        <div className="rounded-xl border border-outline-variant/40 bg-surface-container-low p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2 mb-1.5">
+        <div className="shrink-0 rounded-xl border border-outline-variant/40 bg-surface-container-low p-2.5 lg:px-3.5 lg:py-2.5">
+          <div className="flex items-center justify-between gap-2 mb-0.5">
             <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-tertiary-container">
               Top Priority
             </span>
@@ -86,7 +86,7 @@ export function MorningState({
             </div>
           </div>
 
-          <p className="font-sans text-headline-sm font-semibold text-on-surface tracking-tight mb-3 leading-snug">
+          <p className="font-sans text-title-md sm:text-headline-sm font-semibold text-on-surface tracking-tight mb-2 leading-snug">
             {topPriorityTask ? topPriorityTask.title : 'Set your top priority for today'}
           </p>
 
@@ -147,7 +147,7 @@ export function MorningState({
         </div>
 
         {/* Context Pills */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <div className="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant/40 bg-surface-container-low px-2.5 py-1 text-on-surface">
             <Clock className="h-3.5 w-3.5 shrink-0 text-error" aria-hidden="true" />
             <span className="font-mono text-label-sm" style={LINING_NUMS_STYLE}>
@@ -164,8 +164,8 @@ export function MorningState({
         </div>
 
         {/* Today's Plan Task List */}
-        <div>
-          <div className="flex items-center justify-between mb-2">
+        <div className="flex flex-1 min-h-0 flex-col">
+          <div className="flex shrink-0 items-center justify-between mb-1.5">
             <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
               Today&apos;s plan
             </span>
@@ -201,17 +201,20 @@ export function MorningState({
               }
             />
           ) : displayTasks.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-outline-variant/50 bg-surface-container-low/40 px-3.5 py-3 text-center font-sans text-body-xs text-on-surface-variant">
+            <div className="rounded-xl border border-dashed border-outline-variant/50 bg-surface-container-low/40 px-3 py-2 text-center font-sans text-body-xs text-on-surface-variant">
               No other tasks scheduled for today.
             </div>
           ) : (
-            <div className="space-y-2">
+            <div
+              className="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-0.5"
+              data-purpose="today-morning-plan-list"
+            >
               {displayTasks.map((task) => {
                 return (
                   <div
                     key={task.id}
                     onClick={() => onSelectTask(task.id)}
-                    className="flex items-center justify-between gap-2.5 rounded-xl border border-outline-variant/40 bg-surface-container-low/70 px-3.5 py-2.5 transition-colors hover:bg-surface-container-low cursor-pointer"
+                    className="flex items-center justify-between gap-2.5 rounded-xl border border-outline-variant/40 bg-surface-container-low/70 px-3 py-1.5 transition-colors hover:bg-surface-container-low cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <button

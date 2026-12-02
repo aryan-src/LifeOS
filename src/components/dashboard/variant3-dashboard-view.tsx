@@ -23,6 +23,7 @@ import { DashboardRightColumn } from './dashboard-right-column';
 import { PageHeader } from '@/components/ui/page-title';
 import { daysBetweenDateStrings } from '@/lib/daily-loop/business-logic';
 import { formatCalendarMetaFromDateString } from '@/lib/daily-loop/dashboard-derived';
+import './dashboard-viewport.css';
 
 interface Variant3DashboardProps {
   displayName?: string;
@@ -263,15 +264,15 @@ export function Variant3DashboardView({
 
   return (
     <div
-      className="mx-auto flex min-h-[100dvh] w-full max-w-[1440px] flex-col justify-start font-sans antialiased"
+      className="mx-auto flex flex-1 min-h-0 w-full max-w-[1440px] flex-col justify-start font-sans antialiased"
       data-purpose="dashboard-stage"
     >
       <div
-        className="flex w-full flex-1 flex-col p-2.5 md:p-3.5 lg:p-4 transition-colors"
+        className="flex w-full flex-1 min-h-0 flex-col p-2.5 md:p-3.5 lg:px-4 lg:py-[clamp(6px,1dvh,12px)] transition-colors"
         data-purpose="dashboard-viewport-container"
       >
         <div
-          className="flex flex-1 flex-col gap-6 min-w-0 pb-0"
+          className="flex flex-1 min-h-0 flex-col gap-3 lg:gap-[clamp(8px,1.2dvh,16px)] min-w-0 pb-0"
           data-purpose="dashboard-workspace"
         >
           {/* 1. Greeting & Real Date Header */}
@@ -280,6 +281,7 @@ export function Variant3DashboardView({
             isDashboardGreeting
             subtitle={`${resolvedDayName}, ${resolvedDateFormatted}`}
             align="baseline"
+            className="!pb-1.5 !mb-0 [&_h1]:text-[clamp(1.875rem,1.3vw+1.25rem,2.75rem)] [&_h1]:leading-[1.06]"
           />
 
           {/* Automatic Client Timezone Sync */}
@@ -287,31 +289,31 @@ export function Variant3DashboardView({
 
           {/* 2. Upper Two-Column Grid: Left (Telemetry + Expenses) & Right (Stretched Today Card) */}
           <section
-            className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch min-h-0"
+            className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] gap-3 lg:gap-[clamp(10px,1.4dvh,16px)] items-stretch lg:flex-1 min-h-0"
             data-purpose="dashboard-upper-grid"
           >
             {/* Left Column: Life Score + Time Focused, Daily Streak, Expenses */}
-            <div className="lg:col-span-5 xl:col-span-4 flex flex-col gap-4 min-w-0">
+            <div className="lg:col-span-5 xl:col-span-4 flex flex-col gap-2.5 lg:gap-[clamp(8px,1.1dvh,12px)] min-h-0 min-w-0">
               <StatsRow
                 data={effectiveDailyLoop}
                 onOpenQuickCapture={openQuickCapture}
                 onOpenMilestones={onOpenMilestones ?? (() => setIsMilestonesOpen(true))}
                 hideDevControls={true}
               />
-              <div className="flex-1 flex flex-col min-w-0">
+              <div className="flex-1 flex flex-col min-h-0 min-w-0">
                 <DashboardExpensesCard
                   financialAnalytics={financialAnalytics}
                   currentMonth={currentMonth}
                   onOpenQuickCapture={openQuickCapture}
                   pocketLedger={effectiveDailyLoop.pocketLedger}
                   todayDateStr={effectiveDailyLoop.todayDateStr}
-                  className="flex-1"
+                  className="flex-1 min-h-0"
                 />
               </div>
             </div>
 
             {/* Right Column: Time-Aware Today Card stretching to match Left Column bottom */}
-            <div className="lg:col-span-7 xl:col-span-8 flex flex-col min-w-0">
+            <div className="lg:col-span-7 xl:col-span-8 flex flex-col min-h-0 min-w-0">
               <TodayCard
                 initialMode={effectiveDailyLoop.todayMode}
                 userTimezone={effectiveDailyLoop.userTimezone}
@@ -331,7 +333,7 @@ export function Variant3DashboardView({
 
           {/* 3. Bottom Four Equal-Width, Equal-Height Cards: Habits, Assignments, Projects, Ideas */}
           <section
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 items-stretch min-h-0"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-[clamp(10px,1.4dvh,16px)] items-stretch min-h-0 shrink-0"
             data-purpose="dashboard-bottom-band"
           >
             <DashboardHabitsCard

@@ -1,0 +1,48 @@
+/* Desktop single-viewport fit for Dashboard (>= 1024px wide and >= 640px tall).
+ * Below 1024px width or below 640px height, cards stack and page scrolls normally. */
+@media (min-width: 1024px) and (min-height: 640px) {
+  html:has([data-purpose="dashboard-stage"]),
+  body:has([data-purpose="dashboard-stage"]),
+  [data-purpose="app-layout-root"]:has([data-purpose="dashboard-stage"]),
+  [data-purpose="app-shell-root"]:has([data-purpose="dashboard-stage"]) {
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+
+  [data-purpose="workspace-main"]:has([data-purpose="dashboard-stage"]) {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  [data-purpose="dashboard-stage"] {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+@media (max-height: 639px) {
+  [data-purpose="dashboard-upper-grid"] {
+    flex: none !important;
+  }
+
+  [data-purpose="dashboard-upper-grid"],
+  [data-purpose="dashboard-bottom-band"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: none !important;
+  }
+
+  [data-purpose="dashboard-upper-grid"] > *,
+  [data-purpose="dashboard-bottom-band"] > * {
+    grid-column: span 1 / span 1 !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  [data-purpose="dashboard-bottom-band"] [data-purpose="bottom-inset-panel"] {
+    max-height: none !important;
+  }
+}

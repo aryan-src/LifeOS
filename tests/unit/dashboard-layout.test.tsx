@@ -228,9 +228,9 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
 
     // 1. Master frame container & responsive shell padding
     expect(html).toContain('data-purpose="dashboard-stage"');
-    expect(html).toContain('min-h-[100dvh]');
+    expect(html).toContain('flex-1 min-h-0');
     expect(html).toContain('data-purpose="dashboard-viewport-container"');
-    expect(html).toContain('p-2.5 md:p-3.5 lg:p-4');
+    expect(html).toContain('p-2.5 md:p-3.5 lg:px-4');
 
     // 2. Side navigation rail is removed; workspace occupies full width
     expect(html).not.toContain('data-purpose="nav-rail"');

@@ -136,25 +136,25 @@ export function EveningState({
     }
   };
 
-  const visibleFinished = finishedItems.slice(0, 3);
+  const visibleFinished = finishedItems;
   const { currentStreak, isTodayQualified, streakPreview } = streakState;
 
   return (
-    <div className="flex-1 flex flex-col justify-between gap-4">
-      <div className="flex flex-col gap-3.5">
+    <div className="flex-1 min-h-0 flex flex-col justify-between gap-2.5">
+      <div className="flex flex-1 min-h-0 flex-col gap-2.5 overflow-y-auto pr-0.5">
         {/* Heading Prompt */}
-        <div className="flex flex-col gap-0.5">
-          <h3 className="font-sans text-headline-md font-semibold tracking-tight text-on-surface">
+        <div className="flex shrink-0 flex-col gap-0.5">
+          <h3 className="font-sans text-headline-sm sm:text-headline-md font-semibold tracking-tight text-on-surface">
             How was today?
           </h3>
-          <p className="font-sans text-body-sm text-on-surface-variant">
+          <p className="font-sans text-body-xs sm:text-body-sm text-on-surface-variant">
             Take a mindful pause to log your reflection
           </p>
         </div>
 
         {/* 5-Mood Selector */}
         <div
-          className="flex items-center justify-between rounded-xl border border-outline-variant/40 bg-surface-container-low px-2.5 py-2"
+          className="flex shrink-0 items-center justify-between rounded-xl border border-outline-variant/40 bg-surface-container-low px-2.5 py-1.5"
           role="radiogroup"
           aria-label="Today's mood rating"
         >
@@ -172,7 +172,7 @@ export function EveningState({
                   setSelectedMood(option.value);
                   setStatusMessage(null);
                 }}
-                className={`flex h-11 w-11 items-center justify-center rounded-xl text-2xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
+                className={`flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl text-xl sm:text-2xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
                   isSelected
                     ? 'scale-105 border border-secondary/40 bg-surface-container-lowest shadow-xs ring-2 ring-secondary/20'
                     : 'opacity-80 hover:bg-surface-container hover:opacity-100'
@@ -185,8 +185,8 @@ export function EveningState({
         </div>
 
         {/* What You Finished Today */}
-        <div>
-          <div className="mb-2 flex items-center justify-between">
+        <div className="flex flex-1 min-h-0 flex-col">
+          <div className="mb-1.5 flex shrink-0 items-center justify-between">
             <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
               What you finished today
             </span>
@@ -201,11 +201,14 @@ export function EveningState({
           {visibleFinished.length === 0 ? (
             <EmptyState compact={true} title="No completed items logged yet today." />
           ) : (
-            <div className="space-y-1.5">
+            <div
+              className="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-0.5"
+              data-purpose="today-evening-finished-list"
+            >
               {visibleFinished.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-2.5 rounded-xl border border-outline-variant/30 bg-surface-container-low/70 p-2.5"
+                  className="flex items-center justify-between gap-2.5 rounded-xl border border-outline-variant/30 bg-surface-container-low/70 p-2"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-secondary/15 text-secondary">
@@ -259,7 +262,7 @@ export function EveningState({
       </div>
 
       {/* Footer CTA & Streak Preview */}
-      <div className="flex shrink-0 flex-col gap-2 border-t border-outline-variant/30 pt-3">
+      <div className="flex shrink-0 flex-col gap-1.5 border-t border-outline-variant/30 pt-2">
         <button
           type="button"
           onClick={() => void handleSaveCheckIn()}

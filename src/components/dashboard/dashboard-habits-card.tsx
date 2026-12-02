@@ -29,13 +29,13 @@ export function DashboardHabitsCard({
       as="article"
       padding="none"
       surface="lowest"
-      className="flex h-full flex-col overflow-hidden min-w-0"
+      className="flex h-full lg:h-[clamp(142px,20dvh,186px)] lg:max-h-[clamp(142px,20dvh,186px)] flex-col overflow-hidden min-w-0"
       data-purpose="habits-card"
     >
       {/* Zone 1: Header Strip */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-outline-variant/30 px-4 py-3.5">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-outline-variant/30 px-3.5 py-2">
         <div className="flex items-center gap-2 min-w-0">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-on-surface-variant" aria-hidden="true" />
+          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-on-surface-variant" aria-hidden="true" />
           <h2 className="font-sans text-title-md font-semibold tracking-tight text-on-surface">
             Habits
           </h2>
@@ -51,39 +51,39 @@ export function DashboardHabitsCard({
         </Link>
       </div>
 
-      {/* Zone 2: Tinted Body Zone with 16px-padded Inset Panel */}
-      <div className="flex flex-1 flex-col gap-3 bg-surface-container-low/55 p-3.5 sm:p-4 min-w-0">
-        <div className="flex flex-1 flex-col justify-center rounded-2xl border border-outline-variant/40 bg-surface-container p-4 min-w-0">
+      {/* Zone 2: Tinted Body Zone with Padded Inset Panel */}
+      <div className="flex flex-1 min-h-0 flex-col gap-1.5 bg-surface-container-low/55 p-2.5 sm:p-3 min-w-0">
+        <div
+          className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-outline-variant/40 bg-surface-container p-2.5 sm:p-3 min-w-0"
+          data-purpose="bottom-inset-panel"
+        >
           {habits.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
-              <div
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-container-high text-on-surface-variant"
-                aria-hidden="true"
-              >
-                <Check className="h-3.5 w-3.5" strokeWidth={2.25} />
-              </div>
-              <div className="max-w-full space-y-1">
-                <p className="font-sans text-body-sm font-semibold text-on-surface leading-snug">
+            <div className="flex min-h-full flex-col items-center justify-center gap-1 text-center">
+              <div className="flex items-center gap-1.5">
+                <span
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface-container-high text-on-surface-variant"
+                  aria-hidden="true"
+                >
+                  <Check className="h-3 w-3" strokeWidth={2.25} />
+                </span>
+                <p className="font-sans text-body-xs font-semibold text-on-surface leading-snug">
                   No habits tracked yet.
-                </p>
-                <p className="font-sans text-body-xs text-on-surface-variant leading-relaxed break-words">
-                  Create habits to build momentum.
                 </p>
               </div>
               <Link
                 href="/habits"
-                className="mt-1 inline-flex items-center gap-1 font-sans text-body-xs font-semibold text-primary transition-colors hover:text-secondary hover:underline"
+                className="inline-flex items-center gap-1 font-sans text-body-xs font-semibold text-primary transition-colors hover:text-secondary hover:underline"
               >
                 <span>Create first habit</span>
                 <span aria-hidden="true">+</span>
               </Link>
             </div>
           ) : (
-            <div className="flex flex-1 flex-col justify-start divide-y divide-outline-variant/30">
-              {habits.slice(0, 3).map((habit) => (
+            <div className="flex min-h-full flex-col justify-start divide-y divide-outline-variant/30">
+              {habits.map((habit) => (
                 <div
                   key={habit.id}
-                  className="py-2.5 first:pt-0 last:pb-0"
+                  className="py-2 first:pt-0 last:pb-0"
                 >
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">

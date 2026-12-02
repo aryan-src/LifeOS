@@ -273,4 +273,84 @@ describe('Dashboard Expenses Card & Monthly Category Breakdown', () => {
     expect(loadingHtml).toContain('grid-cols-1 lg:grid-cols-12');
     expect(loadingHtml).toContain('grid-cols-1 sm:grid-cols-2 lg:grid-cols-4');
   });
+
+  it('hides dev controls and keeps internal card scroll + compact desktop single-viewport classes', () => {
+    const analytics = computeFinancialAnalytics(
+      [
+        makeTx('tx-1', 273, '2026-12-01', 'Groceries'),
+        makeTx('tx-2', 222, '2026-12-02', 'Junk Food'),
+      ],
+      15000,
+      '₹'
+    );
+
+    const tasks = [
+      { id: 't-1', user_id: 'u-1', project_id: null, title: 'Featured task', description: null, is_completed: false, in_progress: false, priority: 3, due_date: null, sort_order: 0, completed_at: null, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+      { id: 't-2', user_id: 'u-1', project_id: null, title: 'Queued task A', description: null, is_completed: false, in_progress: false, priority: 2, due_date: null, sort_order: 1, completed_at: null, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+    ];
+
+    const projects = [
+      {
+        id: 'p-1',
+        user_id: 'u-1',
+        title: 'Semester Academics',
+        slug: 'semester-academics',
+        description: null,
+        status: 'active' as const,
+        start_date: null,
+        target_date: null,
+        priority: 1,
+        budget: 0,
+        created_at: '2026-12-01T00:00:00Z',
+        updated_at: '2026-12-01T00:00:00Z',
+        total_tasks: 4,
+        completed_tasks: 1,
+        completion_percentage: 25,
+        total_spend: 0,
+      },
+    ];
+
+    const populatedHtml = renderToString(
+      <Variant3DashboardView
+        displayName="Aryan"
+        greetingTime="Good afternoon"
+        dayName="Tuesday"
+        dateFormatted="1 Dec"
+        initialHabits={[]}
+        initialProjects={projects}
+        initialNotes={[]}
+        initialAssignments={[]}
+        financialAnalytics={analytics}
+        todayTasks={tasks}
+        forcedTodayMode="daytime"
+      />
+    );
+
+    // Change 1: Dev controls never render on dashboard
+    expect(populatedHtml).not.toContain('Dev Mock:');
+    expect(populatedHtml).not.toContain('>Today:</span>');
+
+    // Change 2: Upper grid constrains row height to fill remaining space cleanly; lists scroll inside cards
+    expect(populatedHtml).toContain('lg:grid-rows-[minmax(0,1fr)]');
+    expect(populatedHtml).toContain('data-purpose="today-focus-queue-list"');
+    expect(populatedHtml).toContain('data-purpose="expenses-category-list"');
+    expect(populatedHtml).toContain('data-purpose="bottom-inset-panel"');
+    expect(populatedHtml).toContain('overflow-y-auto');
+
+    // Daily Streak compact single top row places badge pill + milestones alongside title & day count
+    expect(populatedHtml).toContain('Milestones');
+
+    // Expenses compact empty state removes oversized dashed container
+    const emptyExpensesHtml = renderToString(
+      <DashboardExpensesCard
+        financialAnalytics={computeFinancialAnalytics([], 15000, '₹')}
+        currentMonth="Dec"
+        onOpenQuickCapture={() => {}}
+      />
+    );
+    expect(emptyExpensesHtml).toContain('data-purpose="expenses-empty-state"');
+    expect(emptyExpensesHtml).toContain('No expenses recorded this month');
+    expect(emptyExpensesHtml).toContain('Log first expense');
+    expect(emptyExpensesHtml).not.toContain('border-dashed');
+  });
 });

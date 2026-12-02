@@ -61,7 +61,7 @@ export function DaytimeState({
   const remainingTasks = topPriorityTask
     ? tasks.filter((t) => t.id !== topPriorityTask.id)
     : tasks;
-  const displayTasks = remainingTasks.slice(0, 4);
+  const displayTasks = remainingTasks;
   const isTimerLive =
     activeTimer !== null &&
     (activeTimer.status === 'running' ||
@@ -74,11 +74,11 @@ export function DaytimeState({
   };
 
   return (
-    <div className="flex-1 flex flex-col justify-between gap-5">
-      <div className="flex flex-col gap-4">
+    <div className="flex-1 min-h-0 flex flex-col justify-between gap-2">
+      <div className="flex flex-1 min-h-0 flex-col gap-2">
         {/* Top Priority Focus Launch Panel */}
-        <div className="rounded-xl border border-outline-variant/40 bg-surface-container-low p-4 sm:p-5">
-          <div className="mb-1.5 flex items-center justify-between gap-2">
+        <div className="shrink-0 rounded-xl border border-outline-variant/40 bg-surface-container-low p-2.5 lg:px-3.5 lg:py-2.5">
+          <div className="mb-0.5 flex items-center justify-between gap-2">
             <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-tertiary-container">
               Top Priority
             </span>
@@ -95,7 +95,7 @@ export function DaytimeState({
             )}
           </div>
 
-          <p className="mb-3.5 font-sans text-headline-sm font-semibold leading-snug tracking-tight text-on-surface">
+          <p className="mb-2 font-sans text-title-md sm:text-headline-sm font-semibold leading-snug tracking-tight text-on-surface">
             {isTimerLive && activeTimer.taskTitle
               ? activeTimer.taskTitle
               : topPriorityTask
@@ -150,7 +150,7 @@ export function DaytimeState({
               <button
                 type="button"
                 onClick={handleLaunchFocus}
-                className="flex h-9 items-center gap-1.5 rounded-l-xl px-3.5 font-sans text-body-sm font-medium transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+                className="flex h-8 items-center gap-1.5 rounded-l-xl px-3 font-sans text-body-sm font-medium transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
                 style={LINING_NUMS_STYLE}
               >
                 <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
@@ -193,9 +193,9 @@ export function DaytimeState({
           )}
         </div>
 
-        {/* Focus Queue (excludes featured Top Priority task) */}
-        <div>
-          <div className="mb-2 flex items-center justify-between">
+        {/* Focus Queue (excludes featured Top Priority task; scrolls inside card) */}
+        <div className="flex flex-1 min-h-0 flex-col">
+          <div className="mb-1.5 flex shrink-0 items-center justify-between">
             <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
               Focus Queue
             </span>
@@ -212,18 +212,21 @@ export function DaytimeState({
           {tasks.length === 0 ? (
             <EmptyState compact={true} title="Your focus queue is clear." />
           ) : displayTasks.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-outline-variant/50 bg-surface-container-low/40 px-3.5 py-3 text-center font-sans text-body-xs text-on-surface-variant">
+            <div className="rounded-xl border border-dashed border-outline-variant/50 bg-surface-container-low/40 px-3 py-2 text-center font-sans text-body-xs text-on-surface-variant">
               No other tasks queued for today.
             </div>
           ) : (
-            <div className="space-y-2">
+            <div
+              className="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-0.5"
+              data-purpose="today-focus-queue-list"
+            >
               {displayTasks.map((task, idx) => {
                 const sequence = String(idx + 1).padStart(2, '0');
                 return (
                   <div
                     key={task.id}
                     onClick={() => onSelectTask(task.id)}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-outline-variant/40 bg-surface-container-low/70 px-3.5 py-2.5 transition-colors hover:bg-surface-container-low cursor-pointer"
+                    className="flex items-center justify-between gap-2.5 rounded-xl border border-outline-variant/40 bg-surface-container-low/70 px-3 py-1.5 transition-colors hover:bg-surface-container-low cursor-pointer"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <button
@@ -268,9 +271,9 @@ export function DaytimeState({
       </div>
 
       {/* Bottom Zone: Daily Minimum Checklist (2 of 3 required) + Insight Footer */}
-      <div className="mt-auto flex flex-col gap-3 pt-2">
-        <div className="border-t border-outline-variant/30 pt-3">
-          <div className="mb-2 flex items-center justify-between gap-2">
+      <div className="mt-auto flex shrink-0 flex-col gap-2 pt-1">
+        <div className="border-t border-outline-variant/30 pt-2">
+          <div className="mb-1.5 flex items-center justify-between gap-2">
             <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
               Daily minimum
             </span>
@@ -286,10 +289,10 @@ export function DaytimeState({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
             {/* 1. Focus Session */}
             <div
-              className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 ${
+              className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 ${
                 checklist.hasFocusSession
                   ? 'border-outline-variant/30 bg-surface-container-low/70'
                   : 'border-dashed border-outline-variant/60 bg-surface-container-lowest'
@@ -328,7 +331,7 @@ export function DaytimeState({
 
             {/* 2. Habit Done */}
             <div
-              className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 ${
+              className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 ${
                 checklist.hasHabitCompleted
                   ? 'border-outline-variant/30 bg-surface-container-low/70'
                   : 'border-dashed border-outline-variant/60 bg-surface-container-lowest'
@@ -370,7 +373,7 @@ export function DaytimeState({
 
             {/* 3. Expense Logged */}
             <div
-              className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 ${
+              className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 ${
                 checklist.hasExpenseLogged
                   ? 'border-outline-variant/30 bg-surface-container-low/70'
                   : 'border-dashed border-outline-variant/60 bg-surface-container-lowest'

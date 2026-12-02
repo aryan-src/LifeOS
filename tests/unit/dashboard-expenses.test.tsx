@@ -6,6 +6,8 @@ import type { TransactionWithRelations } from '@/lib/actions/finances';
 import { DashboardExpensesCard } from '@/components/dashboard/dashboard-expenses-card';
 import { DaytimeState } from '@/components/dashboard/today-card/daytime-state';
 import { MorningState } from '@/components/dashboard/today-card/morning-state';
+import { Variant3DashboardView } from '@/components/dashboard/variant3-dashboard-view';
+import DashboardLoading from '@/app/(app)/dashboard/loading';
 
 function makeTx(
   id: string,
@@ -226,5 +228,49 @@ describe('Dashboard Expenses Card & Monthly Category Breakdown', () => {
 
     expect(morningHtml.match(/Review course syllabus and exam schedule</g)).toHaveLength(1);
     expect(morningHtml).toContain('Discovery &amp; Wireframes');
+  });
+
+  it('uses consistent Geist semibold card headings, no italics, and responsive mobile collapse for bottom cards and loading skeleton', () => {
+    const dashboardHtml = renderToString(
+      <Variant3DashboardView
+        displayName="Aryan"
+        greetingTime="Good afternoon"
+        dayName="Tuesday"
+        dateFormatted="1 Dec"
+        initialHabits={[]}
+        initialProjects={[]}
+        initialNotes={[]}
+        initialAssignments={[]}
+        financialAnalytics={null}
+        todayTasks={[]}
+      />
+    );
+
+    const cardHeadings = [
+      'Life Score',
+      'Time Focused',
+      'Daily Streak',
+      'Expenses',
+      'Today',
+      'Habits',
+      'Assignments',
+      'Projects',
+      'Ideas',
+    ];
+
+    for (const heading of cardHeadings) {
+      expect(dashboardHtml).toMatch(
+        new RegExp(`<h2[^>]*font-sans[^>]*text-title-md[^>]*font-semibold[^>]*>(?:<a[^>]*>)?${heading}(?:<\\/a>)?<\\/h2>`)
+      );
+    }
+
+    expect(dashboardHtml).not.toContain('italic');
+    // Bottom band collapses 4 cols (lg) -> 2 cols (sm) -> 1 col (mobile)
+    expect(dashboardHtml).toContain('grid-cols-1 sm:grid-cols-2 lg:grid-cols-4');
+
+    const loadingHtml = renderToString(<DashboardLoading />);
+    expect(loadingHtml).not.toContain('italic');
+    expect(loadingHtml).toContain('grid-cols-1 lg:grid-cols-12');
+    expect(loadingHtml).toContain('grid-cols-1 sm:grid-cols-2 lg:grid-cols-4');
   });
 });

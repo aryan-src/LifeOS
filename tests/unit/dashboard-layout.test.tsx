@@ -238,10 +238,11 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
     expect(html).toContain('pb-0');
     expect(html).toContain('min-w-0');
 
-    // 3. Wide focus ribbon & 2x2 bento matrix
-    expect(html).toContain('data-purpose="wide-focus-ribbon"');
-    expect(html).toContain('data-purpose="2x2-bento-matrix"');
-    expect(html).toContain('gap-6 items-start min-h-0');
+    // 3. Left telemetry stack, upper 2-column grid, and bottom 4-card band
+    expect(html).toContain('data-purpose="left-telemetry-stack"');
+    expect(html).toContain('data-purpose="dashboard-upper-grid"');
+    expect(html).toContain('data-purpose="dashboard-bottom-band"');
+    expect(html).toContain('items-stretch min-h-0');
 
     // 4. Daily Loop Stats Row and Today Card (placeholder removed)
     expect(html).toContain('Life Score');

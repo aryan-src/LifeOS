@@ -268,20 +268,20 @@ export function Variant3DashboardView({
       data-purpose="dashboard-stage"
     >
       <div
-        className="flex w-full flex-1 min-h-0 flex-col p-2.5 md:p-3.5 lg:px-4 lg:py-[clamp(6px,1dvh,12px)] transition-colors"
+        className="flex w-full flex-1 min-h-0 flex-col p-3 md:p-4 lg:px-6 lg:py-[clamp(8px,1.25dvh,14px)] transition-colors"
         data-purpose="dashboard-viewport-container"
       >
         <div
-          className="flex flex-1 min-h-0 flex-col gap-3 lg:gap-[clamp(8px,1.2dvh,16px)] min-w-0 pb-0"
+          className="flex flex-1 min-h-0 flex-col gap-2.5 lg:gap-[clamp(8px,1.2dvh,12px)] min-w-0 pb-0"
           data-purpose="dashboard-workspace"
         >
-          {/* 1. Greeting & Real Date Header */}
+          {/* 1. Greeting & Real Date Header (dashboard-only: no bottom hairline) */}
           <PageHeader
             title={`${greetingTime}, ${firstName}`}
             isDashboardGreeting
             subtitle={`${resolvedDayName}, ${resolvedDateFormatted}`}
             align="baseline"
-            className="!pb-1.5 !mb-0 [&_h1]:text-[clamp(1.875rem,1.3vw+1.25rem,2.75rem)] [&_h1]:leading-[1.06]"
+            className="!border-b-0 !pb-0 !mb-0 [&_h1]:text-[clamp(1.875rem,1.3vw+1.25rem,2.75rem)] [&_h1]:leading-[1.06]"
           />
 
           {/* Automatic Client Timezone Sync */}
@@ -289,11 +289,11 @@ export function Variant3DashboardView({
 
           {/* 2. Upper Two-Column Grid: Left (Telemetry + Expenses) & Right (Stretched Today Card) */}
           <section
-            className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] gap-3 lg:gap-[clamp(10px,1.4dvh,16px)] items-stretch lg:flex-1 min-h-0"
+            className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] gap-2.5 lg:gap-[clamp(10px,0.8vw,12px)] items-stretch lg:flex-1 min-h-0"
             data-purpose="dashboard-upper-grid"
           >
             {/* Left Column: Life Score + Time Focused, Daily Streak, Expenses */}
-            <div className="lg:col-span-5 xl:col-span-4 flex flex-col gap-2.5 lg:gap-[clamp(8px,1.1dvh,12px)] min-h-0 min-w-0">
+            <div className="lg:col-span-4 flex flex-col gap-2 lg:gap-[clamp(8px,0.9dvh,10px)] min-h-0 min-w-0">
               <StatsRow
                 data={effectiveDailyLoop}
                 onOpenQuickCapture={openQuickCapture}
@@ -313,7 +313,7 @@ export function Variant3DashboardView({
             </div>
 
             {/* Right Column: Time-Aware Today Card stretching to match Left Column bottom */}
-            <div className="lg:col-span-7 xl:col-span-8 flex flex-col min-h-0 min-w-0">
+            <div className="lg:col-span-8 flex flex-col min-h-0 min-w-0">
               <TodayCard
                 initialMode={effectiveDailyLoop.todayMode}
                 userTimezone={effectiveDailyLoop.userTimezone}
@@ -333,7 +333,7 @@ export function Variant3DashboardView({
 
           {/* 3. Bottom Four Equal-Width, Equal-Height Cards: Habits, Assignments, Projects, Ideas */}
           <section
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-[clamp(10px,1.4dvh,16px)] items-stretch min-h-0 shrink-0"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 lg:gap-[clamp(10px,0.9vw,12px)] items-stretch min-h-0 shrink-0 lg:h-[clamp(176px,27.5dvh,252px)]"
             data-purpose="dashboard-bottom-band"
           >
             <DashboardHabitsCard

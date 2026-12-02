@@ -30,18 +30,18 @@ export function TimeFocusedCard({ timeFocused }: TimeFocusedCardProps) {
         padding="none"
         surface="lowest"
         interactive={true}
-        className="flex h-full flex-col justify-between gap-1 p-3 lg:py-2 lg:px-3.5 min-w-0"
+        className="flex h-full flex-col justify-between gap-1.5 p-3 lg:px-4 lg:py-[clamp(10px,1.6dvh,15px)] min-w-0 !border-outline-variant"
         data-purpose="time-focused-card"
       >
         <div className="flex items-start justify-between gap-2">
-          <h2 className="font-sans text-title-md font-semibold tracking-tight text-on-surface">
+          <h2 className="font-sans text-title-md font-semibold !text-[clamp(12px,1.45dvh,14px)] !leading-tight tracking-tight text-on-surface">
             Time Focused
           </h2>
         </div>
 
         <div className="flex items-baseline gap-1.5 min-w-0">
           <span
-            className="font-mono text-[clamp(1.25rem,2dvh+0.3rem,1.75rem)] leading-tight font-semibold tracking-tight text-on-surface truncate"
+            className="font-mono text-[clamp(1.25rem,2.6dvh,1.75rem)] leading-none font-bold tracking-tight text-on-surface truncate"
             style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
           >
             {timeFocused.formattedTime}

@@ -79,14 +79,14 @@ export function DashboardExpensesCard({
   const categoryTotal = categories.reduce((sum, c) => sum + c.spend, 0);
   const totalExpenses = Number((financialAnalytics?.monthlySpent ?? 0).toFixed(2));
 
-  const donutCircumference = 2 * Math.PI * 78;
+  const donutCircumference = 2 * Math.PI * 56;
   const activeCategories = categories.filter((c) => c.spend > 0);
   let cumulativeDonutLength = 0;
   const donutSlices = activeCategories.map((cat) => {
     const fraction = categoryTotal > 0 ? cat.spend / categoryTotal : 0;
     const sliceLen = fraction * donutCircumference;
-    const gap = activeCategories.length > 1 ? 3 : 0;
-    const dash = Math.max(0, sliceLen - gap);
+    const gap = activeCategories.length > 1 ? 11 : 0;
+    const dash = activeCategories.length > 1 ? Math.max(2, sliceLen - gap) : Math.max(0, sliceLen);
     const offset = -cumulativeDonutLength;
     cumulativeDonutLength += sliceLen;
     return {
@@ -103,24 +103,33 @@ export function DashboardExpensesCard({
       as="article"
       padding="none"
       surface="lowest"
-      className={`flex h-full min-h-0 flex-1 flex-col justify-between gap-1.5 p-3 lg:py-2.5 lg:px-3.5 min-w-0 ${className}`}
+      className={`flex h-full min-h-0 flex-1 flex-col justify-between gap-2 p-3 lg:px-4 lg:py-[clamp(10px,1.6dvh,16px)] min-w-0 !border-outline-variant overflow-y-auto ${className}`}
       data-purpose="pocket-money-card"
     >
-      {/* Header: Title + circular "+" button (no repeated total) */}
+      {/* Header: Title on left + monthly total & circular "+" button on right */}
       <div className="flex shrink-0 items-center justify-between gap-2">
         <h2 className="font-sans text-title-md font-semibold tracking-tight text-on-surface">
           Expenses
         </h2>
 
-        <button
-          type="button"
-          onClick={() => onOpenQuickCapture('Expense: ')}
-          aria-label="Log quick expense"
-          title="Log expense"
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-outline-variant/60 text-on-surface-variant transition-colors hover:border-secondary hover:text-secondary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-        >
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
+        <div className="flex shrink-0 items-center gap-2.5">
+          <span
+            className="font-mono text-[clamp(15px,2.1dvh,19px)] font-bold leading-none tracking-tight text-on-surface"
+            style={LINING_NUMS_STYLE}
+            data-purpose="expenses-header-total"
+          >
+            ₹{Math.round(totalExpenses).toLocaleString('en-IN')}
+          </span>
+          <button
+            type="button"
+            onClick={() => onOpenQuickCapture('Expense: ')}
+            aria-label="Log quick expense"
+            title="Log expense"
+            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-primary transition-colors hover:border-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+          >
+            <Plus className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {rawBreakdown.length === 0 ? (
@@ -134,40 +143,40 @@ export function DashboardExpensesCard({
           <button
             type="button"
             onClick={() => onOpenQuickCapture('Expense: ')}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-secondary px-3 py-1.5 font-sans text-label-sm font-medium text-on-secondary transition-opacity hover:opacity-95 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-sans text-label-sm font-medium text-on-primary transition-opacity hover:opacity-95 cursor-pointer"
           >
             <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Log first expense</span>
           </button>
         </div>
       ) : (
-        <div className="flex flex-1 min-h-0 flex-col sm:flex-row items-stretch sm:items-center gap-3 min-w-0">
-          {/* Slim Semantic Donut with Total in Center */}
+        <div className="flex flex-1 min-h-0 flex-col sm:flex-row items-center justify-between gap-3 lg:gap-4 min-w-0">
+          {/* Thick Semantic Donut with Empty Center */}
           <div className="relative flex items-center justify-center shrink-0">
             <svg
-              className="h-[clamp(60px,9dvh,96px)] w-[clamp(60px,9dvh,96px)] -rotate-90"
-              viewBox="0 0 200 200"
+              className="h-[clamp(86px,13.8dvh,128px)] w-[clamp(86px,13.8dvh,128px)] -rotate-90"
+              viewBox="0 0 128 128"
               fill="none"
               aria-hidden="true"
             >
               <circle
-                cx="100"
-                cy="100"
-                r="78"
+                cx="64"
+                cy="64"
+                r="56"
                 fill="none"
                 stroke="rgb(var(--color-surface-container-high))"
-                strokeWidth="16"
+                strokeWidth="10.24"
               />
               {categoryTotal > 0 &&
                 donutSlices.map((slice) => (
                   <circle
                     key={slice.key}
-                    cx="100"
-                    cy="100"
-                    r="78"
+                    cx="64"
+                    cy="64"
+                    r="56"
                     fill="none"
                     stroke={slice.strokeColor}
-                    strokeWidth="16"
+                    strokeWidth="10.24"
                     strokeDasharray={`${slice.dash} ${slice.circumference - slice.dash}`}
                     strokeDashoffset={slice.offset}
                     strokeLinecap={activeCategories.length === 1 ? 'butt' : 'round'}
@@ -175,27 +184,14 @@ export function DashboardExpensesCard({
                   />
                 ))}
             </svg>
-
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-2 text-center">
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-outline">
-                {currentMonth}
-              </span>
-              <span
-                className="mt-0.5 font-mono text-title-md font-semibold text-on-surface leading-tight"
-                style={LINING_NUMS_STYLE}
-                data-purpose="expenses-ring-total"
-              >
-                ₹{Math.round(totalExpenses).toLocaleString('en-IN')}
-              </span>
-            </div>
           </div>
 
           {/* Category Breakdown Pills (full category names, scrolls inside card when overflowed) */}
           <div
-            className="flex-1 self-stretch w-full min-w-0 min-h-0 sm:h-full max-h-full overflow-y-auto pr-0.5"
+            className="flex-1 w-full min-w-0 min-h-0 max-h-full overflow-y-auto pr-0.5"
             data-purpose="expenses-category-list"
           >
-            <div className="flex min-h-full flex-col justify-center gap-1">
+            <div className="flex flex-col justify-center gap-[clamp(6px,1dvh,10px)]">
               {categories.map((cat) => (
                 <button
                   key={cat.key}
@@ -205,7 +201,7 @@ export function DashboardExpensesCard({
                       cat.key === 'other-aggregated' ? 'Expense: ' : `Expense ${cat.name}: `
                     )
                   }
-                  className="flex w-full min-w-0 items-center justify-between gap-2 rounded-full border border-outline-variant/40 bg-surface-container-low/70 px-3 py-1 text-left transition-colors hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+                  className="flex w-full min-w-0 items-center justify-between gap-2 rounded-full border border-outline-variant bg-background px-3 py-[clamp(5px,1dvh,9px)] text-left transition-colors hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span
@@ -213,12 +209,12 @@ export function DashboardExpensesCard({
                       style={{ backgroundColor: cat.strokeColor }}
                       aria-hidden="true"
                     />
-                    <span className="font-sans text-body-xs sm:text-body-sm font-medium text-on-surface break-words leading-snug">
+                    <span className="font-sans text-[12px] font-medium text-on-surface break-words leading-tight">
                       {cat.name}
                     </span>
                   </div>
                   <span
-                    className="shrink-0 font-mono text-label-sm text-on-surface-variant"
+                    className="shrink-0 font-mono text-[11px] font-medium text-outline"
                     style={LINING_NUMS_STYLE}
                   >
                     ₹{Math.round(cat.spend).toLocaleString('en-IN')}
@@ -240,13 +236,13 @@ export function DashboardExpensesCard({
           />
         </div>
       ) : (
-        <div className="flex items-center justify-between border-t border-outline-variant/30 pt-2 mt-auto shrink-0">
-          <span className="font-mono text-label-sm text-outline">
+        <div className="flex items-center justify-between border-t border-outline-variant/60 pt-1.5 mt-auto shrink-0">
+          <span className="font-mono text-[11px] text-outline">
             {totalExpenses === 0 ? `${currentMonth} overview` : `${currentMonth} spending`}
           </span>
           <Link
             href="/finances"
-            className="font-mono text-label-sm font-medium text-secondary hover:underline"
+            className="font-mono text-[11px] font-medium text-primary hover:underline"
           >
             Expenses →
           </Link>

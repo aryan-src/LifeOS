@@ -46,3 +46,56 @@
     max-height: none !important;
   }
 }
+
+/* Dashboard-only frame alignment using existing CSS theme tokens (no hardcoded hex). */
+:is(:root, [data-theme]) [data-purpose="workspace-main"]:has([data-purpose="dashboard-stage"]) {
+  background-color: rgb(var(--color-background)) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="life-score-card"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="time-focused-card"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="left-telemetry-stack"] a[href="/focus"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="daily-streak-card"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-card"] {
+  border-radius: 16px !important;
+  border-color: rgb(var(--color-outline-variant)) !important;
+  box-shadow: 0 2px 8px rgb(var(--color-surface-tint) / 0.035) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="pocket-money-card"] {
+  border-radius: 20px !important;
+  border-color: rgb(var(--color-outline-variant)) !important;
+  box-shadow: 0 2px 8px rgb(var(--color-surface-tint) / 0.035) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="habits-card"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="submissions-card"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="projects-card"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="projects-ideas-card"] {
+  border-radius: 24px !important;
+  border-color: rgb(var(--color-outline-variant)) !important;
+  box-shadow: 0 2px 8px rgb(var(--color-surface-tint) / 0.035) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="bottom-inset-panel"] {
+  border-radius: 20px !important;
+  background-color: rgb(var(--color-surface-container-high)) !important;
+  border-color: rgb(var(--color-outline-variant)) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-featured-block"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-task-row"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-daily-minimum-item"] {
+  border-radius: 12px !important;
+  border-color: rgb(var(--color-outline-variant)) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-start-focus-btn"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="ideas-capture-trigger"] {
+  border-radius: 8.5px !important;
+  border-color: rgb(var(--color-outline-variant)) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [role="progressbar"] {
+  background-color: rgb(var(--color-surface-container)) !important;
+}

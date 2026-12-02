@@ -37,11 +37,11 @@ export function DailyStreakCard({
     <Card
       padding="none"
       surface="lowest"
-      className="relative flex flex-col justify-between gap-1 p-3 lg:py-2 lg:px-3.5 min-w-0"
+      className="relative flex flex-col justify-between gap-2 p-3 lg:px-4 lg:py-[clamp(10px,1.6dvh,15px)] lg:min-h-[clamp(100px,14dvh,132px)] min-w-0 !border-outline-variant"
       data-purpose="daily-streak-card"
     >
-      {/* Single Compact Top Row: Title + "0 of 2 today" pill + Milestones on left, Day count on right */}
-      <div className="flex items-center justify-between gap-2">
+      {/* Single Compact Top Row: Title + "0 of 2 today" pill + Milestones on left, Day count + short bar on right */}
+      <div className="flex items-start justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
           <h2 className="font-sans text-title-md font-semibold tracking-tight text-on-surface shrink-0">
             Daily Streak
@@ -53,7 +53,10 @@ export function DailyStreakCard({
             aria-label="Toggle daily streak details"
             className="cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
           >
-            <Pill tone={badgeTone} className="px-2 py-0 text-[10px]">
+            <Pill
+              tone={badgeTone}
+              className="border border-outline-variant bg-surface-container px-2 py-0.5 text-[10px] text-on-surface-variant"
+            >
               {badgeText}
             </Pill>
           </button>
@@ -61,28 +64,49 @@ export function DailyStreakCard({
             <button
               type="button"
               onClick={onOpenMilestones}
-              className="font-mono text-[11px] text-on-surface-variant hover:text-secondary transition-colors cursor-pointer rounded px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+              className="font-mono text-[11px] font-medium text-primary hover:underline transition-colors cursor-pointer rounded px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
             >
               Milestones
             </button>
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsPopoverOpen((prev) => !prev)}
-          className="group flex shrink-0 items-baseline gap-1 border-b border-outline-variant/30 pb-0.5 text-right cursor-pointer rounded-t-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-        >
-          <span
-            className="font-mono text-[clamp(1.125rem,1.8dvh+0.3rem,1.625rem)] leading-none font-semibold tracking-tight text-on-surface transition-colors group-hover:text-secondary"
-            style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
+        <div className="flex shrink-0 flex-col items-end">
+          <button
+            type="button"
+            onClick={() => setIsPopoverOpen((prev) => !prev)}
+            className="group flex shrink-0 items-baseline gap-1 text-right cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
           >
-            {currentStreak}
-          </span>
-          <span className="font-sans text-body-xs text-on-surface-variant">
-            {currentStreak === 1 ? 'day' : 'days'}
-          </span>
-        </button>
+            <span
+              className="font-mono text-[clamp(1.25rem,2.6dvh,1.625rem)] leading-none font-bold tracking-tight text-on-surface transition-colors group-hover:text-primary"
+              style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
+            >
+              {currentStreak}
+            </span>
+            <span className="font-sans text-body-xs text-outline">
+              {currentStreak === 1 ? 'day' : 'days'}
+            </span>
+          </button>
+          <div
+            className="mt-1.5 h-1 w-24 overflow-hidden rounded-full bg-surface-container"
+            aria-hidden="true"
+            data-purpose="streak-short-bar"
+          >
+            {checklist.completedCount > 0 && (
+              <div
+                className="h-full rounded-full bg-primary transition-all duration-300"
+                style={{
+                  width: `${Math.min(
+                    100,
+                    Math.round(
+                      (checklist.completedCount / Math.max(1, checklist.totalRequired)) * 100
+                    )
+                  )}%`,
+                }}
+              />
+            )}
+          </div>
+        </div>
       </div>
 
       {/* 7-Day M–S Dot Strip */}
@@ -94,28 +118,32 @@ export function DailyStreakCard({
         className="grid grid-cols-7 gap-1 cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
       >
         {weekStrip.map((day) => {
-          let dotStyle = 'bg-surface-container-highest';
+          let dotStyle = 'h-2 w-2 bg-surface-container';
 
-          if (day.isQualified) {
-            dotStyle = 'bg-secondary';
-          } else if (day.isFrozen) {
-            dotStyle = 'bg-secondary/45 ring-1 ring-secondary';
+          if (day.isFrozen) {
+            dotStyle = day.isToday
+              ? 'h-2.5 w-2.5 bg-primary/45 ring-1 ring-primary'
+              : 'h-2 w-2 bg-secondary/45 ring-1 ring-secondary';
           } else if (day.isToday) {
-            dotStyle = 'bg-on-tertiary-container ring-2 ring-tertiary-fixed/60';
+            dotStyle = 'h-2.5 w-2.5 bg-primary';
+          } else if (day.isQualified) {
+            dotStyle = 'h-2 w-2 bg-secondary';
           }
 
           return (
-            <div key={day.date} className="flex flex-col items-center gap-1">
+            <div key={day.date} className="flex flex-col items-center gap-1.5">
               <span
                 className={`font-mono text-[10px] leading-none ${
                   day.isToday
                     ? 'font-semibold text-on-surface'
-                    : 'text-outline'
+                    : 'font-medium text-on-surface-variant'
                 }`}
               >
                 {day.dayLabel}
               </span>
-              <span className={`h-2 w-2 rounded-full transition-all ${dotStyle}`} />
+              <span className="flex h-2.5 items-center justify-center">
+                <span className={`rounded-full transition-all ${dotStyle}`} />
+              </span>
             </div>
           );
         })}

@@ -230,7 +230,7 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
     expect(html).toContain('data-purpose="dashboard-stage"');
     expect(html).toContain('flex-1 min-h-0');
     expect(html).toContain('data-purpose="dashboard-viewport-container"');
-    expect(html).toContain('p-2.5 md:p-3.5 lg:px-4');
+    expect(html).toContain('p-3 md:p-4 lg:px-6');
 
     // 2. Side navigation rail is removed; workspace occupies full width
     expect(html).not.toContain('data-purpose="nav-rail"');
@@ -479,5 +479,36 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
     expect(eveningHtml).toContain('Wrapped up Phase 2 cleanly.');
     expect(eveningHtml).toContain('Day closed ✓');
     expect(eveningHtml).not.toContain('italic');
+  });
+
+  it('matches Figma frame structural updates on dashboard greeting, Daily Streak dot/bar, and Expenses header total', () => {
+    const html = renderToString(
+      <Variant3DashboardView
+        displayName="Aryan"
+        greetingTime="Good afternoon"
+        dayName="Tuesday"
+        dateFormatted="1 Dec"
+        initialHabits={[]}
+        initialProjects={[]}
+        initialNotes={[]}
+        initialAssignments={[]}
+        financialAnalytics={null}
+        todayTasks={[]}
+      />
+    ).replace(/<!--.*?-->/g, '');
+
+    // Dashboard greeting removes bottom hairline on dashboard only
+    expect(html).toContain('!border-b-0');
+
+    // Daily Streak renders short 4px bar under day count and 10px primary green today dot (no terracotta)
+    expect(html).toContain('data-purpose="streak-short-bar"');
+    expect(html).toContain('h-2.5 w-2.5');
+    expect(html).not.toContain('bg-on-tertiary-container ring-2 ring-tertiary-fixed/60');
+
+    // Expenses header always displays monthly total beside "+" button even when ₹0
+    expect(html).toMatch(
+      /<h2[^>]*>Expenses<\/h2>[\s\S]*?data-purpose="expenses-header-total"[^>]*>₹0<[\s\S]*?aria-label="Log quick expense"/
+    );
+    expect(html).not.toContain('data-purpose="expenses-ring-total"');
   });
 });

@@ -111,10 +111,11 @@ describe('Dashboard Expenses Card & Monthly Category Breakdown', () => {
       />
     ).replace(/<!--.*?-->/g, '');
 
-    // Center of ring displays the monthly total (sum of rows = 546)
-    expect(html).toMatch(/data-purpose="expenses-ring-total"[^>]*>₹546</);
-    // Repeated total next to the Expenses title is removed, while "+" button stays in place
-    expect(html).not.toMatch(/<h2[^>]*>Expenses<\/h2>[\s\S]*?₹546[\s\S]*?aria-label="Log quick expense"/);
+    // Header displays the monthly total beside the "+" button; donut center stays empty
+    expect(html).toMatch(
+      /<h2[^>]*>Expenses<\/h2>[\s\S]*?data-purpose="expenses-header-total"[^>]*>₹546<[\s\S]*?aria-label="Log quick expense"/
+    );
+    expect(html).not.toContain('data-purpose="expenses-ring-total"');
     expect(html).toContain('aria-label="Log quick expense"');
 
     // Full category names rendered without truncation class
@@ -165,7 +166,8 @@ describe('Dashboard Expenses Card & Monthly Category Breakdown', () => {
     expect(html).not.toContain('Commute');
     expect(html).not.toContain('Stationary');
     expect(html).not.toContain('Juice');
-    expect(html).toMatch(/data-purpose="expenses-ring-total"[^>]*>₹1,000</);
+    expect(html).toMatch(/data-purpose="expenses-header-total"[^>]*>₹1,000</);
+    expect(html).not.toContain('data-purpose="expenses-ring-total"');
   });
 
   it('TodayCard DaytimeState and MorningState exclude the featured task from the list below it', () => {

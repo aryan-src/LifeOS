@@ -131,17 +131,23 @@ export function TodayCard({
       as="article"
       padding="none"
       surface="lowest"
-      className="relative flex h-full min-h-0 flex-1 flex-col justify-between p-3 lg:py-3 lg:px-3.5"
+      className="relative flex h-full min-h-0 flex-1 flex-col justify-between p-3.5 lg:px-[clamp(16px,2vw,26px)] lg:py-[clamp(14px,2.2dvh,22px)] !border-outline-variant"
       data-purpose="today-card"
       data-today-mode={effectiveMode}
     >
       {/* Header */}
-      <div className="mb-1.5 flex shrink-0 items-center justify-between gap-2">
+      <div className="mb-2.5 lg:mb-[clamp(8px,1.4dvh,15px)] flex shrink-0 items-center justify-between gap-2">
         <h2 className="font-sans text-title-md font-semibold tracking-tight text-on-surface">
           Today
         </h2>
 
-        <Pill tone={badgeTone} dot={true}>
+        <Pill
+          tone={badgeTone}
+          dot={true}
+          className={`h-[25px] rounded-full border border-outline-variant bg-surface-container px-3 text-[11px] font-medium text-on-surface [&>span:first-child]:h-1.5 [&>span:first-child]:w-1.5 ${
+            effectiveMode === 'daytime' ? '[&>span:first-child]:bg-primary' : ''
+          }`}
+        >
           {MODE_LABELS[effectiveMode]}
         </Pill>
       </div>

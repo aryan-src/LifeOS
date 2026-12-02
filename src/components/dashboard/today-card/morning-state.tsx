@@ -63,13 +63,16 @@ export function MorningState({
     <div className="flex-1 min-h-0 flex flex-col justify-between gap-2">
       <div className="flex flex-1 min-h-0 flex-col gap-2">
         {/* Top Priority Panel */}
-        <div className="shrink-0 rounded-xl border border-outline-variant/40 bg-surface-container-low p-2.5 lg:px-3.5 lg:py-2.5">
+        <div
+          className="shrink-0 rounded-xl border border-outline-variant bg-surface-container p-3 lg:px-4 lg:py-[clamp(10px,1.5dvh,15px)]"
+          data-purpose="today-featured-block"
+        >
           <div className="flex items-center justify-between gap-2 mb-0.5">
-            <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-tertiary-container">
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-outline">
               Top Priority
             </span>
             <div className="flex items-center gap-2">
-              <span className="font-sans text-body-sm text-on-surface-variant">
+              <span className="font-sans text-[12px] text-outline">
                 Ready for today?
               </span>
               {topPriorityTask && (
@@ -78,15 +81,15 @@ export function MorningState({
                   onClick={() => onToggleTask(topPriorityTask.id)}
                   aria-label={`Mark ${topPriorityTask.title} as complete`}
                   title="Mark top priority complete"
-                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-outline-variant/70 text-transparent transition-colors hover:border-secondary hover:bg-secondary/10 hover:text-secondary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+                  className="flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full border border-outline-variant bg-background text-transparent transition-colors hover:border-primary hover:bg-primary/10 hover:text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
                 >
-                  <Check className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
+                  <Check className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" />
                 </button>
               )}
             </div>
           </div>
 
-          <p className="font-sans text-title-md sm:text-headline-sm font-semibold text-on-surface tracking-tight mb-2 leading-snug">
+          <p className="font-sans text-title-md font-semibold text-on-surface tracking-tight mb-2 leading-snug">
             {topPriorityTask ? topPriorityTask.title : 'Set your top priority for today'}
           </p>
 
@@ -103,7 +106,7 @@ export function MorningState({
                         ? 'bg-on-tertiary-container'
                         : activeTimer.status === 'break'
                         ? 'bg-secondary/60'
-                        : 'bg-secondary'
+                        : 'bg-primary'
                     }`}
                   />
                 </span>
@@ -114,7 +117,7 @@ export function MorningState({
                     ? 'Break · '
                     : 'Session in progress · '}
                   <strong
-                    className="font-mono font-semibold text-secondary"
+                    className="font-mono font-semibold text-primary"
                     style={LINING_NUMS_STYLE}
                   >
                     {activeTimer.remainingFormatted}
@@ -126,7 +129,7 @@ export function MorningState({
               <button
                 type="button"
                 onClick={onOpenFocusView}
-                className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-3 font-sans text-body-sm font-medium text-on-surface transition-colors hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+                className="inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 font-sans text-[12px] font-medium text-on-surface transition-colors hover:bg-background cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
               >
                 <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Open focus view</span>
@@ -137,9 +140,10 @@ export function MorningState({
               <button
                 type="button"
                 onClick={topPriorityTask ? onStartDay : onAddTask}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-primary px-4 font-sans text-body-sm font-medium text-on-primary shadow-xs transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+                data-purpose="today-start-focus-btn"
+                className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-primary px-3.5 font-sans text-[12px] font-medium text-on-primary transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
               >
-                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <Play className="h-3 w-3 fill-current" aria-hidden="true" />
                 <span>{topPriorityTask ? 'Start my day' : 'Add top priority'}</span>
               </button>
             </div>
@@ -148,16 +152,16 @@ export function MorningState({
 
         {/* Context Pills */}
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant/40 bg-surface-container-low px-2.5 py-1 text-on-surface">
-            <Clock className="h-3.5 w-3.5 shrink-0 text-error" aria-hidden="true" />
-            <span className="font-mono text-label-sm" style={LINING_NUMS_STYLE}>
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-background px-2.5 py-1 text-on-surface">
+            <Clock className="h-3 w-3 shrink-0 text-error" aria-hidden="true" />
+            <span className="font-mono text-[11px]" style={LINING_NUMS_STYLE}>
               {deadlines48hCount} {deadlines48hCount === 1 ? 'deadline' : 'deadlines'} in 48h
             </span>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant/40 bg-surface-container-low px-2.5 py-1 text-on-surface">
-            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-secondary" aria-hidden="true" />
-            <span className="font-mono text-label-sm" style={LINING_NUMS_STYLE}>
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-background px-2.5 py-1 text-on-surface">
+            <CheckCircle2 className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
+            <span className="font-mono text-[11px]" style={LINING_NUMS_STYLE}>
               {pendingHabitsCount} {pendingHabitsCount === 1 ? 'habit' : 'habits'} pending
             </span>
           </div>
@@ -166,12 +170,12 @@ export function MorningState({
         {/* Today's Plan Task List */}
         <div className="flex flex-1 min-h-0 flex-col">
           <div className="flex shrink-0 items-center justify-between mb-1.5">
-            <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-outline">
               Today&apos;s plan
             </span>
             <div className="flex items-center gap-2">
               <span
-                className="font-mono text-label-sm text-outline"
+                className="font-mono text-[11px] text-outline"
                 style={LINING_NUMS_STYLE}
               >
                 {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'} scheduled
@@ -179,7 +183,7 @@ export function MorningState({
               <button
                 type="button"
                 onClick={onAddTask}
-                className="font-mono text-label-sm font-medium text-secondary hover:underline cursor-pointer"
+                className="font-mono text-[11px] font-medium text-primary hover:underline cursor-pointer"
               >
                 + Add
               </button>
@@ -194,19 +198,19 @@ export function MorningState({
                 <button
                   type="button"
                   onClick={onAddTask}
-                  className="font-mono text-label-sm font-medium text-secondary hover:underline cursor-pointer"
+                  className="font-mono text-[11px] font-medium text-primary hover:underline cursor-pointer"
                 >
                   Add your first task
                 </button>
               }
             />
           ) : displayTasks.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-outline-variant/50 bg-surface-container-low/40 px-3 py-2 text-center font-sans text-body-xs text-on-surface-variant">
+            <div className="rounded-xl border border-outline-variant bg-background px-3 py-2 text-center font-sans text-body-xs text-outline">
               No other tasks scheduled for today.
             </div>
           ) : (
             <div
-              className="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-0.5"
+              className="flex-1 min-h-0 overflow-y-auto space-y-2 lg:space-y-[clamp(6px,1.15dvh,11px)] pr-0.5"
               data-purpose="today-morning-plan-list"
             >
               {displayTasks.map((task) => {
@@ -214,9 +218,10 @@ export function MorningState({
                   <div
                     key={task.id}
                     onClick={() => onSelectTask(task.id)}
-                    className="flex items-center justify-between gap-2.5 rounded-xl border border-outline-variant/40 bg-surface-container-low/70 px-3 py-1.5 transition-colors hover:bg-surface-container-low cursor-pointer"
+                    data-purpose="today-task-row"
+                    className="flex min-h-[38px] lg:min-h-[clamp(34px,4.4dvh,42px)] items-center justify-between gap-2.5 rounded-xl border border-outline-variant bg-background px-4 py-1.5 transition-colors hover:bg-surface-container cursor-pointer"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center gap-3 min-w-0">
                       <button
                         type="button"
                         onClick={(e) => {
@@ -224,18 +229,18 @@ export function MorningState({
                           onToggleTask(task.id);
                         }}
                         aria-label={`Mark ${task.title} as ${task.is_completed ? 'incomplete' : 'complete'}`}
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
+                        className={`flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
                           task.is_completed
-                            ? 'bg-secondary text-on-secondary'
-                            : 'border border-outline-variant text-transparent hover:border-secondary'
+                            ? 'bg-primary text-on-primary'
+                            : 'border border-outline-variant text-transparent hover:border-primary'
                         }`}
                       >
                         {task.is_completed ? (
-                          <Check className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
+                          <Check className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" />
                         ) : null}
                       </button>
                       <p
-                        className={`font-sans text-body-sm leading-snug break-words ${
+                        className={`font-sans text-[13px] leading-snug break-words ${
                           task.is_completed
                             ? 'text-outline line-through'
                             : 'font-medium text-on-surface'
@@ -254,9 +259,9 @@ export function MorningState({
 
       {/* Insight Footer (only shown when >= 14 days of focus data exist) */}
       {focusInsight.hasEnoughData && focusInsight.insightText && (
-        <div className="flex shrink-0 items-center gap-2 border-t border-outline-variant/30 pt-3 text-on-surface-variant">
+        <div className="flex shrink-0 items-center gap-2 border-t border-outline-variant/60 pt-2 text-on-surface-variant">
           <Lightbulb className="h-4 w-4 shrink-0 text-on-tertiary-container" aria-hidden="true" />
-          <span className="font-sans text-body-sm">{focusInsight.insightText}</span>
+          <span className="font-sans text-body-xs">{focusInsight.insightText}</span>
         </div>
       )}
     </div>

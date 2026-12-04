@@ -59,17 +59,24 @@ describe('PageTitle shared component', () => {
     expect(html).toContain('Good evening, Aryan');
   });
 
-  it('renders PageHeader with hairline divider and bottom spacing', () => {
+  it('renders PageHeader as a transparent div with hairline divider, pb-4, mb-2, and structured title/subtitle/actions', () => {
     const html = renderToString(
-      <PageHeader>
-        <PageTitle>Test Page</PageTitle>
-      </PageHeader>
+      <PageHeader
+        title="Test Page"
+        subtitle="Saturday, 28 Nov 2026"
+        actions={<button type="button">Action</button>}
+      />
     );
 
+    expect(html).toMatch(/^<div /);
+    expect(html).not.toContain('<header');
     expect(html).toContain('border-b');
     expect(html).toContain('border-outline-variant/40');
-    expect(html).toContain('pb-5');
-    expect(html).toContain('mb-8');
+    expect(html).toContain('pb-4');
+    expect(html).toContain('mb-2');
+    expect(html).toContain('Test Page');
+    expect(html).toContain('Saturday, 28 Nov 2026');
+    expect(html).toContain('Action');
   });
 });
 

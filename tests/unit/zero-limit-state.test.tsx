@@ -178,12 +178,13 @@ describe('Zero-Limit State & Math Guards (Clean New User)', () => {
         <DashboardExpensesCard
           financialAnalytics={getFallbackFinancialAnalytics()}
           currentMonth="Nov"
-          onOpenQuickCapture={() => {}}
+          onOpenSmartInput={() => {}}
         />
       );
 
-      expect(html).toContain('No expenses recorded this month');
-      expect(html).toContain('Log first expense');
+      expect(html).toContain('No expenses yet. Tap + to add one.');
+      expect(html).toContain('data-purpose="expenses-ring-body"');
+      expect(html).not.toContain('role="slider"');
       expect(html).not.toContain('Books');
       expect(html).not.toContain('Cafe');
       expect(html).not.toContain('Transit');

@@ -62,18 +62,20 @@ describe('Dashboard Expenses Card & Monthly Category Breakdown', () => {
       <DashboardExpensesCard
         financialAnalytics={analytics}
         currentMonth="Dec"
-        onOpenQuickCapture={() => {}}
+        onOpenSmartInput={() => {}}
       />
     ).replace(/<!--.*?-->/g, '');
 
-    expect(html).toContain('No expenses recorded this month');
+    expect(html).toContain('No expenses yet. Tap + to add one.');
+    expect(html).toContain('data-purpose="expenses-header-total">₹0<');
+    expect(html).not.toContain('role="slider"');
     expect(html).not.toContain('Groceries');
     expect(html).not.toContain('Junk Food');
     expect(html).not.toContain('Commute');
     expect(html).not.toContain('₹273');
   });
 
-  it('(b) expenses in the current month give a total equal to the sum of the rows with full names', () => {
+  it('(b) expenses in the current month give a total equal to the sum of the rows with SpendingRing controls', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-12-02T10:00:00Z'));
 
@@ -99,7 +101,7 @@ describe('Dashboard Expenses Card & Monthly Category Breakdown', () => {
       <DashboardExpensesCard
         financialAnalytics={analytics}
         currentMonth="Dec"
-        onOpenQuickCapture={() => {}}
+        onOpenSmartInput={() => {}}
         pocketLedger={{
           spentAmount: 546,
           monthlyAllowance: 15000,
@@ -111,35 +113,37 @@ describe('Dashboard Expenses Card & Monthly Category Breakdown', () => {
       />
     ).replace(/<!--.*?-->/g, '');
 
-    // Header displays the monthly total beside the "+" button; donut center stays empty
+    // Forest header displays monthly total beside "+" button; SpendingRing renders body only
     expect(html).toMatch(
       /<h2[^>]*>Expenses<\/h2>[\s\S]*?data-purpose="expenses-header-total"[^>]*>₹546<[\s\S]*?aria-label="Log quick expense"/
     );
-    expect(html).not.toContain('data-purpose="expenses-ring-total"');
-    expect(html).toContain('aria-label="Log quick expense"');
+    expect(html).toContain('aria-label="Spending by category. Use the arrow keys to turn the ring."');
+    expect(html).toContain('role="slider"');
+    expect(html).toContain('aria-valuetext="Groceries, ₹273"');
+    expect(html).toContain('aria-label="Spending categories"');
+    expect(html).toContain('stroke-[#3f7a62]');
 
-    // Full category names rendered without truncation class
+    // Category pills render full labels and formatted INR amounts
     expect(html).toContain('Groceries');
     expect(html).toContain('Junk Food');
     expect(html).toContain('Commute');
-    expect(html).not.toMatch(/truncate[^>]*>(Groceries|Junk Food|Commute)/);
     expect(html).toContain('₹273');
     expect(html).toContain('₹222');
     expect(html).toContain('₹51');
 
-    // Embedded Pocket money row is excluded to match the clean Expenses card in the Figma frame
+    // Embedded Pocket money row is excluded from Expenses card
     expect(html).not.toContain('Pocket money');
     expect(html).not.toContain('left of ₹');
   });
 
-  it('(c) more than 3 categories in the current month combine remaining categories into Other and still add up', () => {
+  it('(c) more than 3 categories render all grouped categories in the scrollable legend and match header total', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-12-05T10:00:00Z'));
 
     const txs: TransactionWithRelations[] = [
-      makeTx('tx-1', 400, '2026-12-01', 'Groceries'),
-      makeTx('tx-2', 300, '2026-12-02', 'Junk Food'),
-      makeTx('tx-3', 150, '2026-12-03', 'Commute'),
+      makeTx('tx-1', 400, '2026-12-01', 'Grocery'),
+      makeTx('tx-2', 300, '2026-12-02', 'Food & Canteen'),
+      makeTx('tx-3', 150, '2026-12-03', 'Other'),
       makeTx('tx-4', 100, '2026-12-04', 'Stationary'),
       makeTx('tx-5', 50, '2026-12-05', 'Juice'),
     ];
@@ -152,21 +156,26 @@ describe('Dashboard Expenses Card & Monthly Category Breakdown', () => {
       <DashboardExpensesCard
         financialAnalytics={analytics}
         currentMonth="Dec"
-        onOpenQuickCapture={() => {}}
+        onOpenSmartInput={() => {}}
       />
     ).replace(/<!--.*?-->/g, '');
 
-    // Top 2 categories + combined Other (150 + 100 + 50 = 300), totaling ₹1,000
-    expect(html).toContain('Groceries');
+    expect(html).toContain('Grocery');
     expect(html).toContain('₹400');
-    expect(html).toContain('Junk Food');
+    expect(html).toContain('Food &amp; Canteen');
     expect(html).toContain('₹300');
     expect(html).toContain('Other');
-    expect(html).not.toContain('Commute');
-    expect(html).not.toContain('Stationary');
-    expect(html).not.toContain('Juice');
+    expect(html).toContain('₹150');
+    expect(html).toContain('Stationary');
+    expect(html).toContain('₹100');
+    expect(html).toContain('Juice');
+    expect(html).toContain('₹50');
+    expect(html).toContain('stroke-[#3f7a62]');
+    expect(html).toContain('stroke-[#b8613f]');
+    expect(html).toContain('stroke-[#5f6b64]');
+    expect(html).toContain('max-h-[176px]');
+    expect(html).toContain('overflow-y-auto');
     expect(html).toMatch(/data-purpose="expenses-header-total"[^>]*>₹1,000</);
-    expect(html).not.toContain('data-purpose="expenses-ring-total"');
   });
 
   it('TodayCard DaytimeState and MorningState exclude the featured task from the list below it', () => {
@@ -212,6 +221,8 @@ describe('Dashboard Expenses Card & Monthly Category Breakdown', () => {
     expect(daytimeHtml).toContain('Discovery &amp; Wireframes');
     expect(daytimeHtml).toContain('Set up monthly allowance and budget targets');
     expect(daytimeHtml).toContain('Try quick capture with ⌘K');
+    expect(daytimeHtml).toContain('data-purpose="today-add-task-btn"');
+    expect(daytimeHtml).toContain('Add task');
 
     const morningHtml = renderToString(
       <MorningState
@@ -229,9 +240,11 @@ describe('Dashboard Expenses Card & Monthly Category Breakdown', () => {
 
     expect(morningHtml.match(/Review course syllabus and exam schedule</g)).toHaveLength(1);
     expect(morningHtml).toContain('Discovery &amp; Wireframes');
+    expect(morningHtml).toContain('data-purpose="today-add-task-btn"');
+    expect(morningHtml).toContain('Add task');
   });
 
-  it('uses consistent Geist semibold card headings, no italics, and responsive mobile collapse for bottom cards and loading skeleton', () => {
+  it('uses forest headers across all dashboard cards, zero italics, and responsive mobile collapse for bottom cards and loading skeleton', () => {
     const dashboardHtml = renderToString(
       <Variant3DashboardView
         displayName="Aryan"
@@ -245,11 +258,20 @@ describe('Dashboard Expenses Card & Monthly Category Breakdown', () => {
         financialAnalytics={null}
         todayTasks={[]}
       />
-    );
+    ).replace(/<!--.*?-->/g, '');
 
-    const cardHeadings = [
-      'Life Score',
-      'Time Focused',
+    expect(dashboardHtml).toContain('data-purpose="dashboard-forest-header"');
+    expect(dashboardHtml).toContain('data-purpose="bottom-card-header"');
+    expect(dashboardHtml).toContain('data-purpose="dash-icon-badge"');
+    expect(dashboardHtml).toContain('data-purpose="ideas-capture-input"');
+
+    for (const metricHeading of ['Life Score', 'Time Focused']) {
+      expect(dashboardHtml).toMatch(
+        new RegExp(`<h2[^>]*font-mono[^>]*uppercase[^>]*>${metricHeading}</h2>`)
+      );
+    }
+
+    for (const heading of [
       'Daily Streak',
       'Expenses',
       'Today',
@@ -257,11 +279,9 @@ describe('Dashboard Expenses Card & Monthly Category Breakdown', () => {
       'Assignments',
       'Projects',
       'Ideas',
-    ];
-
-    for (const heading of cardHeadings) {
+    ]) {
       expect(dashboardHtml).toMatch(
-        new RegExp(`<h2[^>]*font-sans[^>]*text-title-md[^>]*font-semibold[^>]*>(?:<a[^>]*>)?${heading}(?:<\\/a>)?<\\/h2>`)
+        new RegExp(`<h2[^>]*font-sans[^>]*font-semibold[^>]*>(?:<a[^>]*>)?${heading}(?:<\\/a>)?<\\/h2>`)
       );
     }
 
@@ -333,20 +353,24 @@ describe('Dashboard Expenses Card & Monthly Category Breakdown', () => {
 
     // Change 2: Full-page scrollable grid without fixed 100dvh clamping or old Daily Streak Milestones CTA
     expect(populatedHtml).not.toContain('lg:grid-rows-[minmax(0,1fr)]');
+    expect(populatedHtml).toContain('data-purpose="bottom-card-header"');
+    expect(populatedHtml).toContain('data-purpose="bottom-card-plus-btn"');
     expect(populatedHtml).toContain('data-purpose="bottom-inset-panel"');
+    expect(populatedHtml).toContain('data-purpose="today-add-task-btn"');
+    expect(populatedHtml).toContain('data-purpose="expenses-ring-body"');
+    expect(populatedHtml).toContain('role="slider"');
     expect(populatedHtml).not.toContain('Milestones');
 
-    // Expenses compact empty state removes oversized dashed container
+    // Expenses compact empty state renders SpendingRing message cleanly
     const emptyExpensesHtml = renderToString(
       <DashboardExpensesCard
         financialAnalytics={computeFinancialAnalytics([], 15000, '₹')}
         currentMonth="Dec"
-        onOpenQuickCapture={() => {}}
+        onOpenSmartInput={() => {}}
       />
     );
-    expect(emptyExpensesHtml).toContain('data-purpose="expenses-empty-state"');
-    expect(emptyExpensesHtml).toContain('No expenses recorded this month');
-    expect(emptyExpensesHtml).toContain('Log first expense');
+    expect(emptyExpensesHtml).toContain('data-purpose="expenses-ring-body"');
+    expect(emptyExpensesHtml).toContain('No expenses yet. Tap + to add one.');
     expect(emptyExpensesHtml).not.toContain('border-dashed');
   });
 });

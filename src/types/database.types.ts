@@ -9,6 +9,25 @@ export type Json =
 export type ProjectStatus = 'backlog' | 'active' | 'paused' | 'completed';
 export type TransactionType = 'income' | 'expense' | 'transfer';
 export type CategoryType = 'income' | 'expense';
+export type ProfileThemePreference =
+  | 'light'
+  | 'dark'
+  | 'system'
+  | 'default'
+  | 'stone'
+  | 'monsoon-garden'
+  | 'monsoon-night'
+  | 'monsoon'
+  | 'crimson-cream'
+  | 'crimson-dark'
+  | 'crimson-light'
+  | 'spatial-glass'
+  | 'risograph'
+  | 'nordic'
+  | 'nordic-ceramic'
+  | 'tui'
+  | 'terminal'
+  | 'tactile';
 export type AssignmentStatus =
   | 'not_started'
   | 'in_progress'
@@ -252,7 +271,7 @@ export interface Database {
           id: string;
           display_name: string | null;
           avatar_url?: string | null;
-          theme_preference: 'spatial-glass' | 'risograph' | 'nordic' | 'tui' | 'tactile' | 'stone' | 'light' | 'dark' | 'crimson-cream' | 'crimson-dark' | 'crimson-light' | 'monsoon-garden' | 'monsoon-night' | 'default' | 'system';
+          theme_preference: ProfileThemePreference;
           currency_symbol: string;
           monthly_allowance_goal?: number;
           monthly_allowance_target: number;
@@ -265,7 +284,7 @@ export interface Database {
           id: string;
           display_name?: string | null;
           avatar_url?: string | null;
-          theme_preference?: 'spatial-glass' | 'risograph' | 'nordic' | 'tui' | 'tactile' | 'stone' | 'light' | 'dark' | 'crimson-cream' | 'crimson-dark' | 'crimson-light' | 'monsoon-garden' | 'monsoon-night' | 'default' | 'system';
+          theme_preference?: ProfileThemePreference;
           currency_symbol?: string;
           monthly_allowance_goal?: number;
           monthly_allowance_target?: number;
@@ -278,7 +297,7 @@ export interface Database {
           id?: string;
           display_name?: string | null;
           avatar_url?: string | null;
-          theme_preference?: 'spatial-glass' | 'risograph' | 'nordic' | 'tui' | 'tactile' | 'stone' | 'light' | 'dark' | 'crimson-cream' | 'crimson-dark' | 'crimson-light' | 'monsoon-garden' | 'monsoon-night' | 'default' | 'system';
+          theme_preference?: ProfileThemePreference;
           currency_symbol?: string;
           monthly_allowance_goal?: number;
           monthly_allowance_target?: number;

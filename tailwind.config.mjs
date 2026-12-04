@@ -127,6 +127,7 @@ export default {
         'modal-hero': ['var(--font-playfair-display)', 'Georgia', 'serif'],
         sans: ['var(--font-geist)', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
         mono: ['var(--font-jetbrains-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+        montserrat: ['var(--font-montserrat)', 'var(--font-geist)', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
         display: ['var(--font-playfair-display)', 'Georgia', 'serif'],
         'display-lg': ['var(--font-playfair-display)', 'Georgia', 'serif'],
         'display-lg-mobile': ['var(--font-playfair-display)', 'Georgia', 'serif'],

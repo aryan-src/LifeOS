@@ -150,7 +150,7 @@ export const GlassCalendar = React.forwardRef<HTMLDivElement, GlassCalendarProps
       if (onOpenTaskInput) {
         onOpenTaskInput(dateStr);
       } else {
-        useUIStore.getState().openQuickCapture(`todo: @${dateStr} `);
+        useUIStore.getState().openSmartInput(`Task ${dateStr}: `);
       }
     };
 

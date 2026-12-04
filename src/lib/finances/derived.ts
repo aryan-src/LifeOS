@@ -185,3 +185,81 @@ export function computePreviousWeekSpent(
   }
   return Number(sum.toFixed(2));
 }
+
+export type ExpenseSortOrder =
+  | 'date_desc'
+  | 'date_asc'
+  | 'amount_desc'
+  | 'amount_asc';
+
+/**
+ * Extracts unique sorted category names from categories metadata and transactions.
+ */
+export function extractExpenseCategories<
+  T extends { category?: { name?: string | null } | null }
+>(categories: Array<{ name?: string | null }>, transactions: T[]): string[] {
+  const set = new Set<string>();
+  for (const c of categories) {
+    if (c.name) set.add(c.name);
+  }
+  for (const tx of transactions) {
+    if (tx.category?.name) set.add(tx.category.name);
+  }
+  return Array.from(set).sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * Filters expense/transaction rows by text query and selected category name.
+ */
+export function filterTransactionsBySearchAndCategory<
+  T extends {
+    description?: string | null;
+    payee_or_source?: string | null;
+    category?: { name?: string | null } | null;
+    project?: { slug?: string | null } | null;
+  }
+>(items: T[], searchQuery: string, selectedCategory: string): T[] {
+  const query = searchQuery.trim().toLowerCase();
+  return items.filter((tx) => {
+    if (selectedCategory !== 'all') {
+      const catName = tx.category?.name || 'Personal & Misc';
+      if (catName !== selectedCategory) return false;
+    }
+    if (!query) return true;
+    const matchDesc = (tx.description || '').toLowerCase().includes(query);
+    const matchCat = (tx.category?.name || '').toLowerCase().includes(query);
+    const matchProject = (tx.project?.slug || '').toLowerCase().includes(query);
+    const matchPayee = (tx.payee_or_source || '').toLowerCase().includes(query);
+    return matchDesc || matchCat || matchProject || matchPayee;
+  });
+}
+
+/**
+ * Sorts expense rows deterministically by date or absolute amount.
+ */
+export function sortExpenseTransactions<
+  T extends {
+    date?: string | null;
+    created_at?: string | null;
+    amount?: number | string | null;
+  }
+>(items: T[], sortBy: ExpenseSortOrder): T[] {
+  const copy = [...items];
+  copy.sort((a, b) => {
+    if (sortBy === 'amount_desc') {
+      return Math.abs(Number(b.amount || 0)) - Math.abs(Number(a.amount || 0));
+    }
+    if (sortBy === 'amount_asc') {
+      return Math.abs(Number(a.amount || 0)) - Math.abs(Number(b.amount || 0));
+    }
+    const dateA = (a.date || '').split('T')[0];
+    const dateB = (b.date || '').split('T')[0];
+    const createdA = a.created_at || '';
+    const createdB = b.created_at || '';
+    if (sortBy === 'date_asc') {
+      return dateA.localeCompare(dateB) || createdA.localeCompare(createdB);
+    }
+    return dateB.localeCompare(dateA) || createdB.localeCompare(createdA);
+  });
+  return copy;
+}

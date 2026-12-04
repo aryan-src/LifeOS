@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Geist, JetBrains_Mono, Playfair_Display } from 'next/font/google';
+import { Geist, JetBrains_Mono, Montserrat, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import { Analytics } from '@vercel/analytics/react';
 import { getValidSiteUrl } from '@/lib/utils/url';
@@ -22,6 +22,13 @@ const playfairDisplay = Playfair_Display({
   subsets: ['latin'],
   weight: ['500', '600', '700'],
   variable: '--font-playfair-display',
+  display: 'swap',
+});
+
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-montserrat',
   display: 'swap',
 });
 
@@ -62,12 +69,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geist.variable} ${jetbrainsMono.variable} ${playfairDisplay.variable} font-sans`}
+      className={`${geist.variable} ${jetbrainsMono.variable} ${playfairDisplay.variable} ${montserrat.variable} font-sans`}
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('lifeos_theme')||localStorage.getItem('theme')||'monsoon-garden';var d=document.documentElement;var isDark=t==='dark'||t==='tui'||t==='crimson-dark'||t==='crimson-cream'||t==='monsoon-night'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(isDark){d.classList.add('dark');}else{d.classList.remove('dark');}d.setAttribute('data-theme',t==='monsoon-night'?'monsoon-night':(t==='monsoon-garden'||t==='monsoon'?'monsoon-garden':(isDark?'dark':'light')));}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('lifeos_theme')||localStorage.getItem('theme')||'monsoon-garden';var d=document.documentElement;var isDark=t==='dark'||t==='tui'||t==='crimson-dark'||t==='crimson-cream'||t==='monsoon-night'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(isDark){d.classList.add('dark');}else{d.classList.remove('dark');}d.style.colorScheme=isDark?'dark':'light';d.setAttribute('data-theme',t==='monsoon-night'?'monsoon-night':(t==='monsoon-garden'||t==='monsoon'?'monsoon-garden':(isDark?'dark':'light')));}catch(e){}})();`,
           }}
         />
       </head>

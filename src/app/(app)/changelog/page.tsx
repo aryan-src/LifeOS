@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Sparkles, CheckCircle2, GitCommit } from 'lucide-react';
 import type { Metadata } from 'next';
-import { PageTitle } from '@/components/ui/page-title';
+import { PageHeader } from '@/components/ui/page-title';
 
 export const metadata: Metadata = {
   title: 'Changelog & Release Notes',
@@ -11,27 +11,24 @@ export const metadata: Metadata = {
 
 export default function ChangelogPage() {
   return (
-    <div className="w-full text-textMain dark:text-zinc-100 font-sans antialiased selection:bg-sage selection:text-white transition-colors py-12 px-6 sm:px-8">
-      <div className="max-w-3xl mx-auto space-y-10">
-        {/* Navigation */}
-        <div className="flex items-center justify-between border-b border-borderWarm dark:border-zinc-800 pb-4">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm text-textMuted dark:text-zinc-400 hover:text-textMain dark:hover:text-zinc-100 transition-colors font-mono"
-          >
-            <ArrowLeft size={16} />
-            <span>Return to Overview</span>
-          </Link>
-          <span className="text-xs font-mono text-textSubtle">Current: v1.0.0</span>
-        </div>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-2.5 md:p-3.5 lg:p-4 pb-10 min-w-0 text-textMain dark:text-zinc-100 font-sans antialiased selection:bg-sage selection:text-white transition-colors">
+      {/* Navigation */}
+      <div className="flex items-center justify-between border-b border-borderWarm dark:border-zinc-800 pb-4">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-sm text-textMuted dark:text-zinc-400 hover:text-textMain dark:hover:text-zinc-100 transition-colors font-mono"
+        >
+          <ArrowLeft size={16} />
+          <span>Return to Overview</span>
+        </Link>
+        <span className="text-xs font-mono text-textSubtle">Current: v1.0.0</span>
+      </div>
 
-        {/* Header */}
-        <header className="flex flex-col justify-between gap-4 border-b border-outline-variant/40 pb-5 mb-8">
-          <PageTitle>Changelog &amp; Release Notes</PageTitle>
-        </header>
+      {/* Header */}
+      <PageHeader title="Changelog & Release Notes" />
 
-        {/* Release v1.0.0 */}
-        <div className="space-y-6">
+      {/* Release v1.0.0 */}
+      <div className="space-y-6">
           <div className="p-6 sm:p-8 rounded-2xl bg-ivory dark:bg-zinc-900/60 border border-borderWarm dark:border-zinc-800 space-y-5 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-borderWarm dark:border-zinc-800 pb-4">
               <div className="flex items-center gap-2.5">
@@ -106,7 +103,6 @@ export default function ChangelogPage() {
             Launch Workspace
           </Link>
         </div>
-      </div>
     </div>
   );
 }

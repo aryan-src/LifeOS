@@ -1,14 +1,17 @@
 'use client';
 
-import React from 'react';
-import { Plus, PlusCircle } from 'lucide-react';
-import type { CategoryBreakdownItem, FinancialAnalytics } from '@/lib/actions/finances';
+import React, { useMemo } from 'react';
+import { Plus } from 'lucide-react';
+import type { FinancialAnalytics } from '@/lib/actions/finances';
 import { Card } from '@/components/ui/card';
+import SpendingRing, {
+  type SpendingCategory,
+} from '@/components/dashboard/spending-ring';
 
 interface DashboardExpensesCardProps {
   financialAnalytics: FinancialAnalytics | null;
   currentMonth: string;
-  onOpenQuickCapture: (prefix: string) => void;
+  onOpenSmartInput: (prefix: string) => void;
   pocketLedger?: {
     spentAmount: number;
     monthlyAllowance: number;
@@ -20,96 +23,120 @@ interface DashboardExpensesCardProps {
   className?: string;
 }
 
+type CategoryStyle = Pick<SpendingCategory, 'stroke' | 'dot'>;
+
 const LINING_NUMS_STYLE: React.CSSProperties = {
   fontVariantNumeric: 'lining-nums tabular-nums',
 };
 
+const NAMED_CATEGORY_STYLES: Record<string, CategoryStyle> = {
+  grocery: {
+    stroke: 'stroke-[#3f7a62] dark:stroke-[#5fa386]',
+    dot: 'bg-[#3f7a62] dark:bg-[#5fa386]',
+  },
+  groceries: {
+    stroke: 'stroke-[#3f7a62] dark:stroke-[#5fa386]',
+    dot: 'bg-[#3f7a62] dark:bg-[#5fa386]',
+  },
+  'food & canteen': {
+    stroke: 'stroke-[#b8613f] dark:stroke-[#d4825f]',
+    dot: 'bg-[#b8613f] dark:bg-[#d4825f]',
+  },
+  other: {
+    stroke: 'stroke-[#5f6b64] dark:stroke-[#8a968f]',
+    dot: 'bg-[#5f6b64] dark:bg-[#8a968f]',
+  },
+};
+
+// Muted green / clay / slate-grey palette for additional categories
+const EXTRA_CATEGORY_PALETTE: CategoryStyle[] = [
+  {
+    stroke: 'stroke-[#518472] dark:stroke-[#74ab97]',
+    dot: 'bg-[#518472] dark:bg-[#74ab97]',
+  },
+  {
+    stroke: 'stroke-[#9f6a4f] dark:stroke-[#c58e72]',
+    dot: 'bg-[#9f6a4f] dark:bg-[#c58e72]',
+  },
+  {
+    stroke: 'stroke-[#6b7a6f] dark:stroke-[#91a196]',
+    dot: 'bg-[#6b7a6f] dark:bg-[#91a196]',
+  },
+  {
+    stroke: 'stroke-[#2f5e4b] dark:stroke-[#4f8b73]',
+    dot: 'bg-[#2f5e4b] dark:bg-[#4f8b73]',
+  },
+  {
+    stroke: 'stroke-[#c67c5c] dark:stroke-[#de9b7e]',
+    dot: 'bg-[#c67c5c] dark:bg-[#de9b7e]',
+  },
+  {
+    stroke: 'stroke-[#78827d] dark:stroke-[#9da7a2]',
+    dot: 'bg-[#78827d] dark:bg-[#9da7a2]',
+  },
+];
+
 export function DashboardExpensesCard({
   financialAnalytics,
-  onOpenQuickCapture,
+  onOpenSmartInput,
   className = '',
 }: DashboardExpensesCardProps) {
-  const rawBreakdown = (financialAnalytics?.monthlyCategoryBreakdown ?? []).filter(
-    (c) => c.value > 0
+  const categories = useMemo<SpendingCategory[]>(() => {
+    const rawBreakdown = financialAnalytics?.monthlyCategoryBreakdown ?? [];
+    const grouped = new Map<string, number>();
+
+    for (const item of rawBreakdown) {
+      const name = item?.name?.trim() || 'Other';
+      const amount = Number(item?.value ?? 0);
+      if (!Number.isFinite(amount) || amount <= 0) continue;
+      grouped.set(name, Number(((grouped.get(name) ?? 0) + amount).toFixed(2)));
+    }
+
+    let extraIndex = 0;
+    return Array.from(grouped.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([name, amount]) => {
+        const preset = NAMED_CATEGORY_STYLES[name.toLowerCase()];
+        const style =
+          preset ??
+          EXTRA_CATEGORY_PALETTE[extraIndex++ % EXTRA_CATEGORY_PALETTE.length];
+        return {
+          name,
+          amount,
+          stroke: style.stroke,
+          dot: style.dot,
+        };
+      });
+  }, [financialAnalytics?.monthlyCategoryBreakdown]);
+
+  const totalExpenses = useMemo(
+    () => categories.reduce((sum, cat) => sum + cat.amount, 0),
+    [categories]
   );
-
-  const aggregatedBreakdown: Array<CategoryBreakdownItem & { key: string }> =
-    rawBreakdown.length > 3
-      ? [
-          ...rawBreakdown.slice(0, 2).map((c, idx) => ({
-            ...c,
-            key: `cat-${idx}-${c.name.toLowerCase()}`,
-          })),
-          {
-            key: 'other-aggregated',
-            name: 'Other',
-            value: Number(
-              rawBreakdown
-                .slice(2)
-                .reduce((sum, c) => sum + c.value, 0)
-                .toFixed(2)
-            ),
-            color: 'rgb(var(--color-outline))',
-            count: rawBreakdown.slice(2).reduce((sum, c) => sum + c.count, 0),
-            percentage: 0,
-          },
-        ]
-      : rawBreakdown.map((c, idx) => ({
-          ...c,
-          key: `cat-${idx}-${c.name.toLowerCase()}`,
-        }));
-
-  const categories = aggregatedBreakdown.map((cat, idx) => ({
-    key: cat.key,
-    name: cat.name,
-    strokeColor:
-      idx === 0
-        ? 'rgb(var(--color-secondary))'
-        : idx === 1
-        ? 'rgb(var(--color-on-tertiary-container))'
-        : 'rgb(var(--color-outline))',
-    spend: cat.value,
-  }));
-
-  const categoryTotal = categories.reduce((sum, c) => sum + c.spend, 0);
-  const totalExpenses = Number((financialAnalytics?.monthlySpent ?? 0).toFixed(2));
-
-  const donutCircumference = 2 * Math.PI * 56;
-  const activeCategories = categories.filter((c) => c.spend > 0);
-  let cumulativeDonutLength = 0;
-  const donutSlices = activeCategories.map((cat) => {
-    const fraction = categoryTotal > 0 ? cat.spend / categoryTotal : 0;
-    const sliceLen = fraction * donutCircumference;
-    const gap = activeCategories.length > 1 ? 11 : 0;
-    const dash = activeCategories.length > 1 ? Math.max(2, sliceLen - gap) : Math.max(0, sliceLen);
-    const offset = -cumulativeDonutLength;
-    cumulativeDonutLength += sliceLen;
-    return {
-      key: cat.key,
-      strokeColor: cat.strokeColor,
-      dash,
-      circumference: donutCircumference,
-      offset,
-    };
-  });
 
   return (
     <Card
       as="article"
       padding="none"
       surface="lowest"
-      className={`flex h-full min-h-[249px] flex-1 flex-col justify-between gap-4 px-5 py-[18px] min-w-0 !border-outline-variant ${className}`}
+      className={`flex h-full min-h-[249px] flex-1 flex-col overflow-hidden min-w-0 !border-outline-variant ${className}`}
       data-purpose="pocket-money-card"
     >
-      {/* Header: Title on left + monthly total & circular "+" button on right */}
-      <div className="flex shrink-0 items-center justify-between gap-2">
-        <h2 className="font-sans text-title-md font-semibold tracking-tight text-on-surface">
+      {/* Forest Green Header Bar */}
+      <div
+        data-purpose="dashboard-forest-header"
+        className="px-4 py-2 flex shrink-0 items-center justify-between gap-2"
+      >
+        <h2
+          data-purpose="dashboard-forest-header-title"
+          className="font-sans text-[15px] leading-5 tracking-[-0.1px] font-semibold"
+        >
           Expenses
         </h2>
 
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2">
           <span
-            className="font-mono text-[20px] font-bold leading-none tracking-tight text-on-surface"
+            className="font-mono text-[11px] leading-4 tabular-nums"
             style={LINING_NUMS_STYLE}
             data-purpose="expenses-header-total"
           >
@@ -117,109 +144,26 @@ export function DashboardExpensesCard({
           </span>
           <button
             type="button"
-            onClick={() => onOpenQuickCapture('Expense: ')}
+            data-purpose="dashboard-header-plus-btn"
+            onClick={() => onOpenSmartInput('Expense: ')}
             aria-label="Log quick expense"
             title="Log expense"
-            className="flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-primary transition-colors hover:border-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
-            <Plus className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
+            <Plus className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      {rawBreakdown.length === 0 ? (
-        <div
-          className="flex flex-1 flex-col items-center justify-center gap-2.5 py-4 text-center"
-          data-purpose="expenses-empty-state"
-        >
-          <p className="font-sans text-body-xs font-medium text-on-surface-variant">
-            No expenses recorded this month
-          </p>
-          <button
-            type="button"
-            onClick={() => onOpenQuickCapture('Expense: ')}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 font-sans text-label-sm font-medium text-on-primary transition-opacity hover:opacity-95 cursor-pointer"
-          >
-            <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Log first expense</span>
-          </button>
-        </div>
-      ) : (
-        <div className="flex flex-1 flex-col sm:flex-row items-center justify-between gap-4 min-w-0">
-          {/* Thick Semantic Donut with Empty Center */}
-          <div className="relative flex items-center justify-center shrink-0">
-            <svg
-              className="h-[128px] w-[128px] -rotate-90"
-              viewBox="0 0 128 128"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle
-                cx="64"
-                cy="64"
-                r="56"
-                fill="none"
-                stroke="rgb(var(--color-surface-container-high))"
-                strokeWidth="10.24"
-              />
-              {categoryTotal > 0 &&
-                donutSlices.map((slice) => (
-                  <circle
-                    key={slice.key}
-                    cx="64"
-                    cy="64"
-                    r="56"
-                    fill="none"
-                    stroke={slice.strokeColor}
-                    strokeWidth="10.24"
-                    strokeDasharray={`${slice.dash} ${slice.circumference - slice.dash}`}
-                    strokeDashoffset={slice.offset}
-                    strokeLinecap={activeCategories.length === 1 ? 'butt' : 'round'}
-                    className="transition-all duration-500 ease-out"
-                  />
-                ))}
-            </svg>
-          </div>
-
-          {/* Category Breakdown Pills */}
-          <div
-            className="flex-1 w-full min-w-0"
-            data-purpose="expenses-category-list"
-          >
-            <div className="flex flex-col justify-center gap-[10px]">
-              {categories.map((cat) => (
-                <button
-                  key={cat.key}
-                  type="button"
-                  onClick={() =>
-                    onOpenQuickCapture(
-                      cat.key === 'other-aggregated' ? 'Expense: ' : `Expense ${cat.name}: `
-                    )
-                  }
-                  className="flex min-h-[41px] w-full min-w-0 items-center justify-between gap-2 rounded-full border border-outline-variant bg-background px-3.5 py-2 text-left transition-colors hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: cat.strokeColor }}
-                      aria-hidden="true"
-                    />
-                    <span className="font-sans text-[13px] font-medium text-on-surface break-words leading-snug">
-                      {cat.name}
-                    </span>
-                  </div>
-                  <span
-                    className="shrink-0 font-mono text-[12px] font-medium text-outline"
-                    style={LINING_NUMS_STYLE}
-                  >
-                    ₹{Math.round(cat.spend).toLocaleString('en-IN')}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      <div
+        className="flex flex-1 min-w-0 items-center justify-center px-4 py-3"
+        data-purpose="expenses-ring-body"
+      >
+        <SpendingRing
+          categories={categories}
+          className="max-[359px]:flex-col [&>ul]:max-[359px]:w-full [&>ul]:max-[359px]:flex-none"
+        />
+      </div>
     </Card>
   );
 }

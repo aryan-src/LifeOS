@@ -72,10 +72,10 @@ export function ThemeModeSelector({ value, onChange }: ThemeModeSelectorProps) {
             role="radio"
             aria-checked={isSelected}
             onClick={(e) => onChange(option.id, e)}
-            className={`flex flex-col items-start justify-between gap-3 rounded-xl border p-4 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
+            className={`flex flex-col items-start justify-between gap-3 rounded-xl border p-4 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
               isSelected
                 ? 'border-secondary bg-secondary/10 ring-1 ring-secondary/30'
-                : 'border-outline-variant/50 bg-surface-container-low/60 hover:bg-surface-container'
+                : 'border-outline-variant bg-surface-container-low hover:bg-surface-container'
             }`}
           >
             <div className="w-full space-y-2">

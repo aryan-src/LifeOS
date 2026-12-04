@@ -15,6 +15,9 @@ import {
   type ProjectWithMetrics,
 } from '@/lib/actions/projects';
 import type { ProjectStatus } from '@/types/database.types';
+import { PageHeader } from '@/components/ui/page-title';
+import { Card } from '@/components/ui/card';
+import './projects-viewport.css';
 
 interface KanbanBoardClientProps {
   initialProjects: ProjectWithMetrics[];
@@ -24,26 +27,26 @@ const COLUMNS: { id: ProjectStatus; title: string; dotClass: string; badgeClass:
   {
     id: 'backlog',
     title: 'Backlog',
-    dotClass: 'bg-outline dark:bg-zinc-500',
-    badgeClass: 'bg-surface-container-high text-on-surface-variant dark:bg-zinc-800 dark:text-zinc-400',
+    dotClass: 'bg-outline',
+    badgeClass: 'bg-surface-container text-on-surface-variant border border-outline-variant/60',
   },
   {
     id: 'active',
     title: 'Active',
-    dotClass: 'bg-secondary dark:bg-emerald-400',
-    badgeClass: 'bg-secondary-container text-on-secondary-fixed-variant dark:bg-emerald-950/60 dark:text-emerald-300 font-medium',
+    dotClass: 'bg-secondary',
+    badgeClass: 'bg-secondary-container text-on-secondary-container border border-secondary/25 font-medium',
   },
   {
     id: 'paused',
     title: 'Paused',
-    dotClass: 'bg-tertiary-fixed-dim dark:bg-amber-400',
-    badgeClass: 'bg-surface-container-high text-on-surface-variant dark:bg-zinc-800 dark:text-zinc-400',
+    dotClass: 'bg-tertiary',
+    badgeClass: 'bg-tertiary-container/60 text-on-tertiary-container border border-tertiary/30 font-medium',
   },
   {
     id: 'completed',
     title: 'Completed',
-    dotClass: 'bg-secondary dark:bg-emerald-400',
-    badgeClass: 'bg-secondary-container text-on-secondary-fixed-variant dark:bg-emerald-950/60 dark:text-emerald-300 font-medium',
+    dotClass: 'bg-secondary',
+    badgeClass: 'bg-secondary-container text-on-secondary-container border border-secondary/25 font-medium',
   },
 ];
 
@@ -155,405 +158,450 @@ export function KanbanBoardClient({ initialProjects }: KanbanBoardClientProps) {
     });
   };
 
+  const tabularNumsStyle: React.CSSProperties = {
+    fontVariantNumeric: 'lining-nums tabular-nums',
+  };
+
   return (
-    <div className="flex flex-col w-full">
-      {/* Sub-header / Context Ribbon */}
-      <div className="px-space-lg py-space-lg bg-surface-container-low dark:bg-zinc-950/60 flex flex-col md:flex-row md:items-center justify-between gap-space-md border-b border-surface-container-high/60 dark:border-zinc-800/60">
-        <div className="flex flex-col gap-0.5">
-          <div className="flex items-center gap-space-sm">
-            <h1 className="font-headline-lg text-headline-lg text-on-surface dark:text-zinc-100 tracking-tight">Projects</h1>
-            <span className="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container dark:bg-zinc-800 text-on-surface-variant dark:text-zinc-400 font-medium">
-              Q4 Roadmap
-            </span>
-          </div>
-          <p className="font-body-sm text-body-sm text-on-surface-variant dark:text-zinc-400">
-            Kanban roadmap, milestone tracking, and task completion metrics.
-          </p>
-        </div>
-
-        {/* Controls Ribbon */}
-        <div className="flex flex-wrap items-center gap-space-sm">
-          <div className="flex items-center p-0.5 bg-surface-container-high dark:bg-zinc-900 rounded">
-            <button
-              onClick={() => setActiveTab('board')}
-              className={`flex items-center gap-1.5 px-space-sm py-1 rounded font-body-sm text-body-sm transition-all ${
-                activeTab === 'board'
-                  ? 'bg-surface-container-lowest dark:bg-zinc-800 shadow-sm text-on-surface dark:text-zinc-100 font-medium'
-                  : 'text-on-surface-variant dark:text-zinc-400 hover:text-on-surface dark:hover:text-zinc-200'
-              }`}
-              type="button"
-            >
-              <span className="material-symbols-outlined text-[16px]">view_kanban</span>
-              <span>Board View</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('list')}
-              className={`flex items-center gap-1.5 px-space-sm py-1 rounded font-body-sm text-body-sm transition-all ${
-                activeTab === 'list'
-                  ? 'bg-surface-container-lowest dark:bg-zinc-800 shadow-sm text-on-surface dark:text-zinc-100 font-medium'
-                  : 'text-on-surface-variant dark:text-zinc-400 hover:text-on-surface dark:hover:text-zinc-200'
-              }`}
-              type="button"
-            >
-              <span className="material-symbols-outlined text-[16px]">format_list_bulleted</span>
-              <span>List View</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('timeline')}
-              className={`flex items-center gap-1.5 px-space-sm py-1 rounded font-body-sm text-body-sm transition-all ${
-                activeTab === 'timeline'
-                  ? 'bg-surface-container-lowest dark:bg-zinc-800 shadow-sm text-on-surface dark:text-zinc-100 font-medium'
-                  : 'text-on-surface-variant dark:text-zinc-400 hover:text-on-surface dark:hover:text-zinc-200'
-              }`}
-              type="button"
-            >
-              <span className="material-symbols-outlined text-[16px]">timeline</span>
-              <span>Timeline</span>
-            </button>
-          </div>
-
-          <div className="h-4 w-[1px] bg-outline-variant dark:bg-zinc-700 mx-1 hidden sm:block" />
-
-          <button
-            onClick={() => setIsCreateOpen(!isCreateOpen)}
-            className="flex items-center gap-1.5 px-space-md py-1.5 rounded bg-primary text-on-primary hover:opacity-90 font-body-sm text-body-sm font-medium transition-opacity"
-            type="button"
-          >
-            <span className="material-symbols-outlined text-[16px]">add</span>
-            <span>New Project</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Metric Strip (Calm editorial analytics) */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-surface-container-high dark:bg-zinc-800/60 px-space-lg py-px">
-        <div className="bg-surface-container-lowest dark:bg-zinc-900/50 p-space-md flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="font-label-sm text-label-sm text-outline dark:text-zinc-500 uppercase tracking-wider">
-              Active Workstreams
-            </span>
-            <span className="w-2 h-2 rounded-full bg-secondary dark:bg-emerald-400" />
-          </div>
-          <div className="flex items-baseline gap-space-sm mt-space-sm">
-            <span className="font-headline-lg text-headline-lg text-on-surface dark:text-zinc-100">{activeCount}</span>
-            <span className="font-label-sm text-label-sm text-on-secondary-container dark:text-emerald-400">
-              Across Domains
-            </span>
-          </div>
-        </div>
-
-        <div className="bg-surface-container-lowest dark:bg-zinc-900/50 p-space-md flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="font-label-sm text-label-sm text-outline dark:text-zinc-500 uppercase tracking-wider">
-              Overall Velocity
-            </span>
-            <span className="material-symbols-outlined text-[16px] text-outline dark:text-zinc-400">trending_up</span>
-          </div>
-          <div className="flex items-baseline gap-space-sm mt-space-sm">
-            <span className="font-headline-lg text-headline-lg text-on-surface dark:text-zinc-100">{avgVelocity}%</span>
-            <span className="font-label-sm text-label-sm text-outline dark:text-zinc-400">Avg card pace</span>
-          </div>
-        </div>
-
-        <div className="bg-surface-container-lowest dark:bg-zinc-900/50 p-space-md flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="font-label-sm text-label-sm text-outline dark:text-zinc-500 uppercase tracking-wider">
-              Completed / Q4
-            </span>
-            <span className="material-symbols-outlined text-[16px] text-secondary dark:text-emerald-400">check_circle</span>
-          </div>
-          <div className="flex items-baseline gap-space-sm mt-space-sm">
-            <span className="font-headline-lg text-headline-lg text-on-surface dark:text-zinc-100">{completedCount}</span>
-            <span className="font-label-sm text-label-sm text-secondary bg-surface-container dark:bg-zinc-800 dark:text-emerald-400 px-1.5 py-0.5 rounded font-medium">
-              Achieved
-            </span>
-          </div>
-        </div>
-
-        <div className="bg-surface-container-lowest dark:bg-zinc-900/50 p-space-md flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="font-label-sm text-label-sm text-outline dark:text-zinc-500 uppercase tracking-wider">
-              Stalled Items
-            </span>
-            <span className="material-symbols-outlined text-[16px] text-outline dark:text-zinc-400">pause_circle</span>
-          </div>
-          <div className="flex items-baseline gap-space-sm mt-space-sm">
-            <span className="font-headline-lg text-headline-lg text-on-surface dark:text-zinc-100">{pausedCount}</span>
-            <span className="font-label-sm text-label-sm text-outline dark:text-zinc-400">On hold</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Error Message */}
-      {errorMessage && (
-        <div className="mx-space-lg mt-space-md flex items-center justify-between rounded-xl border border-error-container bg-error-container p-4 text-on-error-container">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <span className="material-symbols-outlined text-[18px]">error</span>
-            <span>{errorMessage}</span>
-          </div>
-          <button
-            onClick={() => setErrorMessage(null)}
-            className="text-xs font-semibold hover:underline"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
-
-      {/* Inline Create Project Form */}
-      {isCreateOpen && (
-        <div className="mx-space-lg mt-space-md p-space-lg bg-surface-container-lowest dark:bg-zinc-900/90 rounded-xl border border-outline-variant/40 dark:border-zinc-800/80 shadow-sm">
-          <div className="flex items-center justify-between mb-space-md">
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[18px] text-primary dark:text-zinc-300">add_box</span>
-              <h3 className="font-headline-sm text-headline-sm text-on-surface dark:text-zinc-100">Initiate New Project</h3>
-            </div>
-            <button
-              onClick={() => setIsCreateOpen(false)}
-              className="text-outline dark:text-zinc-400 hover:text-on-surface dark:hover:text-zinc-100 p-1 rounded"
-            >
-              <span className="material-symbols-outlined text-[18px]">close</span>
-            </button>
-          </div>
-
-          <form
-            action={async (formData: FormData) => {
-              const res = await createProject(null, formData);
-              if (res.success) {
-                setIsCreateOpen(false);
-              } else {
-                setErrorMessage(res.error || 'Failed to create project.');
-              }
-            }}
-            className="space-y-4"
-          >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1">
-                <label className="font-label-sm text-label-sm text-outline dark:text-zinc-400">Project Title</label>
-                <input
-                  name="title"
-                  required
-                  placeholder="e.g. 'Operating System Revision'"
-                  className="w-full bg-surface-container-low dark:bg-zinc-800/80 rounded-lg border border-outline-variant/40 dark:border-zinc-700/80 px-3 py-2 font-body-sm text-body-sm text-on-surface dark:text-zinc-100 focus:outline-none focus:border-primary dark:focus:border-zinc-500 placeholder:text-zinc-500"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="font-label-sm text-label-sm text-outline dark:text-zinc-400">Target Deadline</label>
-                <input
-                  name="targetDate"
-                  type="date"
-                  className="w-full bg-surface-container-low dark:bg-zinc-800/80 rounded-lg border border-outline-variant/40 dark:border-zinc-700/80 px-3 py-2 font-body-sm text-body-sm text-on-surface dark:text-zinc-100 focus:outline-none focus:border-primary dark:focus:border-zinc-500"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label className="font-label-sm text-label-sm text-outline dark:text-zinc-400">Description & Scope</label>
-              <textarea
-                name="description"
-                rows={2}
-                placeholder="High-level objectives, deliverables, and requirements..."
-                className="w-full bg-surface-container-low dark:bg-zinc-800/80 rounded-lg border border-outline-variant/40 dark:border-zinc-700/80 p-3 font-body-sm text-body-sm text-on-surface dark:text-zinc-100 focus:outline-none focus:border-primary dark:focus:border-zinc-500 placeholder:text-zinc-500"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="font-label-sm text-label-sm text-outline dark:text-zinc-400">Priority:</span>
-                  <select
-                    name="priority"
-                    defaultValue="2"
-                    className="bg-surface-container-low dark:bg-zinc-800/80 rounded-lg border border-outline-variant/40 dark:border-zinc-700/80 px-2.5 py-1.5 font-label-sm text-label-sm text-on-surface dark:text-zinc-100 focus:outline-none"
+    <div
+      className="mx-auto flex w-full max-w-[1440px] flex-col justify-start font-sans antialiased"
+      data-purpose="projects-stage"
+    >
+      <div
+        className="flex w-full flex-col p-3 md:p-4 lg:px-6 lg:pt-4 lg:pb-8 transition-colors"
+        data-purpose="projects-viewport-container"
+      >
+        <div
+          className="flex flex-col gap-4 min-w-0 pb-0"
+          data-purpose="projects-workspace"
+        >
+          {/* Sub-header / Context Ribbon */}
+          <PageHeader
+            title="Projects"
+            align="center"
+            className="!border-b-0 !pb-0 !mb-0 [&_h1]:text-[clamp(1.875rem,1.4vw+1.1rem,2.5rem)] [&_h1]:leading-[1.08]"
+            actions={
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex items-center p-1 bg-surface-container border border-outline-variant rounded-xl font-sans text-xs">
+                  <button
+                    onClick={() => handleTabChange('board')}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                      activeTab === 'board'
+                        ? 'bg-surface-container-lowest shadow-xs text-on-surface font-semibold border border-outline-variant/60'
+                        : 'text-on-surface-variant hover:text-on-surface'
+                    }`}
+                    type="button"
                   >
-                    <option value="4">P1 - Urgent</option>
-                    <option value="3">P2 - High</option>
-                    <option value="2">P3 - Medium</option>
-                    <option value="1">P4 - Low</option>
-                  </select>
+                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">view_kanban</span>
+                    <span>Board View</span>
+                  </button>
+                  <button
+                    onClick={() => handleTabChange('list')}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                      activeTab === 'list'
+                        ? 'bg-surface-container-lowest shadow-xs text-on-surface font-semibold border border-outline-variant/60'
+                        : 'text-on-surface-variant hover:text-on-surface'
+                    }`}
+                    type="button"
+                  >
+                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">format_list_bulleted</span>
+                    <span>List View</span>
+                  </button>
+                  <button
+                    onClick={() => handleTabChange('timeline')}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                      activeTab === 'timeline'
+                        ? 'bg-surface-container-lowest shadow-xs text-on-surface font-semibold border border-outline-variant/60'
+                        : 'text-on-surface-variant hover:text-on-surface'
+                    }`}
+                    type="button"
+                  >
+                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">timeline</span>
+                    <span>Timeline</span>
+                  </button>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <span className="font-label-sm text-label-sm text-outline dark:text-zinc-400">Budget (₹):</span>
-                  <input
-                    name="budget"
-                    type="number"
-                    step="0.01"
-                    placeholder="0.00"
-                    defaultValue="0"
-                    className="w-28 bg-surface-container-low dark:bg-zinc-800/80 rounded-lg border border-outline-variant/40 dark:border-zinc-700/80 px-2.5 py-1.5 font-label-sm text-label-sm text-on-surface dark:text-zinc-100 focus:outline-none"
-                  />
-                </div>
+                <button
+                  onClick={() => setIsCreateOpen(!isCreateOpen)}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-on-primary hover:opacity-90 font-sans text-xs md:text-sm font-medium shadow-xs transition-opacity cursor-pointer"
+                  type="button"
+                >
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                  <span>New Project</span>
+                </button>
               </div>
+            }
+          />
 
-              <div className="flex items-center gap-2">
+          {/* Metric Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Card
+              padding="none"
+              surface="lowest"
+              data-purpose="projects-kpi-card"
+              className="flex min-h-[108px] flex-col justify-between gap-3 p-5 !border-outline-variant"
+            >
+              <div className="flex items-center justify-between font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant">
+                <span>Active Workstreams</span>
+                <span className="w-2 h-2 rounded-full bg-secondary" aria-hidden="true" />
+              </div>
+              <div className="flex items-baseline gap-2.5">
+                <span
+                  className="font-mono text-[26px] leading-none font-bold tracking-tight text-on-surface"
+                  style={tabularNumsStyle}
+                >
+                  {activeCount}
+                </span>
+                <span className="px-2 py-0.5 font-sans text-[11px] font-medium bg-secondary-container text-on-secondary-container border border-secondary/20 rounded-md">
+                  Across Domains
+                </span>
+              </div>
+            </Card>
+
+            <Card
+              padding="none"
+              surface="lowest"
+              data-purpose="projects-kpi-card"
+              className="flex min-h-[108px] flex-col justify-between gap-3 p-5 !border-outline-variant"
+            >
+              <div className="flex items-center justify-between font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant">
+                <span>Overall Velocity</span>
+                <span className="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">trending_up</span>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span
+                  className="font-mono text-[26px] leading-none font-bold tracking-tight text-on-surface"
+                  style={tabularNumsStyle}
+                >
+                  {avgVelocity}%
+                </span>
+                <span className="font-sans text-xs text-outline">Avg card pace</span>
+              </div>
+            </Card>
+
+            <Card
+              padding="none"
+              surface="lowest"
+              data-purpose="projects-kpi-card"
+              className="flex min-h-[108px] flex-col justify-between gap-3 p-5 !border-outline-variant"
+            >
+              <div className="flex items-center justify-between font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant">
+                <span>Completed / Q4</span>
+                <span className="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">check_circle</span>
+              </div>
+              <div className="flex items-baseline gap-2.5">
+                <span
+                  className="font-mono text-[26px] leading-none font-bold tracking-tight text-on-surface"
+                  style={tabularNumsStyle}
+                >
+                  {completedCount}
+                </span>
+                <span className="px-2 py-0.5 font-sans text-[11px] font-medium bg-secondary-container text-on-secondary-container border border-secondary/20 rounded-md">
+                  Achieved
+                </span>
+              </div>
+            </Card>
+
+            <Card
+              padding="none"
+              surface="lowest"
+              data-purpose="projects-kpi-card"
+              className="flex min-h-[108px] flex-col justify-between gap-3 p-5 !border-outline-variant"
+            >
+              <div className="flex items-center justify-between font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant">
+                <span>Stalled Items</span>
+                <span className="material-symbols-outlined text-[16px] text-on-tertiary-container" aria-hidden="true">pause_circle</span>
+              </div>
+              <div className="flex items-baseline gap-2.5">
+                <span
+                  className="font-mono text-[26px] leading-none font-bold tracking-tight text-on-surface"
+                  style={tabularNumsStyle}
+                >
+                  {pausedCount}
+                </span>
+                <span className="px-2 py-0.5 font-sans text-[11px] font-medium bg-surface-container text-on-surface-variant border border-outline-variant rounded-md">
+                  On hold
+                </span>
+              </div>
+            </Card>
+          </div>
+
+          {/* Error Message */}
+          {errorMessage && (
+            <div className="flex items-center justify-between rounded-2xl border border-error/30 bg-error-container p-4 text-on-error-container">
+              <div className="flex items-center gap-2 font-sans text-sm font-medium">
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
+                <span>{errorMessage}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setErrorMessage(null)}
+                className="font-sans text-xs font-semibold hover:underline cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          {/* Inline Create Project Form */}
+          {isCreateOpen && (
+            <div className="p-6 bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">add_box</span>
+                  <h3 className="font-sans text-sm font-semibold text-on-surface">Initiate New Project</h3>
+                </div>
                 <button
                   type="button"
                   onClick={() => setIsCreateOpen(false)}
-                  className="rounded-lg px-4 py-1.5 font-body-sm text-body-sm text-outline dark:text-zinc-400 hover:text-on-surface dark:hover:text-zinc-100"
+                  className="text-outline hover:text-on-surface p-1 rounded cursor-pointer"
+                  aria-label="Close create project form"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-lg bg-primary dark:bg-zinc-100 dark:text-zinc-900 px-4 py-1.5 font-body-sm text-body-sm font-medium text-on-primary hover:opacity-90 transition-opacity"
-                >
-                  Create Project
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
                 </button>
               </div>
-            </div>
-          </form>
-        </div>
-      )}
 
-      {/* Board Container */}
-      <div className="p-space-lg w-full overflow-x-auto">
-        {isMounted ? (
-          <DragDropContext onDragEnd={handleDragEnd}>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md min-w-[1020px]">
-              {COLUMNS.map((column) => {
-                const columnProjects = optimisticProjects.filter(
-                  (p) => p.status === column.id
-                );
-
-                return (
-                  <div
-                    key={column.id}
-                    className="flex flex-col bg-surface-container-low dark:bg-zinc-900/40 border border-transparent dark:border-zinc-800/50 rounded-xl p-space-sm"
-                  >
-                    {/* Column Header */}
-                    <div className="flex items-center justify-between px-space-xs py-space-sm mb-space-xs">
-                      <div className="flex items-center gap-space-sm">
-                        <span className={`w-2 h-2 rounded-full ${column.dotClass}`} />
-                        <span className="font-headline-sm text-headline-sm text-on-surface dark:text-zinc-200 font-medium">
-                          {column.title}
-                        </span>
-                        <span
-                          className={`font-label-sm text-label-sm px-1.5 py-0.5 rounded ${column.badgeClass}`}
-                        >
-                          {columnProjects.length}
-                        </span>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setIsCreateOpen(true)}
-                        className="text-outline dark:text-zinc-400 hover:text-on-surface dark:hover:text-zinc-100 p-1 rounded hover:bg-surface-container-high dark:hover:bg-zinc-800 transition-colors"
-                        title={`Add card to ${column.title}`}
-                      >
-                        <span className="material-symbols-outlined text-[18px]">add</span>
-                      </button>
-                    </div>
-
-                    {/* Droppable Area */}
-                    <Droppable droppableId={column.id}>
-                      {(provided, snapshot) => (
-                        <div
-                          ref={provided.innerRef}
-                          {...provided.droppableProps}
-                          className={`flex flex-col gap-space-sm flex-1 min-h-[350px] rounded-lg p-1 transition-colors ${
-                            snapshot.isDraggingOver ? 'bg-surface-container-high/50 dark:bg-zinc-800/40' : ''
-                          }`}
-                        >
-                          {columnProjects.map((project, index) => (
-                            <Draggable
-                              key={project.id}
-                              draggableId={project.id}
-                              index={index}
-                            >
-                              {(draggableProvided, draggableSnapshot) => (
-                                <div
-                                  ref={draggableProvided.innerRef}
-                                  {...draggableProvided.draggableProps}
-                                  {...draggableProvided.dragHandleProps}
-                                  style={{
-                                    ...draggableProvided.draggableProps.style,
-                                    opacity: draggableSnapshot.isDragging ? 0.85 : 1,
-                                  }}
-                                >
-                                  <ProjectCard
-                                    project={project}
-                                    onDelete={handleDelete}
-                                  />
-                                </div>
-                              )}
-                            </Draggable>
-                          ))}
-                          {provided.placeholder}
-
-                          {columnProjects.length === 0 && (
-                            <div className="flex flex-col items-center justify-center p-6 border border-dashed border-outline-variant/60 rounded-lg text-on-surface-variant gap-1.5">
-                              <span className="material-symbols-outlined text-[24px]">
-                                inbox
-                              </span>
-                              <span className="font-label-sm text-label-sm">No cards yet</span>
-                              <button
-                                type="button"
-                                onClick={() => setIsCreateOpen(true)}
-                                className="mt-1 text-xs font-medium text-primary dark:text-zinc-300 hover:underline cursor-pointer"
-                              >
-                                + Add project
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </Droppable>
-                  </div>
-                );
-              })}
-            </div>
-          </DragDropContext>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md min-w-[1020px]">
-            {COLUMNS.map((column) => {
-              const columnProjects = optimisticProjects.filter(
-                (p) => p.status === column.id
-              );
-
-              return (
-                <div
-                  key={column.id}
-                  className="flex flex-col bg-surface-container-low dark:bg-zinc-900/40 border border-transparent dark:border-zinc-800/50 rounded-xl p-space-sm"
-                >
-                  <div className="flex items-center justify-between px-space-xs py-space-sm mb-space-xs">
-                    <div className="flex items-center gap-space-sm">
-                      <span className={`w-2 h-2 rounded-full ${column.dotClass}`} />
-                      <span className="font-headline-sm text-headline-sm text-on-surface dark:text-zinc-200 font-medium">
-                        {column.title}
-                      </span>
-                      <span
-                        className={`font-label-sm text-label-sm px-1.5 py-0.5 rounded ${column.badgeClass}`}
-                      >
-                        {columnProjects.length}
-                      </span>
-                    </div>
+              <form
+                action={async (formData: FormData) => {
+                  const res = await createProject(null, formData);
+                  if (res.success) {
+                    setIsCreateOpen(false);
+                  } else {
+                    setErrorMessage(res.error || 'Failed to create project.');
+                  }
+                }}
+                className="space-y-4"
+              >
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label className="font-sans text-xs font-medium text-on-surface-variant">Project Title</label>
+                    <input
+                      name="title"
+                      required
+                      placeholder="e.g. 'Operating System Revision'"
+                      className="w-full bg-surface-container-low rounded-xl border border-outline-variant px-3 py-2 font-sans text-sm text-on-surface focus:outline-none focus:border-secondary placeholder:text-outline"
+                    />
                   </div>
 
-                  <div className="flex flex-col gap-space-sm flex-1 min-h-[350px] rounded-lg p-1">
-                    {columnProjects.map((project) => (
-                      <ProjectCard
-                        key={project.id}
-                        project={project}
-                        onDelete={handleDelete}
-                      />
-                    ))}
-
-                    {columnProjects.length === 0 && (
-                      <div className="flex flex-col items-center justify-center p-6 border border-dashed border-outline-variant/60 rounded-lg text-on-surface-variant">
-                        <span className="material-symbols-outlined text-[24px] mb-1">
-                          inbox
-                        </span>
-                        <span className="font-label-sm text-label-sm">No cards yet</span>
-                      </div>
-                    )}
+                  <div className="flex flex-col gap-1">
+                    <label className="font-sans text-xs font-medium text-on-surface-variant">Target Deadline</label>
+                    <input
+                      name="targetDate"
+                      type="date"
+                      className="w-full bg-surface-container-low rounded-xl border border-outline-variant px-3 py-2 font-mono text-sm text-on-surface focus:outline-none focus:border-secondary"
+                    />
                   </div>
                 </div>
-              );
-            })}
+
+                <div className="flex flex-col gap-1">
+                  <label className="font-sans text-xs font-medium text-on-surface-variant">Description & Scope</label>
+                  <textarea
+                    name="description"
+                    rows={2}
+                    placeholder="High-level objectives, deliverables, and requirements..."
+                    className="w-full bg-surface-container-low rounded-xl border border-outline-variant p-3 font-sans text-sm text-on-surface focus:outline-none focus:border-secondary placeholder:text-outline"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
+                      <span className="font-sans text-xs font-medium text-on-surface-variant">Priority:</span>
+                      <select
+                        name="priority"
+                        defaultValue="2"
+                        className="bg-surface-container-low rounded-xl border border-outline-variant px-2.5 py-1.5 font-sans text-xs text-on-surface focus:outline-none focus:border-secondary"
+                      >
+                        <option value="4">P1 - Urgent</option>
+                        <option value="3">P2 - High</option>
+                        <option value="2">P3 - Medium</option>
+                        <option value="1">P4 - Low</option>
+                      </select>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span className="font-sans text-xs font-medium text-on-surface-variant">Budget (₹):</span>
+                      <input
+                        name="budget"
+                        type="number"
+                        step="0.01"
+                        placeholder="0.00"
+                        defaultValue="0"
+                        className="w-28 bg-surface-container-low rounded-xl border border-outline-variant px-2.5 py-1.5 font-mono text-xs text-on-surface focus:outline-none focus:border-secondary"
+                        style={tabularNumsStyle}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsCreateOpen(false)}
+                      className="rounded-xl px-4 py-1.5 font-sans text-xs font-medium text-on-surface-variant hover:text-on-surface cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="rounded-xl bg-primary px-4 py-1.5 font-sans text-xs font-medium text-on-primary hover:opacity-90 transition-opacity cursor-pointer"
+                    >
+                      Create Project
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* Board Container */}
+          <div className="w-full overflow-x-auto pb-8">
+            {isMounted ? (
+              <DragDropContext onDragEnd={handleDragEnd}>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 min-w-[1020px] items-start">
+                  {COLUMNS.map((column) => {
+                    const columnProjects = projectsByStatus[column.id] || [];
+
+                    return (
+                      <div
+                        key={column.id}
+                        data-purpose="projects-kanban-column"
+                        className="flex flex-col bg-surface-container-lowest border border-outline-variant rounded-2xl p-3.5"
+                      >
+                        {/* Column Header */}
+                        <div className="flex items-center justify-between px-1.5 py-1 mb-2.5">
+                          <div className="flex items-center gap-2">
+                            <span className={`w-2 h-2 rounded-full ${column.dotClass}`} aria-hidden="true" />
+                            <span className="font-sans text-[14px] font-semibold tracking-tight text-on-surface">
+                              {column.title}
+                            </span>
+                            <span
+                              className={`font-mono text-[11px] px-2 py-0.5 rounded-full ${column.badgeClass}`}
+                              style={tabularNumsStyle}
+                            >
+                              {columnProjects.length}
+                            </span>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setIsCreateOpen(true)}
+                            className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-primary transition-colors hover:border-primary cursor-pointer"
+                            title={`Add card to ${column.title}`}
+                          >
+                            <span className="material-symbols-outlined text-[15px]" aria-hidden="true">add</span>
+                          </button>
+                        </div>
+
+                        {/* Droppable Area */}
+                        <Droppable droppableId={column.id}>
+                          {(provided, snapshot) => (
+                            <div
+                              ref={provided.innerRef}
+                              {...provided.droppableProps}
+                              className={`flex flex-col gap-3 flex-1 min-h-[360px] rounded-xl p-0.5 transition-colors ${
+                                snapshot.isDraggingOver ? 'bg-surface-container/60 ring-1 ring-outline-variant' : ''
+                              }`}
+                            >
+                              {columnProjects.map((project, index) => (
+                                <Draggable
+                                  key={project.id}
+                                  draggableId={project.id}
+                                  index={index}
+                                >
+                                  {(draggableProvided, draggableSnapshot) => (
+                                    <div
+                                      ref={draggableProvided.innerRef}
+                                      {...draggableProvided.draggableProps}
+                                      {...draggableProvided.dragHandleProps}
+                                      style={{
+                                        ...draggableProvided.draggableProps.style,
+                                        opacity: draggableSnapshot.isDragging ? 0.85 : 1,
+                                      }}
+                                    >
+                                      <ProjectCard
+                                        project={project}
+                                        onDelete={handleDelete}
+                                      />
+                                    </div>
+                                  )}
+                                </Draggable>
+                              ))}
+                              {provided.placeholder}
+
+                              {columnProjects.length === 0 && (
+                                <div className="flex flex-col items-center justify-center p-6 border border-dashed border-outline-variant bg-background/60 rounded-xl text-on-surface-variant gap-1.5 my-auto">
+                                  <span className="material-symbols-outlined text-[24px] text-outline" aria-hidden="true">
+                                    inbox
+                                  </span>
+                                  <span className="font-sans text-xs text-outline">No cards yet</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => setIsCreateOpen(true)}
+                                    className="mt-1 font-sans text-xs font-medium text-secondary hover:underline cursor-pointer"
+                                  >
+                                    + Add project
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </Droppable>
+                      </div>
+                    );
+                  })}
+                </div>
+              </DragDropContext>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 min-w-[1020px] items-start">
+                {COLUMNS.map((column) => {
+                  const columnProjects = projectsByStatus[column.id] || [];
+
+                  return (
+                    <div
+                      key={column.id}
+                      data-purpose="projects-kanban-column"
+                      className="flex flex-col bg-surface-container-lowest border border-outline-variant rounded-2xl p-3.5"
+                    >
+                      <div className="flex items-center justify-between px-1.5 py-1 mb-2.5">
+                        <div className="flex items-center gap-2">
+                          <span className={`w-2 h-2 rounded-full ${column.dotClass}`} aria-hidden="true" />
+                          <span className="font-sans text-[14px] font-semibold tracking-tight text-on-surface">
+                            {column.title}
+                          </span>
+                          <span
+                            className={`font-mono text-[11px] px-2 py-0.5 rounded-full ${column.badgeClass}`}
+                            style={tabularNumsStyle}
+                          >
+                            {columnProjects.length}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col gap-3 flex-1 min-h-[360px] p-0.5">
+                        {columnProjects.map((project) => (
+                          <ProjectCard
+                            key={project.id}
+                            project={project}
+                            onDelete={handleDelete}
+                          />
+                        ))}
+
+                        {columnProjects.length === 0 && (
+                          <div className="flex flex-col items-center justify-center p-6 border border-dashed border-outline-variant bg-background/60 rounded-xl text-on-surface-variant gap-1.5 my-auto">
+                            <span className="material-symbols-outlined text-[24px] text-outline" aria-hidden="true">
+                              inbox
+                            </span>
+                            <span className="font-sans text-xs text-outline">No cards yet</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

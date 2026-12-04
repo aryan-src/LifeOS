@@ -156,19 +156,19 @@ export function RecordExpenseModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-headline"
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-stone-950/20 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-on-surface/20 backdrop-blur-xs animate-in fade-in duration-200"
     >
       <div
         ref={modalRef}
         id="modal-card"
-        className="w-full max-w-md bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl shadow-modal p-6 transform transition-transform duration-200"
+        className="w-full max-w-md bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-ambient p-6 transform transition-transform duration-200"
       >
-        <div className="flex items-center justify-between pb-4 border-b border-stone-100 dark:border-zinc-800">
+        <div className="flex items-center justify-between pb-4 border-b border-outline-variant/40">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-stone-100 dark:bg-zinc-800 flex items-center justify-center text-stone-700 dark:text-zinc-300">
+            <div className="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-on-surface">
               <Plus className="w-4 h-4" />
             </div>
-            <h2 className="text-base font-semibold text-stone-900 dark:text-zinc-100" id="modal-headline">
+            <h2 className="font-sans text-base font-semibold text-on-surface" id="modal-headline">
               Record New Expense
             </h2>
           </div>
@@ -176,14 +176,14 @@ export function RecordExpenseModal({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="p-1 rounded-lg text-stone-400 hover:text-stone-600 dark:hover:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {error && (
-          <div className="mt-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-900/60 p-2.5 text-xs text-rose-700 dark:text-rose-400 font-medium">
+          <div className="mt-3 rounded-lg bg-error-container border border-error/30 p-2.5 font-sans text-xs text-on-error-container font-medium">
             {error}
           </div>
         )}
@@ -193,7 +193,7 @@ export function RecordExpenseModal({
           <div>
             <label
               htmlFor="form-desc"
-              className="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-zinc-400 mb-1"
+              className="block font-sans text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1"
             >
               Description
             </label>
@@ -205,7 +205,7 @@ export function RecordExpenseModal({
               onChange={(e) => setDescription(e.target.value)}
               placeholder="e.g. Cold Coffee, Metro Card Recharge"
               required
-              className="w-full px-3 py-2 text-sm border border-stone-200 dark:border-zinc-700 dark:bg-zinc-800/80 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-stone-400 focus:border-stone-400 text-stone-800 dark:text-zinc-100 transition-all placeholder:text-stone-300 dark:placeholder:text-zinc-500"
+              className="w-full px-3 py-2 font-sans text-sm border border-outline-variant bg-surface-container-low rounded-xl focus:outline-hidden focus:ring-1 focus:ring-secondary focus:border-secondary focus:bg-surface-container-lowest text-on-surface transition-colors placeholder:text-outline"
             />
           </div>
 
@@ -213,12 +213,12 @@ export function RecordExpenseModal({
             <div>
               <label
                 htmlFor="form-amount"
-                className="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-zinc-400 mb-1"
+                className="block font-sans text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1"
               >
                 Amount ({currencySymbol})
               </label>
               <div className="relative">
-                <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-xs text-stone-400 dark:text-zinc-500 font-mono">
+                <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-xs text-outline font-mono">
                   {currencySymbol}
                 </span>
                 <input
@@ -230,7 +230,7 @@ export function RecordExpenseModal({
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="120.00"
                   required
-                  className="w-full pl-7 pr-3 py-2 text-sm font-mono border border-stone-200 dark:border-zinc-700 dark:bg-zinc-800/80 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-stone-400 focus:border-stone-400 text-stone-800 dark:text-zinc-100 transition-all"
+                  className="w-full pl-7 pr-3 py-2 text-sm font-mono tabular-nums border border-outline-variant bg-surface-container-low rounded-xl focus:outline-hidden focus:ring-1 focus:ring-secondary focus:border-secondary focus:bg-surface-container-lowest text-on-surface transition-colors"
                 />
               </div>
             </div>
@@ -238,7 +238,7 @@ export function RecordExpenseModal({
             <div>
               <label
                 htmlFor="form-date"
-                className="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-zinc-400 mb-1"
+                className="block font-sans text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1"
               >
                 Date
               </label>
@@ -248,7 +248,7 @@ export function RecordExpenseModal({
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 required
-                className="w-full px-3 py-2 text-sm border border-stone-200 dark:border-zinc-700 dark:bg-zinc-800/80 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-stone-400 focus:border-stone-400 transition-all text-stone-700 dark:text-zinc-200"
+                className="w-full px-3 py-2 font-mono tabular-nums text-sm border border-outline-variant bg-surface-container-low rounded-xl focus:outline-hidden focus:ring-1 focus:ring-secondary focus:border-secondary focus:bg-surface-container-lowest transition-colors text-on-surface"
               />
             </div>
           </div>
@@ -257,7 +257,7 @@ export function RecordExpenseModal({
             <div className="flex items-center justify-between mb-1">
               <label
                 htmlFor="form-category"
-                className="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-zinc-400"
+                className="block font-sans text-xs font-semibold uppercase tracking-wider text-on-surface-variant"
               >
                 Category
               </label>
@@ -280,7 +280,7 @@ export function RecordExpenseModal({
                   onChange={(e) => setNewCategoryName(e.target.value)}
                   placeholder="New category name..."
                   autoFocus
-                  className="flex-1 px-3 py-1.5 text-sm border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 rounded-xl text-stone-800 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-secondary"
+                  className="flex-1 px-3 py-1.5 font-sans text-sm border border-outline-variant bg-surface-container-low rounded-xl text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary focus:bg-surface-container-lowest"
                 />
                 <button
                   type="button"
@@ -296,7 +296,7 @@ export function RecordExpenseModal({
                     setIsCreatingCategory(false);
                     setNewCategoryName('');
                   }}
-                  className="px-2 py-1.5 text-xs text-stone-500 hover:text-stone-700 dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer"
+                  className="px-2 py-1.5 text-xs text-on-surface-variant hover:text-on-surface cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -306,7 +306,7 @@ export function RecordExpenseModal({
                 id="form-category"
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-stone-400 focus:border-stone-400 transition-all text-stone-700 dark:text-zinc-200"
+                className="w-full px-3 py-2 font-sans text-sm border border-outline-variant bg-surface-container-low rounded-xl focus:outline-hidden focus:ring-1 focus:ring-secondary focus:border-secondary focus:bg-surface-container-lowest transition-colors text-on-surface"
               >
                 <option value="">— Uncategorized —</option>
                 {localCategories.map((cat) => (
@@ -321,7 +321,7 @@ export function RecordExpenseModal({
           <div>
             <label
               htmlFor="form-project"
-              className="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-zinc-400 mb-1"
+              className="block font-sans text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1"
             >
               Project / Tag (Optional)
             </label>
@@ -330,7 +330,7 @@ export function RecordExpenseModal({
                 id="form-project"
                 value={projectId}
                 onChange={(e) => setProjectId(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-stone-400 focus:border-stone-400 transition-all text-stone-700 dark:text-zinc-200"
+                className="w-full px-3 py-2 font-sans text-sm border border-outline-variant bg-surface-container-low rounded-xl focus:outline-hidden focus:ring-1 focus:ring-secondary focus:border-secondary focus:bg-surface-container-lowest transition-colors text-on-surface"
               >
                 <option value="none">— No Project —</option>
                 {projects.map((p) => (
@@ -344,23 +344,23 @@ export function RecordExpenseModal({
                 id="form-project"
                 type="text"
                 placeholder="e.g. College Outing, Hackathon"
-                className="w-full px-3 py-2 text-sm border border-stone-200 dark:border-zinc-700 dark:bg-zinc-800/80 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-stone-400 focus:border-stone-400 transition-all placeholder:text-stone-300 dark:placeholder:text-zinc-500 text-stone-800 dark:text-zinc-100"
+                className="w-full px-3 py-2 font-sans text-sm border border-outline-variant bg-surface-container-low rounded-xl focus:outline-hidden focus:ring-1 focus:ring-secondary focus:border-secondary focus:bg-surface-container-lowest transition-colors placeholder:text-outline text-on-surface"
               />
             )}
           </div>
 
-          <div className="pt-3 flex items-center justify-end gap-2 border-t border-stone-100 dark:border-zinc-800">
+          <div className="pt-3 flex items-center justify-end gap-2 border-t border-outline-variant/40">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 rounded-xl transition-all cursor-pointer"
+              className="px-4 py-2 font-sans text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-xl transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="px-4 py-2 text-xs font-medium text-white bg-stone-900 hover:bg-stone-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 rounded-xl shadow-xs transition-all active:scale-95 disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2 font-sans text-xs font-medium bg-secondary text-on-secondary hover:opacity-95 rounded-xl transition-opacity active:scale-95 disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
             >
               {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>Save Expense</span>

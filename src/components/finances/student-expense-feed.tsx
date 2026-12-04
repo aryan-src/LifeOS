@@ -18,6 +18,7 @@ interface StudentExpenseFeedProps {
   currencySymbol?: string;
   selectedCategory?: string;
   onCategoryChange?: (category: string) => void;
+  hideFilterBar?: boolean;
 }
 
 const CATEGORY_EMOJIS: Record<string, string> = {
@@ -43,6 +44,7 @@ export function StudentExpenseFeed({
   currencySymbol = '₹',
   selectedCategory: controlledCategory,
   onCategoryChange,
+  hideFilterBar = false,
 }: StudentExpenseFeedProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -168,37 +170,39 @@ export function StudentExpenseFeed({
       )}
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search
-            size={14}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant"
-          />
-          <input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search expenses, meals, project tags..."
-            className="w-full rounded-xl border border-outline-variant/40 bg-surface-container-low py-2 pl-9 pr-3.5 text-xs text-on-surface placeholder:text-on-surface-variant/70 focus:border-secondary focus:outline-none"
-          />
-        </div>
+      {!hideFilterBar && (
+        <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <Search
+              size={14}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant"
+            />
+            <input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search expenses, meals, project tags..."
+              className="w-full rounded-xl border border-outline-variant/40 bg-surface-container-low py-2 pl-9 pr-3.5 text-xs text-on-surface placeholder:text-on-surface-variant/70 focus:border-secondary focus:outline-none"
+            />
+          </div>
 
-        <div className="flex items-center gap-2">
-          <Filter size={14} className="text-on-surface-variant" />
-          <select
-            aria-label="Filter cards by category"
-            value={selectedCategoryFilter}
-            onChange={(e) => handleCategoryFilterChange(e.target.value)}
-            className="rounded-xl border border-outline-variant/40 bg-surface-container-lowest px-3 py-2 text-xs text-on-surface focus:border-secondary focus:outline-none cursor-pointer"
-          >
-            <option value="all">All Categories</option>
-            {uniqueCategories.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <div className="flex items-center gap-2">
+            <Filter size={14} className="text-on-surface-variant" />
+            <select
+              aria-label="Filter cards by category"
+              value={selectedCategoryFilter}
+              onChange={(e) => handleCategoryFilterChange(e.target.value)}
+              className="rounded-xl border border-outline-variant/40 bg-surface-container-lowest px-3 py-2 text-xs text-on-surface focus:border-secondary focus:outline-none cursor-pointer"
+            >
+              <option value="all">All Categories</option>
+              {uniqueCategories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Empty State */}
       {filteredTransactions.length === 0 ? (
@@ -234,7 +238,7 @@ export function StudentExpenseFeed({
               </div>
 
               {/* Transactions in Group */}
-              <div className="divide-y divide-outline-variant/30 overflow-hidden rounded-2xl border border-outline-variant/40 bg-surface-container-lowest shadow-xs">
+              <div className="divide-y divide-outline-variant/40 overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest">
                 {group.items.map((tx, idx) => {
                   const isIncome = tx.type === 'income' || tx.amount > 0;
                   const absAmount = Math.abs(tx.amount);

@@ -7,6 +7,7 @@ import { ExpensesSummaryRow } from './expenses-summary-row';
 import { ExpensesPaceChart } from './expenses-pace-chart';
 import { WhereDidMoneyGoCard } from './where-did-money-go-card';
 import { LedgerTable } from './ledger-table';
+import { RecentExpensesControls } from './recent-expenses-controls';
 import { StudentExpenseFeed } from './student-expense-feed';
 import { RecordExpenseModal } from './record-expense-modal';
 import { TransactionEditModal } from './transaction-edit-modal';
@@ -20,16 +21,19 @@ import type { ProjectOption } from '@/lib/actions/projects-options';
 import {
   computeExpensesSummary,
   computePreviousWeekSpent,
+  extractExpenseCategories,
+  filterTransactionsBySearchAndCategory,
   formatMonthHeading,
   resolveSemanticCategoryColor,
+  sortExpenseTransactions,
+  type ExpenseSortOrder,
 } from '@/lib/finances/derived';
-import { PageTitle, PageHeader } from '@/components/ui/page-title';
+import { PageTitle } from '@/components/ui/page-title';
+import './finances-viewport.css';
 import {
   AlertTriangle,
   CheckCircle2,
   BarChart2,
-  Table as TableIcon,
-  LayoutGrid,
   Plus,
   Calendar,
   ChevronDown,
@@ -83,6 +87,8 @@ export function FinancesClientView({
   const [activeTab, setActiveTab] = useState<TimeFilterTab>('monthly');
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('table');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [cardsSearchQuery, setCardsSearchQuery] = useState<string>('');
+  const [cardsSortBy, setCardsSortBy] = useState<ExpenseSortOrder>('date_desc');
   const [isMonthMenuOpen, setIsMonthMenuOpen] = useState(false);
   const monthMenuRef = useRef<HTMLDivElement>(null);
 
@@ -186,7 +192,7 @@ export function FinancesClientView({
   const [selectedYearStr, selectedMonthStr] = selectedMonth.split('-');
   const totalDaysInSelectedMonth = useMemo(() => {
     const y = parseInt(selectedYearStr || '2026', 10);
-    const m = parseInt(selectedMonthStr || '11', 10);
+    const m = parseInt(selectedMonthStr || '12', 10);
     return new Date(y, m, 0).getDate() || 30;
   }, [selectedYearStr, selectedMonthStr]);
 
@@ -309,321 +315,306 @@ export function FinancesClientView({
 
   const overviewTitle =
     activeTab === 'today'
-      ? 'Daily Overview'
+      ? 'Daily Summary'
       : activeTab === 'this_week'
-      ? 'Weekly Overview'
+      ? 'Weekly Summary'
       : activeTab === 'all'
-      ? 'All-Time Overview'
-      : 'Monthly Overview';
+      ? 'All-Time Summary'
+      : 'Monthly Summary';
 
   return (
-    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 pb-8">
-      {/* Expenses Page Header matching Dashboard hairline header */}
-      <PageHeader
-        className="mb-2 pb-4 sm:flex-col sm:items-stretch md:flex-row md:items-center"
-        data-purpose="workspace-header"
+    <div
+      data-purpose="finances-stage"
+      className="mx-auto flex w-full max-w-[1440px] flex-col justify-start font-sans antialiased"
+    >
+      <div
+        data-purpose="finances-viewport-container"
+        className="flex w-full flex-col px-4 py-4 sm:px-6 lg:py-4 transition-colors"
       >
-        <PageTitle>Expenses</PageTitle>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Month / Billing Cycle Selector Dropdown */}
-          <div className="relative" ref={monthMenuRef}>
-            <button
-              type="button"
-              onClick={() => setIsMonthMenuOpen((prev) => !prev)}
-              aria-haspopup="listbox"
-              aria-expanded={isMonthMenuOpen}
-              aria-label="Select billing month"
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-outline-variant/40 bg-surface-container-lowest px-3.5 py-2 text-on-surface shadow-xs transition-colors hover:bg-surface-container-low cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-            >
-              <Calendar className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
-              <span className="font-sans text-body-sm font-medium">{monthHeading}</span>
-              <ChevronDown
-                className={`h-4 w-4 text-on-surface-variant transition-transform ${
-                  isMonthMenuOpen ? 'rotate-180' : ''
-                }`}
-                aria-hidden="true"
-              />
-            </button>
-
-            {isMonthMenuOpen && (
-              <div
-                role="listbox"
-                aria-label="Available billing months"
-                className="absolute right-0 z-40 mt-1.5 min-w-[190px] rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-1.5 shadow-lg"
-              >
-                {availableMonths.map((ym) => {
-                  const label = formatMonthHeading(`${ym}-01`);
-                  const isActive = ym === selectedMonth && activeTab === 'monthly';
-                  return (
-                    <button
-                      key={ym}
-                      type="button"
-                      role="option"
-                      aria-selected={isActive}
-                      onClick={() => {
-                        setSelectedMonth(ym);
-                        setActiveTab('monthly');
-                        setIsMonthMenuOpen(false);
-                      }}
-                      className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-sans text-body-sm transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-secondary/10 font-semibold text-secondary'
-                          : 'text-on-surface hover:bg-surface-container-low'
-                      }`}
-                    >
-                      <span>{label}</span>
-                      {ym === currentYearMonth && (
-                        <span className="font-mono text-[10px] text-on-surface-variant">
-                          Current
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <button
-            type="button"
-            id="toggle-charts-btn"
-            onClick={() => setIsChartsVisible((prev) => !prev)}
-            className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3.5 font-sans text-body-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
-              isChartsVisible
-                ? 'border-outline-variant/60 bg-surface-container-lowest text-on-surface hover:bg-surface-container'
-                : 'border-primary bg-primary text-on-primary'
-            }`}
-          >
-            <BarChart2 className="h-4 w-4" aria-hidden="true" />
-            <span>{isChartsVisible ? 'Hide charts' : 'Show charts'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsRecordModalOpen(true)}
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-secondary px-4 font-sans text-body-sm font-medium text-on-secondary shadow-xs transition-opacity hover:opacity-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>Add expense</span>
-          </button>
-
-          <Link
-            href="/settings"
-            aria-label="Budget settings"
-            title="Budget & allowance settings"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-outline-variant/40 bg-surface-container-lowest text-on-surface-variant shadow-xs transition-colors hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-          >
-            <Settings className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-      </PageHeader>
-
-      {/* Global Error Banner */}
-      {errorMessage && (
-        <div className="flex items-center justify-between rounded-xl border border-error/30 bg-error-container p-3.5 font-sans text-body-sm font-medium text-on-error-container">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{errorMessage}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setErrorMessage(null)}
-            className="font-mono text-label-sm hover:underline cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
-
-      {/* Collapsible 3-Column Bento Analytics Row (3 / 5 / 4 grid matching Figma) */}
-      <AnimatePresence initial={false}>
-        {isChartsVisible && (
-          <motion.div
-            key="finances-chart-section"
-            initial={{ opacity: 0, height: 0, overflow: 'hidden' }}
-            animate={{ opacity: 1, height: 'auto', overflow: 'visible' }}
-            exit={{ opacity: 0, height: 0, overflow: 'hidden' }}
-            transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-          >
-            <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-              <div className="lg:col-span-3">
-                <ExpensesSummaryRow
-                  summary={derivedSummary}
-                  currencySymbol={currencySymbol}
-                  overviewTitle={overviewTitle}
-                />
-              </div>
-              <div className="lg:col-span-5">
-                <ExpensesPaceChart
-                  weeklyDays={analytics.weeklyDays || []}
-                  safeDailyPace={derivedSummary.safeDailyPace}
-                  paceStatusText={derivedSummary.paceStatusText}
-                  currencySymbol={currencySymbol}
-                  previousWeekTotal={previousWeekTotal}
-                />
-              </div>
-              <div className="lg:col-span-4">
-                <WhereDidMoneyGoCard
-                  currencySymbol={currencySymbol}
-                  totalSpent={filteredSpent}
-                  categoryBreakdown={filteredCategoryBreakdown}
-                  selectedCategory={selectedCategory}
-                  onSelectCategory={(cat) => setSelectedCategory(cat)}
-                />
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Distinct Horizontal Partition matching Figma 8:511 */}
-      <hr className="border-t border-outline-variant/40" />
-
-      {/* Monthly Spending Ledger Table or Card Feed */}
-      {viewMode === 'table' ? (
-        <LedgerTable
-          transactions={filteredTransactions}
-          categories={categories}
-          projects={projects}
-          onDelete={handleDelete}
-          onEdit={(tx) => setEditingTransaction(tx)}
-          onOptimisticUpdate={handleOptimisticUpdate}
-          currencySymbol={currencySymbol}
-          activeTab={activeTab}
-          onTabChange={handleTabChange}
-          viewMode={viewMode}
-          onViewModeChange={handleViewModeChange}
-          onRecordExpense={() => setIsRecordModalOpen(true)}
-          analytics={analytics}
-          showKpiStrip={false}
-          selectedCategory={selectedCategory}
-          onCategoryChange={setSelectedCategory}
-        />
-      ) : (
-        <div className="flex flex-col gap-4 rounded-2xl border border-outline-variant/40 bg-surface-container-lowest p-5 shadow-xs sm:p-6">
-          <div className="flex flex-col justify-between gap-3 border-b border-outline-variant/30 pb-4 sm:flex-row sm:items-center">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="font-serif text-headline-md font-semibold tracking-tight text-on-surface">
-                {activeTab === 'monthly'
-                  ? 'This Month’s Log'
-                  : activeTab === 'today'
-                  ? 'Today’s Log'
-                  : activeTab === 'this_week'
-                  ? 'This Week’s Log'
-                  : 'All Transactions'}
-              </h2>
-              <span className="inline-flex items-center rounded-full border border-outline-variant/40 bg-surface-container-low px-2.5 py-0.5 font-mono text-[11px] font-medium text-on-surface-variant">
-                {`${filteredTransactions.length} records`}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div
-                className="inline-flex rounded-lg border border-outline-variant/40 bg-surface-container-low p-0.5"
-                role="tablist"
-                aria-label="Spending timeframe filter"
-              >
-                {[
-                  { id: 'today', label: 'Today' },
-                  { id: 'this_week', label: 'This Week' },
-                  { id: 'monthly', label: 'Monthly' },
-                  { id: 'all', label: 'All Feed' },
-                ].map((tab) => {
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => handleTabChange(tab.id as TimeFilterTab)}
-                      className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all cursor-pointer ${
-                        isActive
-                          ? 'bg-surface-container-lowest font-semibold text-on-surface shadow-2xs'
-                          : 'text-on-surface-variant hover:text-on-surface'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="inline-flex rounded-lg border border-outline-variant/40 bg-surface-container-low p-0.5">
-                <button
-                  type="button"
-                  onClick={() => handleViewModeChange('table')}
-                  title="Table View"
-                  aria-label="Table View"
-                  className="rounded-md p-1.5 text-on-surface-variant transition-colors hover:text-on-surface cursor-pointer"
-                >
-                  <TableIcon className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleViewModeChange('cards')}
-                  title="Grid Cards View"
-                  aria-label="Grid Cards View"
-                  className="rounded-md bg-surface-container-lowest p-1.5 text-on-surface shadow-2xs transition-colors cursor-pointer"
-                >
-                  <LayoutGrid className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <StudentExpenseFeed
-            transactions={filteredTransactions}
-            activeTab={activeTab}
-            currentDate={analytics.currentDate}
-            onDelete={handleDelete}
-            onEdit={(tx) => setEditingTransaction(tx)}
-            currencySymbol={currencySymbol}
-            selectedCategory={selectedCategory}
-            onCategoryChange={setSelectedCategory}
-          />
-        </div>
-      )}
-
-      {/* Record Expense Modal */}
-      <RecordExpenseModal
-        isOpen={isRecordModalOpen}
-        onClose={() => setIsRecordModalOpen(false)}
-        categories={categories}
-        projects={projects}
-        onSuccess={() => {
-          showToast('Expense recorded', 'success');
-        }}
-        onOptimisticCreate={handleOptimisticCreate}
-        currencySymbol={currencySymbol}
-      />
-
-      {/* Edit Transaction Modal */}
-      <TransactionEditModal
-        isOpen={editingTransaction !== null}
-        transaction={editingTransaction}
-        categories={categories}
-        projects={projects}
-        onClose={() => setEditingTransaction(null)}
-        onOptimisticUpdate={handleOptimisticUpdate}
-        onError={handleError}
-      />
-
-      {/* Toast Notification */}
-      {toast && (
         <div
-          role="status"
-          className="fixed bottom-24 right-6 z-50 flex items-center gap-2.5 rounded-xl border border-outline-variant/50 bg-surface-container-lowest/95 px-4 py-3 font-sans text-body-sm font-medium text-on-surface shadow-ambient backdrop-blur-xl"
+          data-purpose="finances-workspace"
+          className="flex w-full flex-col gap-5 min-w-0"
         >
-          {toast.type === 'success' ? (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />
-          ) : (
-            <AlertTriangle className="h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+          {/* Page Header Row */}
+          <section
+            aria-label="Expenses page header"
+            data-purpose="workspace-header"
+            className="flex flex-wrap items-center justify-between gap-3"
+          >
+            <PageTitle className="!text-[26px] !leading-[32px] lg:!text-[34px] lg:!leading-[42px] !font-bold !tracking-[-0.5px]">
+              Expenses
+            </PageTitle>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Month / Billing Cycle Selector Pill */}
+              <div className="relative" ref={monthMenuRef}>
+                <button
+                  type="button"
+                  data-purpose="finances-header-pill-btn"
+                  onClick={() => setIsMonthMenuOpen((prev) => !prev)}
+                  aria-haspopup="listbox"
+                  aria-expanded={isMonthMenuOpen}
+                  aria-label="Select billing month"
+                  className="border rounded-full px-3 py-2 inline-flex items-center gap-2 font-sans text-[12px] leading-4 font-medium shadow-sm hover:opacity-90 transition-opacity cursor-pointer"
+                >
+                  <Calendar className="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true" />
+                  <span>{monthHeading}</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-on-surface-variant transition-transform ${
+                      isMonthMenuOpen ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {isMonthMenuOpen && (
+                  <div
+                    role="listbox"
+                    aria-label="Available billing months"
+                    className="absolute right-0 z-40 mt-1.5 min-w-[190px] rounded-2xl border border-outline-variant bg-surface-container-lowest p-1.5 shadow-ambient"
+                  >
+                    {availableMonths.map((ym) => {
+                      const label = formatMonthHeading(`${ym}-01`);
+                      const isActive = ym === selectedMonth && activeTab === 'monthly';
+                      return (
+                        <button
+                          key={ym}
+                          type="button"
+                          role="option"
+                          aria-selected={isActive}
+                          onClick={() => {
+                            setSelectedMonth(ym);
+                            setActiveTab('monthly');
+                            setIsMonthMenuOpen(false);
+                          }}
+                          className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-sans text-body-sm transition-colors cursor-pointer ${
+                            isActive
+                              ? 'bg-secondary/10 font-semibold text-secondary'
+                              : 'text-on-surface hover:bg-surface-container-low'
+                          }`}
+                        >
+                          <span>{label}</span>
+                          {ym === currentYearMonth && (
+                            <span className="font-mono text-[10px] text-on-surface-variant">
+                              Current
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Hide charts pill button */}
+              <button
+                type="button"
+                id="toggle-charts-btn"
+                data-purpose={
+                  isChartsVisible ? 'finances-header-pill-btn' : 'finances-primary-btn'
+                }
+                onClick={() => setIsChartsVisible((prev) => !prev)}
+                className="border rounded-full px-3 py-2 inline-flex items-center gap-1.5 font-sans text-[12px] leading-4 font-medium shadow-sm hover:opacity-90 transition-opacity cursor-pointer"
+              >
+                <BarChart2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{isChartsVisible ? 'Hide charts' : 'Show charts'}</span>
+              </button>
+
+              {/* Add expense primary pill button */}
+              <button
+                type="button"
+                data-purpose="finances-primary-btn"
+                onClick={() => setIsRecordModalOpen(true)}
+                className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-full font-sans text-[12px] leading-4 font-medium hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-opacity cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Add expense</span>
+              </button>
+
+              {/* Settings circular button */}
+              <Link
+                href="/settings"
+                data-purpose="finances-header-pill-btn"
+                aria-label="Budget settings"
+                title="Expense settings"
+                className="w-9 h-9 rounded-full border flex items-center justify-center shadow-sm hover:opacity-90 transition-opacity"
+              >
+                <Settings className="w-4 h-4 text-on-surface-variant" aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
+
+          {/* Global Error Banner */}
+          {errorMessage && (
+            <div className="flex items-center justify-between rounded-2xl border border-error/30 bg-error-container p-3.5 font-sans text-body-sm font-medium text-on-error-container">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{errorMessage}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setErrorMessage(null)}
+                className="font-mono text-label-sm hover:underline cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
           )}
-          <span>{toast.message}</span>
+
+          {/* Top 3-Column Bento Row (3 / 5 / 4 cols) */}
+          <AnimatePresence initial={false}>
+            {isChartsVisible && (
+              <motion.div
+                key="finances-chart-section"
+                initial={{ opacity: 0, height: 0, overflow: 'hidden' }}
+                animate={{ opacity: 1, height: 'auto', overflow: 'visible' }}
+                exit={{ opacity: 0, height: 0, overflow: 'hidden' }}
+                transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+              >
+                <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-12">
+                  <div className="lg:col-span-3">
+                    <ExpensesSummaryRow
+                      summary={derivedSummary}
+                      currencySymbol={currencySymbol}
+                      overviewTitle={overviewTitle}
+                    />
+                  </div>
+                  <div className="lg:col-span-5">
+                    <ExpensesPaceChart
+                      weeklyDays={analytics.weeklyDays || []}
+                      safeDailyPace={derivedSummary.safeDailyPace}
+                      paceStatusText={derivedSummary.paceStatusText}
+                      currencySymbol={currencySymbol}
+                      previousWeekTotal={previousWeekTotal}
+                    />
+                  </div>
+                  <div className="lg:col-span-4">
+                    <WhereDidMoneyGoCard
+                      currencySymbol={currencySymbol}
+                      totalSpent={filteredSpent}
+                      categoryBreakdown={filteredCategoryBreakdown}
+                      selectedCategory={selectedCategory}
+                      onSelectCategory={(cat) => setSelectedCategory(cat)}
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Bottom Full-Width Table / Cards Surface */}
+          {viewMode === 'table' ? (
+            <LedgerTable
+              transactions={filteredTransactions}
+              categories={categories}
+              projects={projects}
+              onDelete={handleDelete}
+              onEdit={(tx) => setEditingTransaction(tx)}
+              onOptimisticUpdate={handleOptimisticUpdate}
+              currencySymbol={currencySymbol}
+              activeTab={activeTab}
+              onTabChange={handleTabChange}
+              viewMode={viewMode}
+              onViewModeChange={handleViewModeChange}
+              onRecordExpense={() => setIsRecordModalOpen(true)}
+              analytics={analytics}
+              showKpiStrip={false}
+              selectedCategory={selectedCategory}
+              onCategoryChange={setSelectedCategory}
+            />
+          ) : (
+            <section
+              data-purpose="expenses-cards-surface"
+              className="border rounded-2xl shadow-sm overflow-hidden flex flex-col"
+            >
+              <div
+                data-purpose="expenses-forest-header"
+                className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0"
+              >
+                <h2 className="font-sans text-[15px] leading-5 tracking-[-0.1px] font-semibold">
+                  {activeTab === 'today'
+                    ? "Today’s Expenses"
+                    : activeTab === 'this_week'
+                    ? "This Week’s Expenses"
+                    : 'Recent Expenses'}
+                </h2>
+
+                <RecentExpensesControls
+                  searchQuery={cardsSearchQuery}
+                  onSearchChange={setCardsSearchQuery}
+                  selectedCategory={selectedCategory}
+                  onCategoryChange={setSelectedCategory}
+                  categoryOptions={extractExpenseCategories(categories, filteredTransactions)}
+                  sortBy={cardsSortBy}
+                  onSortChange={setCardsSortBy}
+                  viewMode={viewMode}
+                  onViewModeChange={handleViewModeChange}
+                />
+              </div>
+
+              <div className="p-4">
+                <StudentExpenseFeed
+                  transactions={sortExpenseTransactions(
+                    filterTransactionsBySearchAndCategory(
+                      filteredTransactions,
+                      cardsSearchQuery,
+                      selectedCategory
+                    ),
+                    cardsSortBy
+                  )}
+                  activeTab={activeTab}
+                  currentDate={analytics.currentDate}
+                  onDelete={handleDelete}
+                  onEdit={(tx) => setEditingTransaction(tx)}
+                  currencySymbol={currencySymbol}
+                  selectedCategory={selectedCategory}
+                  onCategoryChange={setSelectedCategory}
+                  hideFilterBar={true}
+                />
+              </div>
+            </section>
+          )}
+
+          {/* Record Expense Modal */}
+          <RecordExpenseModal
+            isOpen={isRecordModalOpen}
+            onClose={() => setIsRecordModalOpen(false)}
+            categories={categories}
+            projects={projects}
+            onSuccess={() => {
+              showToast('Expense recorded', 'success');
+            }}
+            onOptimisticCreate={handleOptimisticCreate}
+            currencySymbol={currencySymbol}
+          />
+
+          {/* Edit Transaction Modal */}
+          <TransactionEditModal
+            isOpen={editingTransaction !== null}
+            transaction={editingTransaction}
+            categories={categories}
+            projects={projects}
+            onClose={() => setEditingTransaction(null)}
+            onOptimisticUpdate={handleOptimisticUpdate}
+            onError={handleError}
+          />
+
+          {/* Toast Notification */}
+          {toast && (
+            <div
+              role="status"
+              className="fixed bottom-24 right-6 z-50 flex items-center gap-2.5 rounded-xl border border-outline-variant bg-surface-container-lowest/95 px-4 py-3 font-sans text-body-sm font-medium text-on-surface shadow-ambient backdrop-blur-xl"
+            >
+              {toast.type === 'success' ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />
+              ) : (
+                <AlertTriangle className="h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+              )}
+              <span>{toast.message}</span>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

@@ -269,11 +269,11 @@ export function EveningState({
           type="button"
           onClick={() => void handleSaveCheckIn()}
           disabled={isSaving}
-          data-purpose="today-start-focus-btn"
-          className={`flex h-8 w-full items-center justify-center gap-2 rounded-lg font-sans text-[12px] font-medium transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
+          data-purpose={savedCheckIn && !hasUnsavedChanges ? undefined : 'today-start-focus-btn'}
+          className={`flex h-8 w-full items-center justify-center gap-2 rounded-full font-sans text-[12px] font-medium transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
             savedCheckIn && !hasUnsavedChanges
-              ? 'border border-outline-variant bg-surface-container text-primary hover:bg-surface-container-high'
-              : 'bg-primary text-on-primary hover:opacity-90'
+              ? 'border border-outline-variant bg-surface-container text-on-surface hover:opacity-90'
+              : 'hover:opacity-90'
           }`}
         >
           <Moon className="h-4 w-4" aria-hidden="true" />

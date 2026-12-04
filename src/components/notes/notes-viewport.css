@@ -1,0 +1,216 @@
+/* Notes page visual tokens & Stitch split-view alignment across Light, Monsoon Garden, Dark, and Monsoon Night. */
+:is(:root, [data-theme]) [data-purpose="workspace-main"]:has([data-purpose="notes-stage"]),
+:is(:root, [data-theme]) [data-purpose="notes-stage"] {
+  --notes-canvas: #F4F2EC;
+  --notes-surface: #FAF9F5;
+  --notes-sage-panel: #E5E7DC;
+  --notes-border-sage: #D4D7CA;
+  --notes-pill-bg: #EAE8DF;
+  --notes-pill-ink: #4A4F4B;
+  --notes-ink: #1C1F1D;
+  --notes-ink-muted: #5E635E;
+  --notes-ink-subtle: #656A64;
+  --notes-border: #DDDAD0;
+  --notes-primary: #1C5440;
+  --notes-on-primary: #FFFFFF;
+  --notes-peach-bg: #F6E5DE;
+  --notes-peach-text: #9A3412;
+  --notes-peach-border: #E8C9BC;
+  --notes-red-bg: #F8E1E1;
+  --notes-red-text: #991B1B;
+}
+
+.dark [data-purpose="workspace-main"]:has([data-purpose="notes-stage"]),
+.dark [data-purpose="notes-stage"],
+[data-theme="dark"] [data-purpose="workspace-main"]:has([data-purpose="notes-stage"]),
+[data-theme="dark"] [data-purpose="notes-stage"] {
+  --notes-canvas: #0F1714;
+  --notes-surface: #16201C;
+  --notes-sage-panel: #1F2D27;
+  --notes-border-sage: #2E5243;
+  --notes-pill-bg: #1F2D27;
+  --notes-pill-ink: #9BA59E;
+  --notes-ink: #EDEBE4;
+  --notes-ink-muted: #9BA59E;
+  --notes-ink-subtle: #79867E;
+  --notes-border: #2A3A33;
+  --notes-primary: #1C5440;
+  --notes-on-primary: #FFFFFF;
+  --notes-peach-bg: #34231D;
+  --notes-peach-text: #E5A992;
+  --notes-peach-border: #54372D;
+  --notes-red-bg: rgba(220, 38, 38, 0.18);
+  --notes-red-text: #FCA5A5;
+}
+
+html[data-theme="monsoon-night"] [data-purpose="workspace-main"]:has([data-purpose="notes-stage"]),
+html[data-theme="monsoon-night"] [data-purpose="notes-stage"] {
+  --notes-canvas: #0E1511;
+  --notes-surface: #16211B;
+  --notes-sage-panel: #1C2A23;
+  --notes-border-sage: #2A3B32;
+  --notes-pill-bg: #1C2A23;
+  --notes-pill-ink: #9DB0A3;
+  --notes-ink: #E8EDE4;
+  --notes-ink-muted: #9DB0A3;
+  --notes-ink-subtle: #5E7569;
+  --notes-border: #2A3B32;
+  --notes-primary: #7FB896;
+  --notes-on-primary: #0E1511;
+  --notes-peach-bg: rgba(154, 52, 18, 0.24);
+  --notes-peach-text: #FDBA74;
+  --notes-peach-border: rgba(253, 186, 116, 0.34);
+  --notes-red-bg: rgba(220, 38, 38, 0.18);
+  --notes-red-text: #FCA5A5;
+}
+
+html:is(:root, [data-theme]) [data-purpose="workspace-main"]:has([data-purpose="notes-stage"]) {
+  background-color: var(--notes-canvas) !important;
+}
+
+/* Header Action Buttons */
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-quick-btn"] {
+  background-color: var(--notes-sage-panel) !important;
+  border-color: var(--notes-border-sage) !important;
+  color: var(--notes-ink) !important;
+  border-radius: 9999px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-quick-btn"] svg {
+  color: var(--notes-ink-muted) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-new-btn"],
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-promote-btn"] {
+  background-color: var(--notes-primary) !important;
+  color: var(--notes-on-primary) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-new-btn"] *,
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-promote-btn"] * {
+  color: var(--notes-on-primary) !important;
+}
+
+/* Search Sage Pill & Transparent Input Override */
+html:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-search-bar"] {
+  background-color: var(--notes-sage-panel) !important;
+  border-color: var(--notes-border-sage) !important;
+  border-radius: 9999px !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-search-bar"] input[data-purpose="notes-search-input"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--notes-ink) !important;
+}
+
+/* Filter Tag Pills */
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-tag-pill"][data-active="true"] {
+  background-color: var(--notes-primary) !important;
+  border-color: var(--notes-primary) !important;
+  color: var(--notes-on-primary) !important;
+  border-radius: 9999px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-tag-pill"]:not([data-active="true"]) {
+  background-color: var(--notes-pill-bg) !important;
+  border-color: var(--notes-border) !important;
+  color: var(--notes-pill-ink) !important;
+  border-radius: 9999px !important;
+}
+
+/* Surface Cards (List Card, Reader Card, Empty State, Jotter Card) */
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-stream-card"],
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-detail-card"],
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-empty-surface"],
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-jotter-card"] {
+  background-color: var(--notes-surface) !important;
+  border-color: var(--notes-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgb(28 31 29 / 0.05) !important;
+}
+
+/* Left Note Card Interactive Hit Target & Selection Ring (no layout shift) */
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-stream-card"] {
+  position: relative;
+}
+
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-stream-card"][data-selected="true"] {
+  border-color: var(--notes-primary) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-stream-card"]:has([data-purpose="notes-card-trigger"]:hover):not([data-selected="true"]) {
+  border-color: var(--notes-border-sage) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-stream-card"]:has([data-purpose="notes-card-trigger"]:focus-visible) {
+  outline: 2px solid var(--notes-primary);
+  outline-offset: 2px;
+}
+
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-card-trigger"]:focus-visible {
+  outline: none;
+}
+
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-card-trigger"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+
+/* Peach Tag Badge & Empty Icon Circle */
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-empty-icon-circle"] {
+  background-color: var(--notes-pill-bg) !important;
+  color: var(--notes-ink-subtle) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-peach-badge"] {
+  background-color: var(--notes-peach-bg) !important;
+  color: var(--notes-peach-text) !important;
+  border-color: var(--notes-peach-border) !important;
+  border-radius: 8px !important;
+}
+
+/* Reader Detail Typography & Compact Action Pill & Promote Banner */
+html:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-stream-card"] h2,
+html:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-detail-card"] h2 {
+  color: var(--notes-ink) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-action-pill"],
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-promote-banner"] {
+  background-color: var(--notes-sage-panel) !important;
+  border-color: var(--notes-border-sage) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-action-pill"] button {
+  color: var(--notes-ink-muted) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-action-pill"] button:hover {
+  background-color: var(--notes-surface) !important;
+  color: var(--notes-ink) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-action-pill"] button[data-pinned="true"] {
+  background-color: var(--notes-pill-bg) !important;
+  color: var(--notes-primary) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-action-pill"] button[data-delete="true"]:hover {
+  background-color: var(--notes-red-bg) !important;
+  color: var(--notes-red-text) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-hairline"] {
+  border-color: var(--notes-border) !important;
+}
+
+@media (pointer: coarse) {
+  :is(:root, [data-theme]) [data-purpose="notes-stage"] [data-purpose="notes-action-pill"] button {
+    min-width: 36px;
+    min-height: 36px;
+  }
+}

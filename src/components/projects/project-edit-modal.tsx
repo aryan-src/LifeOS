@@ -95,26 +95,26 @@ export function ProjectEditModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="edit-project-title"
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-stone-900/40 dark:bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150"
     >
       <div
-        className="w-full max-w-xl bg-white dark:bg-zinc-900 rounded-2xl border border-stone-200/80 dark:border-zinc-800 shadow-xl overflow-hidden animate-in zoom-in-95 duration-150"
+        className="w-full max-w-xl bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-xl overflow-hidden animate-in zoom-in-95 duration-150 font-sans"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-stone-200/60 dark:border-zinc-800/80 bg-stone-50/60 dark:bg-zinc-900/60">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-outline-variant bg-surface-container-low">
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-lg bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 border border-stone-200 dark:border-zinc-700">
-              <Edit3 className="w-4 h-4" />
+            <div className="p-1.5 rounded-lg bg-surface-container text-on-surface border border-outline-variant">
+              <Edit3 className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
               <h2
                 id="edit-project-title"
-                className="text-base font-semibold text-stone-900 dark:text-zinc-100"
+                className="font-sans text-base font-semibold text-on-surface"
               >
                 Edit Project
               </h2>
-              <p className="text-xs text-stone-500 dark:text-zinc-400 font-mono">
+              <p className="text-xs text-outline font-mono">
                 #{project.slug}
               </p>
             </div>
@@ -122,15 +122,16 @@ export function ProjectEditModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 transition"
+            aria-label="Close modal"
+            className="p-1 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Error banner */}
         {errorMessage && (
-          <div className="mx-6 mt-4 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-300 text-xs">
+          <div className="mx-6 mt-4 p-3 rounded-xl bg-error-container border border-error/30 text-on-error-container text-xs">
             {errorMessage}
           </div>
         )}
@@ -139,25 +140,25 @@ export function ProjectEditModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5 md:col-span-2">
-              <label className="text-xs font-medium text-stone-700 dark:text-zinc-300">
-                Project Title <span className="text-rose-500">*</span>
+              <label className="font-sans text-xs font-medium text-on-surface-variant">
+                Project Title <span className="text-error">*</span>
               </label>
               <input
                 name="title"
                 required
                 defaultValue={project.title}
-                className="w-full bg-white dark:bg-zinc-800/70 border border-stone-200 dark:border-zinc-700/80 rounded-xl px-3.5 py-2 text-sm text-stone-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#2A4B3D]/20 focus:border-[#2A4B3D] dark:focus:border-emerald-500"
+                className="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3.5 py-2 font-sans text-sm text-on-surface focus:outline-none focus:border-secondary focus:bg-surface-container-lowest transition-colors"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-stone-700 dark:text-zinc-300">
+              <label className="font-sans text-xs font-medium text-on-surface-variant">
                 Status
               </label>
               <select
                 name="status"
                 defaultValue={project.status}
-                className="w-full bg-white dark:bg-zinc-800/70 border border-stone-200 dark:border-zinc-700/80 rounded-xl px-3 py-2 text-sm text-stone-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#2A4B3D]/20 focus:border-[#2A4B3D] dark:focus:border-emerald-500"
+                className="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 font-sans text-sm text-on-surface focus:outline-none focus:border-secondary focus:bg-surface-container-lowest transition-colors"
               >
                 <option value="backlog">Backlog</option>
                 <option value="active">Active</option>
@@ -167,25 +168,25 @@ export function ProjectEditModal({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-stone-700 dark:text-zinc-300">
+              <label className="font-sans text-xs font-medium text-on-surface-variant">
                 Target Deadline
               </label>
               <input
                 name="targetDate"
                 type="date"
                 defaultValue={project.target_date || ''}
-                className="w-full bg-white dark:bg-zinc-800/70 border border-stone-200 dark:border-zinc-700/80 rounded-xl px-3.5 py-2 text-sm text-stone-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#2A4B3D]/20 focus:border-[#2A4B3D] dark:focus:border-emerald-500"
+                className="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3.5 py-2 font-mono text-sm text-on-surface focus:outline-none focus:border-secondary focus:bg-surface-container-lowest transition-colors"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-stone-700 dark:text-zinc-300">
+              <label className="font-sans text-xs font-medium text-on-surface-variant">
                 Priority
               </label>
               <select
                 name="priority"
                 defaultValue={String(project.priority)}
-                className="w-full bg-white dark:bg-zinc-800/70 border border-stone-200 dark:border-zinc-700/80 rounded-xl px-3 py-2 text-sm text-stone-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#2A4B3D]/20 focus:border-[#2A4B3D] dark:focus:border-emerald-500"
+                className="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 font-sans text-sm text-on-surface focus:outline-none focus:border-secondary focus:bg-surface-container-lowest transition-colors"
               >
                 <option value="4">P1 - Urgent</option>
                 <option value="3">P2 - High</option>
@@ -195,7 +196,7 @@ export function ProjectEditModal({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-stone-700 dark:text-zinc-300">
+              <label className="font-sans text-xs font-medium text-on-surface-variant">
                 Allocated Budget (₹)
               </label>
               <input
@@ -204,31 +205,31 @@ export function ProjectEditModal({
                 step="0.01"
                 min="0"
                 defaultValue={project.budget}
-                className="w-full bg-white dark:bg-zinc-800/70 border border-stone-200 dark:border-zinc-700/80 rounded-xl px-3.5 py-2 text-sm text-stone-900 dark:text-zinc-100 font-mono focus:outline-none focus:ring-2 focus:ring-[#2A4B3D]/20 focus:border-[#2A4B3D] dark:focus:border-emerald-500"
+                className="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3.5 py-2 text-sm text-on-surface font-mono tabular-nums focus:outline-none focus:border-secondary focus:bg-surface-container-lowest transition-colors"
               />
             </div>
 
             <div className="space-y-1.5 md:col-span-2">
-              <label className="text-xs font-medium text-stone-700 dark:text-zinc-300">
+              <label className="font-sans text-xs font-medium text-on-surface-variant">
                 Description & Scope
               </label>
               <textarea
                 name="description"
                 rows={3}
                 defaultValue={project.description || ''}
-                className="w-full bg-white dark:bg-zinc-800/70 border border-stone-200 dark:border-zinc-700/80 rounded-xl p-3 text-sm text-stone-900 dark:text-zinc-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#2A4B3D]/20 focus:border-[#2A4B3D] dark:focus:border-emerald-500"
+                className="w-full bg-surface-container-low border border-outline-variant rounded-xl p-3 font-sans text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-secondary focus:bg-surface-container-lowest transition-colors"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-4 border-t border-stone-200/60 dark:border-zinc-800/80">
+          <div className="flex items-center justify-between pt-4 border-t border-outline-variant/60">
             <button
               type="button"
               onClick={handleDelete}
               disabled={isPending}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-sans text-xs font-medium text-error hover:bg-error-container/60 transition-colors cursor-pointer"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
               Delete Project
             </button>
 
@@ -237,14 +238,14 @@ export function ProjectEditModal({
                 type="button"
                 onClick={onClose}
                 disabled={isPending}
-                className="px-4 py-2 text-xs font-medium text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 rounded-xl transition"
+                className="px-4 py-2 font-sans text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-xl transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isPending}
-                className="inline-flex items-center gap-1.5 bg-[#2A4B3D] hover:bg-[#20392e] text-white px-5 py-2 rounded-xl text-xs font-medium shadow-xs transition duration-150 active:scale-[0.98] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 bg-primary hover:opacity-90 text-on-primary px-5 py-2 rounded-xl font-sans text-xs font-medium shadow-xs transition-opacity disabled:opacity-50 cursor-pointer"
               >
                 {isPending ? 'Saving...' : 'Save Changes'}
               </button>

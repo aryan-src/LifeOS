@@ -1,60 +1,65 @@
-import React from 'react';
+import '@/components/habits/habits-viewport.css';
 
 export default function HabitsLoading() {
   return (
-    <main className="w-full px-4 sm:px-6 lg:px-8 py-6 max-w-[1720px] mx-auto">
-      <div className="space-y-8 max-w-6xl mx-auto pb-16 animate-pulse">
-        {/* Header Skeleton */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className="h-4 w-32 bg-stone-200 dark:bg-zinc-800 rounded" />
-            <div className="h-8 w-48 bg-stone-200 dark:bg-zinc-800 rounded-lg" />
-            <div className="h-4 w-72 bg-stone-200 dark:bg-zinc-800 rounded" />
-          </div>
-          <div className="h-9 w-28 bg-stone-200 dark:bg-zinc-800 rounded-xl" />
-        </div>
-
-        {/* Daily Progress & Streak Card Skeleton */}
-        <div className="p-6 sm:p-7 rounded-3xl border border-stone-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 shadow-xs space-y-6">
-          <div className="flex items-center justify-between gap-4">
-            <div className="space-y-2">
-              <div className="h-5 w-40 bg-stone-200 dark:bg-zinc-800 rounded" />
-              <div className="h-4 w-64 bg-stone-200 dark:bg-zinc-800 rounded" />
-            </div>
-            <div className="h-8 w-20 bg-stone-200 dark:bg-zinc-800 rounded-lg" />
+    <div
+      data-purpose="habits-stage"
+      className="mx-auto flex w-full max-w-[1440px] flex-col justify-start font-sans antialiased"
+    >
+      <div
+        data-purpose="habits-viewport-container"
+        className="flex w-full flex-col px-4 py-4 sm:px-6 lg:py-4 transition-colors"
+      >
+        <div
+          data-purpose="habits-workspace"
+          className="flex flex-col gap-3 min-w-0 animate-pulse"
+        >
+          {/* Header Skeleton */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="h-9 w-28 rounded-xl bg-surface-container" />
+            <div className="h-9 w-28 rounded-full bg-surface-container" />
           </div>
 
-          {/* Progress bar skeleton */}
-          <div className="w-full h-2.5 rounded-full bg-stone-100 dark:bg-zinc-800" />
-
-          {/* Habit rows */}
-          <div className="divide-y divide-stone-100 dark:divide-zinc-800/60 pt-2 space-y-3">
+          {/* 4 KPI Cards with Forest Green Header Skeleton */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="pt-3 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5 flex-1">
-                  <div className="size-6 rounded-lg bg-stone-200 dark:bg-zinc-800 shrink-0" />
-                  <div className="space-y-1.5 flex-1">
-                    <div className="h-4 w-44 bg-stone-200 dark:bg-zinc-800 rounded" />
-                    <div className="h-3 w-60 bg-stone-200 dark:bg-zinc-800/60 rounded" />
-                  </div>
-                </div>
-                <div className="hidden sm:flex items-center gap-1.5">
-                  {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-                    <div key={d} className="size-7 rounded-lg bg-stone-100 dark:bg-zinc-800/50" />
-                  ))}
-                </div>
-                <div className="h-6 w-16 bg-stone-200 dark:bg-zinc-800 rounded-full shrink-0" />
+              <div
+                key={i}
+                data-purpose="habits-kpi-card"
+                className="flex flex-col overflow-hidden rounded-2xl border"
+              >
+                <div
+                  data-purpose="habits-forest-header"
+                  className="h-8 w-full"
+                />
+                <div className="h-14 px-4 py-3" />
               </div>
             ))}
           </div>
-        </div>
 
-        {/* Weekly Stats Chart Skeleton */}
-        <div className="p-6 sm:p-7 rounded-3xl border border-stone-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 shadow-xs space-y-4">
-          <div className="h-5 w-48 bg-stone-200 dark:bg-zinc-800 rounded" />
-          <div className="h-40 w-full bg-stone-100 dark:bg-zinc-800/40 rounded-2xl" />
+          {/* Middle 8/4 Two-Column Skeleton */}
+          <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-12">
+            <div
+              data-purpose="habits-empty-surface"
+              className="lg:col-span-8 h-72 rounded-2xl border p-4"
+            />
+            <div
+              data-purpose="consistency-map-card"
+              className="lg:col-span-4 h-72 rounded-2xl border overflow-hidden"
+            >
+              <div data-purpose="habits-forest-header" className="h-11 w-full" />
+            </div>
+          </div>
+
+          {/* Bottom Full-Width Streaks Skeleton */}
+          <div
+            data-purpose="streak-records-card"
+            className="w-full h-28 rounded-2xl border overflow-hidden"
+          >
+            <div data-purpose="habits-forest-header" className="h-11 w-full" />
+          </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

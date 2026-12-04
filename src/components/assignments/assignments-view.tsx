@@ -15,31 +15,39 @@ import { AssignmentRow } from './assignment-row';
 import { AssignmentModal } from './assignment-modal';
 import { GradeModal } from './grade-modal';
 import { AssignmentsSummaryCards } from './assignments-summary-cards';
-import { computeAssignmentSummary } from '@/lib/assignments/derived';
-import { Pill } from '@/components/ui/pill';
 import { PageTitle } from '@/components/ui/page-title';
+import {
+  NavHeaderTabs,
+  type NavHeaderTabItem,
+} from '@/components/ui/nav-header-tabs';
+import './assignments-viewport.css';
 import {
   FOUR_COLUMNS,
   getAssignmentPriority,
-  getLetterGrade,
-  type PriorityLevel,
+  getSubjectBadgeStyle,
 } from './assignment-helpers';
 import {
-  Kanban,
+  Columns3,
   List,
   Plus,
   Search,
   Filter,
   CheckCircle2,
   Clock,
-  Award,
-  BookOpen,
+  Calendar,
   AlertTriangle,
   Database,
   ExternalLink,
-  ArrowUpDown,
+  ChevronDown,
+  Award,
+  Edit,
+  Trash2,
 } from 'lucide-react';
-import { getTodayDate, dueDateToCalendarDate, APP_TIMEZONE } from '@/lib/utils/date';
+import {
+  dueDateToCalendarDate,
+  formatCalendarDate,
+  APP_TIMEZONE,
+} from '@/lib/utils/date';
 import { daysBetweenDateStrings } from '@/lib/daily-loop/business-logic';
 
 interface ProjectOption {
@@ -69,6 +77,172 @@ type OptimisticAction =
   | { type: 'update'; assignment: AssignmentWithProject };
 
 type SortOption = 'due_asc' | 'due_desc' | 'title_asc' | 'score_desc';
+type AssignmentViewMode = 'due_date' | 'by_course' | 'kanban' | 'list';
+
+const ASSIGNMENT_VIEW_TABS: readonly NavHeaderTabItem<AssignmentViewMode>[] = [
+  { id: 'due_date', label: 'Due date' },
+  { id: 'by_course', label: 'Course' },
+  {
+    id: 'kanban',
+    label: 'Board',
+    icon: <Columns3 className="w-3.5 h-3.5" aria-hidden="true" />,
+  },
+  {
+    id: 'list',
+    label: 'List',
+    icon: <List className="w-3.5 h-3.5" aria-hidden="true" />,
+  },
+];
+
+const LINING_NUMS_STYLE: React.CSSProperties = {
+  fontVariantNumeric: 'lining-nums tabular-nums',
+};
+
+function BentoAssignmentRow({
+  assignment,
+  today,
+  timeZone,
+  compact = false,
+  onStatusChange,
+  onGradeClick,
+  onEditClick,
+  onDeleteClick,
+}: {
+  assignment: AssignmentWithProject;
+  today: string;
+  timeZone: string;
+  compact?: boolean;
+  onStatusChange: (id: string, status: AssignmentStatus) => void;
+  onGradeClick: (assignment: AssignmentWithProject) => void;
+  onEditClick: (assignment: AssignmentWithProject) => void;
+  onDeleteClick: (id: string) => void;
+}) {
+  const calendarDueDate = assignment.due_date
+    ? dueDateToCalendarDate(assignment.due_date, timeZone)
+    : null;
+  const isOverdue =
+    calendarDueDate !== null &&
+    calendarDueDate < today &&
+    assignment.status !== 'submitted' &&
+    assignment.status !== 'graded';
+  const isDueToday = calendarDueDate === today;
+
+  const pct =
+    assignment.marks_achieved !== null &&
+    assignment.total_marks !== null &&
+    assignment.total_marks > 0
+      ? Math.round((assignment.marks_achieved / assignment.total_marks) * 100)
+      : null;
+
+  return (
+    <div
+      data-purpose="assignment-bento-row"
+      className="flex flex-col gap-2 py-3 px-4 border-b border-outline-variant/40 last:border-b-0 hover:bg-surface-container-low/50 transition-colors"
+    >
+      <div className="flex items-start justify-between gap-2 min-w-0">
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+            <span
+              className={`font-mono text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border shrink-0 ${getSubjectBadgeStyle(
+                assignment.subject
+              )}`}
+            >
+              {assignment.subject}
+            </span>
+            {assignment.status === 'graded' && pct !== null && (
+              <span
+                className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container border border-secondary/25"
+                style={LINING_NUMS_STYLE}
+              >
+                {assignment.marks_achieved}/{assignment.total_marks} ({pct}%)
+              </span>
+            )}
+          </div>
+
+          <p className="font-sans text-[13.5px] font-medium text-on-surface leading-snug break-words">
+            {assignment.title}
+          </p>
+
+          <div
+            className="flex items-center gap-1.5 text-[11px] font-mono"
+            style={LINING_NUMS_STYLE}
+            suppressHydrationWarning
+          >
+            {isOverdue ? (
+              <AlertTriangle size={12} className="text-error shrink-0" aria-hidden="true" />
+            ) : isDueToday ? (
+              <Clock size={12} className="text-on-tertiary-container shrink-0" aria-hidden="true" />
+            ) : (
+              <Calendar size={12} className="text-outline shrink-0" aria-hidden="true" />
+            )}
+            <span
+              className={
+                isOverdue
+                  ? 'text-error font-medium'
+                  : isDueToday
+                  ? 'text-on-tertiary-container font-medium'
+                  : 'text-on-surface-variant'
+              }
+            >
+              {calendarDueDate ? formatCalendarDate(calendarDueDate, 'short') : 'No due date'}
+              {isOverdue && ' (Overdue)'}
+              {isDueToday && ' (Today)'}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1 shrink-0">
+          {assignment.status === 'submitted' ? (
+            <button
+              type="button"
+              onClick={() => onGradeClick(assignment)}
+              className="inline-flex items-center gap-1 rounded-lg bg-secondary-container px-2 py-1 font-sans text-[11px] font-medium text-on-secondary-container hover:opacity-90 cursor-pointer"
+            >
+              <Award size={11} aria-hidden="true" />
+              <span>Grade</span>
+            </button>
+          ) : (
+            <select
+              aria-label={`Status for ${assignment.title}`}
+              value={assignment.status}
+              onChange={(e) =>
+                onStatusChange(assignment.id, e.target.value as AssignmentStatus)
+              }
+              className={`rounded-lg border border-outline-variant bg-surface-container-low px-2 py-1 font-mono text-[11px] text-on-surface cursor-pointer focus:outline-none focus:border-secondary ${
+                compact ? 'max-w-[116px]' : ''
+              }`}
+            >
+              <option value="not_started">Not Started</option>
+              <option value="in_progress">In Progress</option>
+              <option value="submission_pending">Pending</option>
+              <option value="submitted">Submitted</option>
+              <option value="graded">Graded</option>
+            </select>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onEditClick(assignment)}
+            title="Edit assignment"
+            aria-label={`Edit ${assignment.title}`}
+            className="p-1 text-outline hover:text-on-surface rounded transition-colors cursor-pointer"
+          >
+            <Edit size={13} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onDeleteClick(assignment.id)}
+            title="Delete assignment"
+            aria-label={`Delete ${assignment.title}`}
+            className="p-1 text-outline hover:text-error rounded transition-colors cursor-pointer"
+          >
+            <Trash2 size={13} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function AssignmentsView({
   initialAssignments,
@@ -77,7 +251,7 @@ export function AssignmentsView({
   isSchemaMissing = false,
   userTimezone,
 }: AssignmentsViewProps) {
-  const [viewMode, setViewMode] = useState<'due_date' | 'by_course' | 'kanban' | 'list'>('due_date');
+  const [viewMode, setViewMode] = useState<AssignmentViewMode>('due_date');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSubject, setSelectedSubject] = useState<string>('all');
   const [selectedPriority, setSelectedPriority] = useState<string>('all');
@@ -89,6 +263,7 @@ export function AssignmentsView({
   // Modal states
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [createDefaultStatus, setCreateDefaultStatus] = useState<AssignmentStatus>('not_started');
+  const [createDefaultDueDate, setCreateDefaultDueDate] = useState<string | undefined>(undefined);
   const [editingAssignment, setEditingAssignment] = useState<AssignmentWithProject | null>(null);
   const [gradingAssignment, setGradingAssignment] = useState<AssignmentWithProject | null>(null);
 
@@ -128,7 +303,7 @@ export function AssignmentsView({
     }
   );
 
-  // Global keyboard shortcut for ⌘N / Ctrl+N to open New Assignment modal
+  // Global keyboard shortcut for ⌘N / Ctrl+N
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'n') {
@@ -139,6 +314,7 @@ export function AssignmentsView({
         e.preventDefault();
         setEditingAssignment(null);
         setCreateDefaultStatus('not_started');
+        setCreateDefaultDueDate(undefined);
         setIsCreateOpen(true);
       }
     };
@@ -165,7 +341,6 @@ export function AssignmentsView({
   // Filtered and Sorted assignments
   const filteredAssignments = useMemo(() => {
     const filtered = optimisticAssignments.filter((a) => {
-      // Search query filter (matches title, subject, or project)
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase();
         const matchesTitle = a.title.toLowerCase().includes(query);
@@ -176,18 +351,15 @@ export function AssignmentsView({
         if (!matchesTitle && !matchesSubject && !matchesProject) return false;
       }
 
-      // Subject filter
       if (selectedSubject !== 'all' && a.subject !== selectedSubject) {
         return false;
       }
 
-      // Priority filter
       if (selectedPriority !== 'all') {
         const p = getAssignmentPriority(a, today, userTz);
         if (p !== selectedPriority) return false;
       }
 
-      // Status filter
       if (selectedStatus !== 'all' && a.status !== selectedStatus) {
         return false;
       }
@@ -195,7 +367,6 @@ export function AssignmentsView({
       return true;
     });
 
-    // Sorting
     return [...filtered].sort((a, b) => {
       if (sortBy === 'due_asc') {
         if (!a.due_date && !b.due_date) return 0;
@@ -239,52 +410,6 @@ export function AssignmentsView({
     today,
     userTz,
   ]);
-
-  // Dynamic KPI Metrics computation
-  const metrics = useMemo(() => {
-    const total = optimisticAssignments.length;
-    const pendingSubmission = optimisticAssignments.filter(
-      (a) => a.status === 'submission_pending'
-    ).length;
-    const completed = optimisticAssignments.filter(
-      (a) => a.status === 'submitted' || a.status === 'graded'
-    ).length;
-
-    const gradedItems = optimisticAssignments.filter(
-      (a) =>
-        a.status === 'graded' &&
-        a.marks_achieved !== null &&
-        a.total_marks !== null &&
-        a.total_marks > 0
-    );
-
-    let avgPercentage: number | null = null;
-    if (gradedItems.length > 0) {
-      const sum = gradedItems.reduce((acc, curr) => {
-        return acc + ((curr.marks_achieved || 0) / (curr.total_marks || 1)) * 100;
-      }, 0);
-      avgPercentage = Math.round(sum / gradedItems.length);
-    }
-
-    const uniqueSubjects = new Set(optimisticAssignments.map((a) => a.subject).filter(Boolean));
-
-    // Urgent pending items (due today or overdue)
-    const urgentPendingCount = optimisticAssignments.filter((a) => {
-      if (a.status !== 'submission_pending' || !a.due_date) return false;
-      const calDate = dueDateToCalendarDate(a.due_date, userTz);
-      return calDate <= today;
-    }).length;
-
-    return {
-      total,
-      pendingSubmission,
-      completed,
-      avgPercentage,
-      gradedCount: gradedItems.length,
-      moduleCount: uniqueSubjects.size,
-      urgentPendingCount,
-    };
-  }, [optimisticAssignments, today]);
 
   // Handlers
   const handleStatusChange = (id: string, status: AssignmentStatus) => {
@@ -404,23 +529,35 @@ export function AssignmentsView({
     }
   };
 
-  const openNewWithStatus = (status: AssignmentStatus) => {
+  const openNewWithStatus = (status: AssignmentStatus, defaultDue?: string) => {
     setEditingAssignment(null);
     setCreateDefaultStatus(status);
+    setCreateDefaultDueDate(defaultDue);
     setIsCreateOpen(true);
   };
 
-  const derivedSummary = useMemo(
-    () => computeAssignmentSummary(optimisticAssignments, today, userTz),
-    [optimisticAssignments, today, userTz]
-  );
-  const letterGrade = getLetterGrade(derivedSummary.avgPercentage);
-
+  // Bento buckets (timezone-accurate)
   const overdueAssignments = useMemo(() => {
     return filteredAssignments.filter((a) => {
       if (a.status === 'submitted' || a.status === 'graded' || !a.due_date) return false;
       const dueDay = dueDateToCalendarDate(a.due_date, userTz);
       return dueDay < today;
+    });
+  }, [filteredAssignments, today, userTz]);
+
+  const todaysAssignments = useMemo(() => {
+    return filteredAssignments.filter((a) => {
+      if (!a.due_date) return false;
+      const dueDay = dueDateToCalendarDate(a.due_date, userTz);
+      return dueDay === today;
+    });
+  }, [filteredAssignments, today, userTz]);
+
+  const upcomingAssignments = useMemo(() => {
+    return filteredAssignments.filter((a) => {
+      if (!a.due_date) return true;
+      const dueDay = dueDateToCalendarDate(a.due_date, userTz);
+      return dueDay > today;
     });
   }, [filteredAssignments, today, userTz]);
 
@@ -431,16 +568,6 @@ export function AssignmentsView({
       if (dueDay < today) return false;
       const diff = daysBetweenDateStrings(today, dueDay);
       return diff >= 0 && diff <= 7;
-    });
-  }, [filteredAssignments, today, userTz]);
-
-  const upcomingLaterAssignments = useMemo(() => {
-    return filteredAssignments.filter((a) => {
-      if (!a.due_date) return true;
-      const dueDay = dueDateToCalendarDate(a.due_date, userTz);
-      if (dueDay < today) return false;
-      const diff = daysBetweenDateStrings(today, dueDay);
-      return diff > 7;
     });
   }, [filteredAssignments, today, userTz]);
 
@@ -470,282 +597,431 @@ export function AssignmentsView({
   }, [filteredAssignments, today, userTz]);
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6 pb-6">
-      {/* Assignments Page Header */}
-      <header className="flex flex-col justify-between gap-4 border-b border-outline-variant/40 pb-5 mb-2 md:flex-row md:items-end">
-        <PageTitle>Assignments</PageTitle>
-
-        {/* View Mode & New Assignment Action Buttons */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center rounded-xl border border-outline-variant/50 bg-surface-container-low p-1 text-xs font-medium">
-            <button
-              type="button"
-              onClick={() => setViewMode('due_date')}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors cursor-pointer ${
-                viewMode === 'due_date'
-                  ? 'border border-outline-variant/40 bg-surface-container-lowest font-semibold text-on-surface shadow-xs'
-                  : 'text-on-surface-variant hover:text-on-surface'
-              }`}
-            >
-              <span>Due date</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('by_course')}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors cursor-pointer ${
-                viewMode === 'by_course'
-                  ? 'border border-outline-variant/40 bg-surface-container-lowest font-semibold text-on-surface shadow-xs'
-                  : 'text-on-surface-variant hover:text-on-surface'
-              }`}
-            >
-              <span>Course</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('kanban')}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors cursor-pointer ${
-                viewMode === 'kanban'
-                  ? 'border border-outline-variant/40 bg-surface-container-lowest font-semibold text-on-surface shadow-xs'
-                  : 'text-on-surface-variant hover:text-on-surface'
-              }`}
-            >
-              <Kanban size={13} aria-hidden="true" />
-              <span>Board</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('list')}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-colors cursor-pointer ${
-                viewMode === 'list'
-                  ? 'border border-outline-variant/40 bg-surface-container-lowest font-semibold text-on-surface shadow-xs'
-                  : 'text-on-surface-variant hover:text-on-surface'
-              }`}
-            >
-              <List size={13} aria-hidden="true" />
-              <span>List</span>
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setEditingAssignment(null);
-              setCreateDefaultStatus('not_started');
-              setIsCreateOpen(true);
-            }}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-secondary px-4 font-sans text-body-sm font-medium text-on-secondary shadow-xs transition-opacity hover:opacity-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+    <div
+      className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-start font-sans antialiased"
+      data-purpose="assignments-stage"
+    >
+      <div
+        className="flex w-full flex-1 flex-col px-4 py-3 md:px-6 md:py-4 transition-colors"
+        data-purpose="assignments-viewport-container"
+      >
+        <div
+          className="flex flex-1 flex-col gap-4 min-w-0 pb-0"
+          data-purpose="assignments-workspace"
+        >
+          {/* Page Header Row */}
+          <section
+            data-purpose="assignments-header"
+            className="flex flex-wrap items-center justify-between gap-3"
           >
-            <Plus size={15} aria-hidden="true" />
-            <span>New assignment</span>
-          </button>
-        </div>
-      </header>
+            <PageTitle className="!text-[26px] !leading-[32px] lg:!text-[34px] lg:!leading-[42px] !font-bold !tracking-[-0.02em]">
+              Assignments
+            </PageTitle>
 
-      {/* Schema Missing Setup Banner */}
-      {(isSchemaMissing ||
-        (errorMessage &&
-          errorMessage.includes('Database tables not found in schema'))) && (
-        <div className="rounded-2xl border border-amber-300/80 bg-amber-50/50 dark:bg-amber-950/20 dark:border-amber-700/60 p-5 shadow-xs flex flex-col gap-3">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <span className="p-2 rounded-xl bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200 shrink-0 mt-0.5">
-                <Database size={18} />
-              </span>
-              <div>
-                <h3 className="font-semibold text-sm text-amber-950 dark:text-amber-100">
-                  Database Table Setup Required
-                </h3>
-                <p className="text-xs text-amber-800/90 dark:text-amber-300/90 mt-1 leading-relaxed">
-                  The{' '}
-                  <code className="font-mono bg-amber-200/60 dark:bg-amber-900/60 px-1 py-0.5 rounded text-[11px]">
-                    assignments
+            <div className="flex flex-wrap items-center gap-3">
+              {/* View Switcher Pill Tablist with sliding NavHeader cursor */}
+              <NavHeaderTabs
+                items={ASSIGNMENT_VIEW_TABS}
+                value={viewMode}
+                onChange={setViewMode}
+                aria-label="Assignment views"
+                data-purpose="assignments-view-tablist"
+                activeTabDataPurpose="assignments-view-tab-active"
+                cursorDataPurpose="assignments-view-cursor"
+              />
+
+              {/* New Assignment Primary Pill Button */}
+              <button
+                type="button"
+                data-purpose="assignments-new-btn"
+                onClick={() => openNewWithStatus('not_started')}
+                className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-full bg-primary text-on-primary font-sans text-[12px] leading-4 font-medium hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 transition-opacity cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>New assignment</span>
+              </button>
+            </div>
+          </section>
+
+          {/* Schema Missing Setup Banner */}
+          {(isSchemaMissing ||
+            (errorMessage &&
+              errorMessage.includes('Database tables not found in schema'))) && (
+            <div className="rounded-2xl border border-tertiary/40 bg-tertiary-container/40 p-5 flex flex-col gap-3 text-on-surface">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <span className="p-2 rounded-xl bg-tertiary-container text-on-tertiary-container shrink-0 mt-0.5">
+                    <Database size={18} />
+                  </span>
+                  <div>
+                    <h3 className="font-sans font-semibold text-sm text-on-surface">
+                      Database Table Setup Required
+                    </h3>
+                    <p className="font-sans text-xs text-on-surface-variant mt-1 leading-relaxed">
+                      The{' '}
+                      <code className="font-mono bg-surface-container-lowest/70 px-1 py-0.5 rounded text-[11px]">
+                        assignments
+                      </code>{' '}
+                      table is not yet created in your Supabase schema. Apply the migration script to enable assignment tracking.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsRetrying(true);
+                    window.location.reload();
+                  }}
+                  disabled={isRetrying}
+                  className="font-sans text-xs font-medium px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
+                >
+                  {isRetrying ? 'Checking...' : 'Refresh Status'}
+                </button>
+              </div>
+
+              <div className="pt-2.5 border-t border-outline-variant/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-sans text-xs text-on-surface-variant">
+                <span>
+                  Run{' '}
+                  <code className="font-mono font-medium bg-surface-container-lowest/70 px-1.5 py-0.5 rounded text-[11px]">
+                    supabase/apply_assignments_cloud.sql
                   </code>{' '}
-                  table is not yet created in your Supabase schema. Apply the migration script to enable assignment tracking.
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setIsRetrying(true);
-                window.location.reload();
-              }}
-              disabled={isRetrying}
-              className="text-xs font-medium px-3 py-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-stone-900 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-950 transition-colors shrink-0 shadow-xs cursor-pointer"
-            >
-              {isRetrying ? 'Checking...' : 'Refresh Status'}
-            </button>
-          </div>
-
-          <div className="pt-2.5 border-t border-amber-200/60 dark:border-amber-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900 dark:text-amber-300">
-            <span>
-              Run{' '}
-              <code className="font-mono font-medium bg-amber-100 dark:bg-amber-900/40 px-1.5 py-0.5 rounded text-[11px]">
-                supabase/apply_assignments_cloud.sql
-              </code>{' '}
-              in the Supabase SQL Editor, or{' '}
-              <code className="font-mono font-medium bg-amber-100 dark:bg-amber-900/40 px-1.5 py-0.5 rounded text-[11px]">
-                npx supabase db reset
-              </code>{' '}
-              for local CLI.
-            </span>
-            <a
-              href="https://supabase.com/dashboard/project/xbxdpnrmsfkqmnodlwnm/sql/new"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium underline hover:text-amber-950 dark:hover:text-amber-100 whitespace-nowrap self-start sm:self-auto"
-            >
-              <span>Open SQL Editor</span>
-              <ExternalLink size={12} />
-            </a>
-          </div>
-        </div>
-      )}
-
-      {/* Standard Error Banner */}
-      {errorMessage &&
-        !errorMessage.includes('Database tables not found in schema') &&
-        !isSchemaMissing && (
-          <div className="flex items-center gap-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-300">
-            <AlertTriangle size={14} className="shrink-0" />
-            <span>{errorMessage}</span>
-          </div>
-        )}
-
-      {/* Stitch KPI Summary Cards */}
-      <AssignmentsSummaryCards
-        overdueCount={overdueAssignments.length}
-        dueThisWeekCount={thisWeekAssignments.length}
-        completedThisWeekCount={thisWeekAssignments.filter(a => a.status === 'submitted' || a.status === 'graded').length}
-        nextAssignment={nextAssignment}
-        timeZone={userTz}
-      />
-
-      {/* Filter and Search Bar (Stitch Toolbar) */}
-      <section className="flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-outline-variant/40 bg-surface-container-lowest p-3 shadow-xs lg:flex-row lg:items-center">
-        {/* Search Input Box */}
-        <div className="relative flex-1">
-          <Search
-            size={14}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant"
-            aria-hidden="true"
-          />
-          <input
-            type="text"
-            aria-label="Search assignments"
-            placeholder="Search assignments by title, course code, or tag..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-xl border border-outline-variant/40 bg-surface-container-low py-2 pl-10 pr-4 font-sans text-body-sm text-on-surface placeholder:text-outline transition-colors focus:border-secondary focus:bg-surface-container-lowest focus:outline-none"
-          />
-        </div>
-
-        {/* Filter Badges & Sort Cluster */}
-        <div className="flex items-center flex-wrap gap-2 text-xs">
-          {/* Filter Label */}
-          <div className="px-2.5 py-1.5 text-[#7A766F] dark:text-stone-400 flex items-center gap-1 border-r border-[#EAE6DF] dark:border-stone-800 pr-3">
-            <Filter size={13} />
-            <span className="font-medium text-[11px] uppercase tracking-wider">
-              Filters
-            </span>
-          </div>
-
-          {/* Subject Filter Pill */}
-          <div className="relative inline-block text-left">
-            <select
-              value={selectedSubject}
-              onChange={(e) => setSelectedSubject(e.target.value)}
-              className="appearance-none bg-stone-100/80 dark:bg-stone-800 hover:bg-stone-200/60 dark:hover:bg-stone-700 border border-transparent text-[#1A1A1A] dark:text-stone-200 font-medium py-1.5 pl-3 pr-7 rounded-xl text-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-stone-400"
-            >
-              <option value="all">All Subjects</option>
-              {subjects.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Priority Filter Pill */}
-          <div className="relative inline-block text-left">
-            <select
-              value={selectedPriority}
-              onChange={(e) => setSelectedPriority(e.target.value)}
-              className="appearance-none bg-stone-100/80 dark:bg-stone-800 hover:bg-stone-200/60 dark:hover:bg-stone-700 border border-transparent text-[#1A1A1A] dark:text-stone-200 font-medium py-1.5 pl-3 pr-7 rounded-xl text-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-stone-400"
-            >
-              <option value="all">All Priorities</option>
-              <option value="HIGH">High Priority (P1)</option>
-              <option value="MED">Medium Priority (P2)</option>
-              <option value="LOW">Low Priority (P3)</option>
-            </select>
-          </div>
-
-          {/* Status Filter Pill */}
-          <div className="relative inline-block text-left">
-            <select
-              value={selectedStatus}
-              onChange={(e) => setSelectedStatus(e.target.value)}
-              className="appearance-none bg-stone-100/80 dark:bg-stone-800 hover:bg-stone-200/60 dark:hover:bg-stone-700 border border-transparent text-[#1A1A1A] dark:text-stone-200 font-medium py-1.5 pl-3 pr-7 rounded-xl text-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-stone-400"
-            >
-              <option value="all">All Statuses</option>
-              <option value="not_started">Not Started</option>
-              <option value="in_progress">In Progress</option>
-              <option value="submission_pending">Submission Pending</option>
-              <option value="submitted">Submitted</option>
-              <option value="graded">Graded</option>
-            </select>
-          </div>
-
-          {/* Sort Pill */}
-          <div className="relative inline-block text-left">
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="appearance-none bg-stone-100/80 dark:bg-stone-800 hover:bg-stone-200/60 dark:hover:bg-stone-700 border border-transparent text-[#1A1A1A] dark:text-stone-200 font-medium py-1.5 pl-3 pr-7 rounded-xl text-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-stone-400"
-            >
-              <option value="due_asc">Sort: Due Date (Earliest)</option>
-              <option value="due_desc">Sort: Due Date (Latest)</option>
-              <option value="title_asc">Sort: Title (A-Z)</option>
-              <option value="score_desc">Sort: Highest Score</option>
-            </select>
-          </div>
-        </div>
-      </section>
-
-      {/* Main Content: By Due Date (Stitch default) vs By Course vs Kanban vs List */}
-      {viewMode === 'due_date' ? (
-        <div className="space-y-10 pb-8" data-purpose="assignments-due-date-view">
-          {/* Section 1: Overdue Deliverables */}
-          <section>
-            <div className="flex items-center justify-between mb-3 px-1">
-              <div className="flex items-center gap-2">
-                <h2 className="font-sans text-headline-sm text-on-surface font-semibold">Overdue</h2>
-                <span className="font-mono text-label-sm px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">
-                  {overdueAssignments.length}
+                  in the Supabase SQL Editor, or{' '}
+                  <code className="font-mono font-medium bg-surface-container-lowest/70 px-1.5 py-0.5 rounded text-[11px]">
+                    npx supabase db reset
+                  </code>{' '}
+                  for local CLI.
                 </span>
+                <a
+                  href="https://supabase.com/dashboard/project/xbxdpnrmsfkqmnodlwnm/sql/new"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-medium underline hover:text-on-surface whitespace-nowrap self-start sm:self-auto"
+                >
+                  <span>Open SQL Editor</span>
+                  <ExternalLink size={12} />
+                </a>
               </div>
             </div>
+          )}
 
-            {overdueAssignments.length === 0 ? (
-              <div className="bg-surface-container-lowest rounded-xl p-6 shadow-xs border border-outline-variant/40 flex items-center gap-4">
-                <div className="w-10 h-10 rounded-full bg-secondary/15 flex items-center justify-center shrink-0 text-secondary">
-                  <CheckCircle2 className="h-5 w-5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-sans text-body-md text-on-surface font-medium">No overdue assignments</p>
-                  <p className="font-sans text-body-sm text-on-surface-variant">You are fully caught up with all coursework and assignments.</p>
-                </div>
+          {/* Standard Error Banner */}
+          {errorMessage &&
+            !errorMessage.includes('Database tables not found in schema') &&
+            !isSchemaMissing && (
+              <div className="flex items-center gap-2 p-3.5 rounded-2xl bg-error-container border border-error/30 font-sans text-xs text-on-error-container">
+                <AlertTriangle size={14} className="shrink-0" />
+                <span>{errorMessage}</span>
               </div>
-            ) : (
-              <div className="overflow-hidden rounded-xl border border-outline-variant/40 bg-surface-container-lowest shadow-xs">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left">
-                    <tbody>
+            )}
+
+          {/* Slim Summary Stat Strip */}
+          <AssignmentsSummaryCards
+            overdueCount={overdueAssignments.length}
+            dueThisWeekCount={thisWeekAssignments.length}
+            completedThisWeekCount={
+              thisWeekAssignments.filter(
+                (a) => a.status === 'submitted' || a.status === 'graded'
+              ).length
+            }
+            nextAssignment={nextAssignment}
+            timeZone={userTz}
+          />
+
+          {/* Filter Bar */}
+          <section
+            aria-label="Filter and search assignments"
+            data-purpose="assignments-filter-bar"
+            className="bg-surface border rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm"
+          >
+            {/* Search Input Pill */}
+            <div
+              data-purpose="assignments-search-wrap"
+              className="flex items-center gap-2 border rounded-full px-3 py-1 flex-1 min-w-[200px]"
+            >
+              <Search
+                className="w-3.5 h-3.5 text-on-surface-variant shrink-0"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                data-purpose="assignments-search-input"
+                aria-label="Search assignments by title, course code, or tag"
+                placeholder="Search assignments by title, course code, or tag..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="bg-transparent border-none p-0 w-full font-sans text-[13px] leading-[18px] text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none"
+              />
+            </div>
+
+            {/* Filter Controls Cluster */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1 text-on-surface-variant pr-1">
+                <Filter className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="font-sans text-[13px] leading-[18px]">Filters</span>
+              </div>
+              <span className="w-px h-5 bg-outline-variant/50 hidden sm:inline-block" aria-hidden="true" />
+
+              {/* Subject Select */}
+              <div className="relative inline-flex items-center shrink-0">
+                <select
+                  aria-label="Filter by subject"
+                  data-purpose="assignments-filter-select"
+                  value={selectedSubject}
+                  onChange={(e) => setSelectedSubject(e.target.value)}
+                  className="appearance-none border rounded-full py-1 pl-3 pr-7 font-sans text-[12px] leading-4 font-medium hover:opacity-90 transition-opacity focus:outline-none cursor-pointer"
+                >
+                  <option value="all">All Subjects</option>
+                  {subjects.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none w-3.5 h-3.5 text-on-surface-variant absolute right-2.5"
+                  aria-hidden="true"
+                />
+              </div>
+
+              {/* Priority Select */}
+              <div className="relative inline-flex items-center shrink-0">
+                <select
+                  aria-label="Filter by priority"
+                  data-purpose="assignments-filter-select"
+                  value={selectedPriority}
+                  onChange={(e) => setSelectedPriority(e.target.value)}
+                  className="appearance-none border rounded-full py-1 pl-3 pr-7 font-sans text-[12px] leading-4 font-medium hover:opacity-90 transition-opacity focus:outline-none cursor-pointer"
+                >
+                  <option value="all">All Priorities</option>
+                  <option value="HIGH">High Priority (P1)</option>
+                  <option value="MED">Medium Priority (P2)</option>
+                  <option value="LOW">Low Priority (P3)</option>
+                </select>
+                <ChevronDown
+                  className="pointer-events-none w-3.5 h-3.5 text-on-surface-variant absolute right-2.5"
+                  aria-hidden="true"
+                />
+              </div>
+
+              {/* Status Select */}
+              <div className="relative inline-flex items-center shrink-0">
+                <select
+                  aria-label="Filter by status"
+                  data-purpose="assignments-filter-select"
+                  value={selectedStatus}
+                  onChange={(e) => setSelectedStatus(e.target.value)}
+                  className="appearance-none border rounded-full py-1 pl-3 pr-7 font-sans text-[12px] leading-4 font-medium hover:opacity-90 transition-opacity focus:outline-none cursor-pointer"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="not_started">Not Started</option>
+                  <option value="in_progress">In Progress</option>
+                  <option value="submission_pending">Submission Pending</option>
+                  <option value="submitted">Submitted</option>
+                  <option value="graded">Graded</option>
+                </select>
+                <ChevronDown
+                  className="pointer-events-none w-3.5 h-3.5 text-on-surface-variant absolute right-2.5"
+                  aria-hidden="true"
+                />
+              </div>
+
+              {/* Sort Select */}
+              <div className="relative inline-flex items-center shrink-0">
+                <select
+                  aria-label="Sort assignments"
+                  data-purpose="assignments-filter-select"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as SortOption)}
+                  className="appearance-none border rounded-full py-1 pl-3 pr-7 font-sans text-[12px] leading-4 font-medium hover:opacity-90 transition-opacity focus:outline-none cursor-pointer"
+                >
+                  <option value="due_asc">Sort: Due Date (Earliest)</option>
+                  <option value="due_desc">Sort: Due Date (Latest)</option>
+                  <option value="title_asc">Sort: Title (A-Z)</option>
+                  <option value="score_desc">Sort: Highest Score</option>
+                </select>
+                <ChevronDown
+                  className="pointer-events-none w-3.5 h-3.5 text-on-surface-variant absolute right-2.5"
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Main View Content */}
+          {viewMode === 'due_date' ? (
+            /* Assignments Bento Layout: Today's (Left 2 cols) + Upcoming & Overdue (Right col stack) */
+            <section
+              data-purpose="assignments-bento-layout"
+              className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-stretch flex-1"
+            >
+              {/* Left Large Block: Today's */}
+              <div
+                data-purpose="assignments-bento-card"
+                className="lg:col-span-2 bg-surface border rounded-2xl shadow-sm flex flex-col overflow-hidden min-h-96"
+              >
+                <div
+                  data-purpose="assignments-bento-header"
+                  className="px-4 py-3 flex items-center justify-between gap-2 shrink-0"
+                >
+                  <div className="flex items-center gap-2">
+                    <h2 className="font-sans text-[15px] leading-5 tracking-[-0.1px] font-semibold">
+                      Today&apos;s
+                    </h2>
+                    <span
+                      data-purpose="assignments-bento-count"
+                      className="rounded-full px-2 py-0.5 font-mono text-[11px] leading-4 font-medium tabular-nums"
+                      style={LINING_NUMS_STYLE}
+                    >
+                      {todaysAssignments.length}{' '}
+                      {todaysAssignments.length === 1 ? 'item' : 'items'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openNewWithStatus('not_started', today)}
+                    className="font-sans text-[12px] leading-4 font-medium hover:underline cursor-pointer"
+                  >
+                    + Add assignment
+                  </button>
+                </div>
+
+                {todaysAssignments.length === 0 ? (
+                  <div className="p-4 flex-1 flex flex-col items-center justify-center gap-2 py-6 text-center">
+                    <div
+                      data-purpose="assignments-empty-icon-circle"
+                      className="w-10 h-10 rounded-full flex items-center justify-center"
+                    >
+                      <Calendar className="w-4 h-4" aria-hidden="true" />
+                    </div>
+                    <span className="font-sans text-[14px] leading-5 font-medium text-on-surface">
+                      No assignments due today
+                    </span>
+                    <span className="font-sans text-[13px] leading-[18px] text-on-surface-variant">
+                      Your daily coursework queue is clear.
+                    </span>
+                  </div>
+                ) : (
+                  <div className="flex-1 flex flex-col divide-y divide-outline-variant/40">
+                    {todaysAssignments.map((assignment) => (
+                      <BentoAssignmentRow
+                        key={assignment.id}
+                        assignment={assignment}
+                        today={today}
+                        timeZone={userTz}
+                        onStatusChange={handleStatusChange}
+                        onGradeClick={(a) => setGradingAssignment(a)}
+                        onEditClick={(a) => {
+                          setEditingAssignment(a);
+                          setIsCreateOpen(true);
+                        }}
+                        onDeleteClick={handleDelete}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Right Column: Upcoming (Top) + Overdue (Bottom) */}
+              <div className="flex flex-col gap-3">
+                {/* Top Right: Upcoming */}
+                <div
+                  data-purpose="assignments-bento-card"
+                  className="flex-1 bg-surface border rounded-2xl shadow-sm flex flex-col overflow-hidden"
+                >
+                  <div
+                    data-purpose="assignments-bento-header"
+                    className="px-4 py-3 flex items-center justify-between gap-2 shrink-0"
+                  >
+                    <div className="flex items-center gap-2">
+                      <h2 className="font-sans text-[15px] leading-5 tracking-[-0.1px] font-semibold">
+                        Upcoming
+                      </h2>
+                      <span
+                        data-purpose="assignments-bento-count"
+                        className="rounded-full px-2 py-0.5 font-mono text-[11px] leading-4 font-medium tabular-nums"
+                        style={LINING_NUMS_STYLE}
+                      >
+                        {upcomingAssignments.length}
+                      </span>
+                    </div>
+                  </div>
+
+                  {upcomingAssignments.length === 0 ? (
+                    <div className="p-4 flex-1 flex flex-col items-center justify-center gap-1 py-4 text-center">
+                      <span className="font-sans text-[13px] leading-[18px] text-on-surface-variant">
+                        No upcoming assignments scheduled.
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex-1 flex flex-col divide-y divide-outline-variant/40">
+                      {upcomingAssignments.map((assignment) => (
+                        <BentoAssignmentRow
+                          key={assignment.id}
+                          assignment={assignment}
+                          today={today}
+                          timeZone={userTz}
+                          compact={true}
+                          onStatusChange={handleStatusChange}
+                          onGradeClick={(a) => setGradingAssignment(a)}
+                          onEditClick={(a) => {
+                            setEditingAssignment(a);
+                            setIsCreateOpen(true);
+                          }}
+                          onDeleteClick={handleDelete}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Bottom Right: Overdue */}
+                <div
+                  data-purpose="assignments-bento-card"
+                  className="flex-1 bg-surface border rounded-2xl shadow-sm flex flex-col overflow-hidden"
+                >
+                  <div
+                    data-purpose="assignments-bento-header"
+                    className="px-4 py-3 flex items-center gap-2 shrink-0"
+                  >
+                    <h2 className="font-sans text-[15px] leading-5 tracking-[-0.1px] font-semibold">
+                      Overdue
+                    </h2>
+                    <span
+                      data-purpose="assignments-bento-count"
+                      className="rounded-full px-2 py-0.5 font-mono text-[11px] leading-4 font-medium tabular-nums"
+                      style={LINING_NUMS_STYLE}
+                    >
+                      {overdueAssignments.length}
+                    </span>
+                  </div>
+
+                  {overdueAssignments.length === 0 ? (
+                    <div className="p-4 flex-1 flex items-center gap-3">
+                      <div
+                        data-purpose="assignments-caught-up-icon"
+                        className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+                      >
+                        <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                      </div>
+                      <div className="flex flex-col gap-0.5 min-w-0">
+                        <span className="font-sans text-[14px] leading-5 font-medium text-on-surface">
+                          No overdue assignments
+                        </span>
+                        <span className="font-sans text-[13px] leading-[18px] text-on-surface-variant">
+                          You are fully caught up with all coursework and assignments.
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex-1 flex flex-col divide-y divide-outline-variant/40">
                       {overdueAssignments.map((assignment) => (
-                        <AssignmentRow
+                        <BentoAssignmentRow
                           key={assignment.id}
                           assignment={assignment}
+                          today={today}
+                          timeZone={userTz}
+                          compact={true}
                           onStatusChange={handleStatusChange}
                           onGradeClick={(a) => setGradingAssignment(a)}
                           onEditClick={(a) => {
@@ -753,117 +1029,128 @@ export function AssignmentsView({
                             setIsCreateOpen(true);
                           }}
                           onDeleteClick={handleDelete}
-                          timeZone={userTz}
                         />
                       ))}
-                    </tbody>
-                  </table>
+                    </div>
+                  )}
                 </div>
               </div>
-            )}
-          </section>
-
-          {/* Section 2: This Week Deliverables */}
-          <section>
-            <div className="flex items-center justify-between mb-3 px-1">
-              <div className="flex items-center gap-2">
-                <h2 className="font-sans text-headline-sm text-on-surface font-semibold">Due This Week</h2>
-                <span className="font-mono text-label-sm px-2 py-0.5 rounded bg-secondary/15 text-secondary font-semibold">
-                  {thisWeekAssignments.length} {thisWeekAssignments.length === 1 ? 'item' : 'items'}
-                </span>
-              </div>
-              <span className="font-mono text-label-sm text-on-surface-variant">Ending Sunday</span>
-            </div>
-
-            {thisWeekAssignments.length === 0 ? (
-              <div className="bg-surface-container-lowest rounded-xl p-6 shadow-xs border border-outline-variant/40 text-center">
-                <p className="font-sans text-body-sm text-on-surface-variant">No assignments due this week.</p>
-              </div>
-            ) : (
-              <div className="overflow-hidden rounded-xl border border-outline-variant/40 bg-surface-container-lowest shadow-xs">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left">
-                    <tbody>
-                      {thisWeekAssignments.map((assignment) => (
-                        <AssignmentRow
-                          key={assignment.id}
-                          assignment={assignment}
-                          onStatusChange={handleStatusChange}
-                          onGradeClick={(a) => setGradingAssignment(a)}
-                          onEditClick={(a) => {
-                            setEditingAssignment(a);
-                            setIsCreateOpen(true);
-                          }}
-                          onDeleteClick={handleDelete}
-                          timeZone={userTz}
-                        />
-                      ))}
-                    </tbody>
-                  </table>
+            </section>
+          ) : viewMode === 'by_course' ? (
+            /* By Course Mode */
+            <div className="space-y-4" data-purpose="assignments-by-course-view">
+              {assignmentsByCourse.length === 0 ? (
+                <div
+                  data-purpose="assignments-empty-surface"
+                  className="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant text-center"
+                >
+                  <p className="font-sans text-body-sm text-on-surface-variant">
+                    No assignments recorded.
+                  </p>
                 </div>
-              </div>
-            )}
-          </section>
-
-          {/* Section 3: Later Submissions (Structured Grid) */}
-          <section>
-            <div className="flex items-center justify-between mb-4 px-1">
-              <div className="flex items-center gap-2">
-                <h2 className="font-sans text-headline-sm text-on-surface font-semibold">Later</h2>
-                <span className="font-mono text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">
-                  {upcomingLaterAssignments.length} {upcomingLaterAssignments.length === 1 ? 'assignment' : 'assignments'}
-                </span>
-              </div>
+              ) : (
+                assignmentsByCourse.map(([subject, items]) => (
+                  <div key={subject} className="space-y-3">
+                    <div className="flex items-center justify-between px-1 border-b border-outline-variant/40 pb-2">
+                      <span className="font-sans text-title-md font-semibold tracking-tight text-on-surface">
+                        {subject}
+                      </span>
+                      <span
+                        className="font-mono text-label-sm text-on-surface-variant"
+                        style={LINING_NUMS_STYLE}
+                      >
+                        {items.length} {items.length === 1 ? 'item' : 'items'}
+                      </span>
+                    </div>
+                    <div
+                      data-purpose="assignments-section-card"
+                      className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest"
+                    >
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left">
+                          <tbody>
+                            {items.map((assignment) => (
+                              <AssignmentRow
+                                key={assignment.id}
+                                assignment={assignment}
+                                onStatusChange={handleStatusChange}
+                                onGradeClick={(a) => setGradingAssignment(a)}
+                                onEditClick={(a) => {
+                                  setEditingAssignment(a);
+                                  setIsCreateOpen(true);
+                                }}
+                                onDeleteClick={handleDelete}
+                                timeZone={userTz}
+                              />
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
+          ) : viewMode === 'kanban' ? (
+            <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
+              {FOUR_COLUMNS.map((col) => {
+                const columnItems = filteredAssignments.filter((a) =>
+                  col.statuses.includes(a.status)
+                );
 
-            {upcomingLaterAssignments.length === 0 ? (
-              <div className="bg-surface-container-lowest rounded-xl p-6 shadow-xs border border-outline-variant/40 text-center">
-                <p className="font-sans text-body-sm text-on-surface-variant">No later assignments scheduled.</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {upcomingLaterAssignments.map((assignment) => (
-                  <AssignmentCard
-                    key={assignment.id}
-                    assignment={assignment}
-                    onStatusChange={handleStatusChange}
-                    onGradeClick={(a) => setGradingAssignment(a)}
-                    onEditClick={(a) => {
-                      setEditingAssignment(a);
-                      setIsCreateOpen(true);
-                    }}
-                    onDeleteClick={handleDelete}
-                    timeZone={userTz}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
-      ) : viewMode === 'by_course' ? (
-        /* By Course Mode */
-        <div className="space-y-8 pb-8" data-purpose="assignments-by-course-view">
-          {assignmentsByCourse.length === 0 ? (
-            <div className="bg-surface-container-lowest rounded-xl p-8 shadow-xs border border-outline-variant/40 text-center">
-              <p className="font-sans text-body-sm text-on-surface-variant">No assignments recorded.</p>
-            </div>
-          ) : (
-            assignmentsByCourse.map(([subject, items]) => (
-              <div key={subject} className="space-y-3">
-                <div className="flex items-center justify-between px-1 border-b border-outline-variant/30 pb-2">
-                  <span className="font-sans text-headline-sm font-semibold text-on-surface">
-                    {subject}
-                  </span>
-                  <span className="font-mono text-label-sm text-on-surface-variant">
-                    {items.length} {items.length === 1 ? 'item' : 'items'}
-                  </span>
-                </div>
-                <div className="overflow-hidden rounded-xl border border-outline-variant/40 bg-surface-container-lowest shadow-xs">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                      <tbody>
-                        {items.map((assignment) => (
-                          <AssignmentRow
+                return (
+                  <div
+                    key={col.id}
+                    data-purpose="assignments-kanban-column"
+                    data-highlighted={col.isHighlighted ? 'true' : undefined}
+                    className={`flex flex-col rounded-2xl p-3.5 min-h-[540px] ${col.containerClass}`}
+                  >
+                    <div className="flex items-center justify-between px-1.5 py-1 mb-3">
+                      <div className="flex items-center gap-2">
+                        <span className={`w-2 h-2 rounded-full ${col.accentDot}`} />
+                        <h2
+                          className={`font-sans text-[14px] font-semibold tracking-tight ${
+                            col.isHighlighted
+                              ? 'text-on-tertiary-container'
+                              : 'text-on-surface'
+                          }`}
+                        >
+                          {col.title}
+                        </h2>
+                        <span
+                          className={`text-[11px] font-mono px-2 py-0.5 rounded-full ${col.badgeClass}`}
+                          style={LINING_NUMS_STYLE}
+                        >
+                          {columnItems.length}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => openNewWithStatus(col.defaultCreateStatus)}
+                        className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-primary transition-colors hover:border-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+                        title={`Add assignment to ${col.title}`}
+                        aria-label={`Add assignment to ${col.title}`}
+                      >
+                        <Plus className="w-3 h-3" strokeWidth={2} aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <div className="space-y-3 flex-1 flex flex-col">
+                      {columnItems.length === 0 ? (
+                        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center rounded-xl border border-dashed border-outline-variant/60 text-on-surface-variant font-sans text-xs">
+                          <p>No assignments in this column.</p>
+                          <button
+                            type="button"
+                            onClick={() => openNewWithStatus(col.defaultCreateStatus)}
+                            className="mt-2 font-sans text-xs font-medium text-on-surface hover:underline cursor-pointer"
+                          >
+                            + Add item
+                          </button>
+                        </div>
+                      ) : (
+                        columnItems.map((assignment) => (
+                          <AssignmentCard
                             key={assignment.id}
                             assignment={assignment}
                             onStatusChange={handleStatusChange}
@@ -875,73 +1162,55 @@ export function AssignmentsView({
                             onDeleteClick={handleDelete}
                             timeZone={userTz}
                           />
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      ) : viewMode === 'kanban' ? (
-        <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-start pb-8">
-          {FOUR_COLUMNS.map((col) => {
-            const columnItems = filteredAssignments.filter((a) =>
-              col.statuses.includes(a.status)
-            );
-
-            return (
-              <div
-                key={col.id}
-                className={`flex flex-col rounded-2xl p-4 min-h-[600px] ${col.containerClass}`}
-              >
-                {/* Column Header */}
-                <div className="flex items-center justify-between px-1.5 py-1 mb-4">
-                  <div className="flex items-center space-x-2">
-                    <span className={`w-2 h-2 rounded-full ${col.accentDot}`} />
-                    <h2
-                      className={`text-xs font-semibold tracking-wide ${
-                        col.isHighlighted
-                          ? 'text-amber-900 dark:text-amber-200'
-                          : 'text-[#1A1A1A] dark:text-stone-200'
-                      }`}
-                    >
-                      {col.title}
-                    </h2>
-                    <span
-                      className={`text-[11px] font-mono px-2 py-0.5 rounded-full font-medium ${col.badgeClass}`}
-                    >
-                      {columnItems.length}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => openNewWithStatus(col.defaultCreateStatus)}
-                    className="text-[#7A766F] hover:text-[#1A1A1A] dark:hover:text-white text-lg leading-none p-1 transition-colors cursor-pointer"
-                    title={`Add assignment to ${col.title}`}
-                  >
-                    +
-                  </button>
-                </div>
-
-                {/* Column Cards Container */}
-                <div className="space-y-4 flex-1 flex flex-col">
-                  {columnItems.length === 0 ? (
-                    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center rounded-xl border border-dashed border-outline-variant/60 text-on-surface-variant text-xs">
-                      <p>No assignments in this column.</p>
-                      <button
-                        type="button"
-                        onClick={() => openNewWithStatus(col.defaultCreateStatus)}
-                        className="mt-2 text-xs font-medium text-stone-600 dark:text-stone-300 hover:underline cursor-pointer"
-                      >
-                        + Add item
-                      </button>
+                        ))
+                      )}
                     </div>
+                  </div>
+                );
+              })}
+            </section>
+          ) : (
+            /* High-Density List / Table View */
+            <div
+              data-purpose="assignments-list-surface"
+              className="overflow-x-auto rounded-2xl border border-outline-variant bg-surface-container-lowest"
+            >
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-outline-variant bg-surface-container-low text-on-surface-variant text-[11px] font-sans font-semibold uppercase tracking-wider">
+                    <th className="py-3 px-3 sm:px-4">Subject</th>
+                    <th className="py-3 px-3 sm:px-4">Assignment</th>
+                    <th className="py-3 px-3 sm:px-4">Due Date</th>
+                    <th className="py-3 px-3 sm:px-4">Status</th>
+                    <th className="py-3 px-3 sm:px-4">Marks</th>
+                    <th className="py-3 px-3 sm:px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredAssignments.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={6}
+                        className="py-12 text-center font-sans text-xs text-on-surface-variant"
+                      >
+                        <p className="font-medium text-on-surface text-sm">
+                          No assignments found
+                        </p>
+                        <p className="mt-1 text-xs text-on-surface-variant max-w-sm mx-auto">
+                          Keep track of coursework, project milestones, and exam submissions with grade calculation.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => openNewWithStatus('not_started')}
+                          className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary text-on-primary font-sans text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer"
+                        >
+                          + Add assignment
+                        </button>
+                      </td>
+                    </tr>
                   ) : (
-                    columnItems.map((assignment) => (
-                      <AssignmentCard
+                    filteredAssignments.map((assignment) => (
+                      <AssignmentRow
                         key={assignment.id}
                         assignment={assignment}
                         onStatusChange={handleStatusChange}
@@ -951,92 +1220,42 @@ export function AssignmentsView({
                           setIsCreateOpen(true);
                         }}
                         onDeleteClick={handleDelete}
+                        timeZone={userTz}
                       />
                     ))
                   )}
-                </div>
-              </div>
-            );
-          })}
-        </section>
-      ) : (
-        /* High-Density List / Table View */
-        <div className="overflow-x-auto rounded-2xl border border-[#EAE6DF] dark:border-stone-800 bg-white dark:bg-stone-900 shadow-xs">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[#EAE6DF] dark:border-stone-800 bg-stone-50/60 dark:bg-stone-900/60 text-[#7A766F] dark:text-stone-400 text-[11px] font-mono uppercase tracking-wider">
-                <th className="py-2.5 px-3 sm:px-4 font-medium">Subject</th>
-                <th className="py-2.5 px-3 sm:px-4 font-medium">Assignment</th>
-                <th className="py-2.5 px-3 sm:px-4 font-medium">Due Date</th>
-                <th className="py-2.5 px-3 sm:px-4 font-medium">Status</th>
-                <th className="py-2.5 px-3 sm:px-4 font-medium">Marks</th>
-                <th className="py-2.5 px-3 sm:px-4 font-medium text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredAssignments.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="py-12 text-center text-xs text-stone-400"
-                  >
-                    <p className="font-medium text-stone-700 dark:text-stone-300 text-sm">No assignments found</p>
-                    <p className="mt-1 text-xs text-stone-500 max-w-sm mx-auto">
-                      Keep track of coursework, project milestones, and exam submissions with grade calculation.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setIsCreateOpen(true)}
-                      className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-stone-900 text-stone-100 dark:bg-stone-100 dark:text-stone-900 text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer"
-                    >
-                      + Add assignment
-                    </button>
-                  </td>
-                </tr>
-              ) : (
-                filteredAssignments.map((assignment) => (
-                  <AssignmentRow
-                    key={assignment.id}
-                    assignment={assignment}
-                    onStatusChange={handleStatusChange}
-                    onGradeClick={(a) => setGradingAssignment(a)}
-                    onEditClick={(a) => {
-                      setEditingAssignment(a);
-                      setIsCreateOpen(true);
-                    }}
-                    onDeleteClick={handleDelete}
-                    timeZone={userTz}
-                  />
-                ))
-              )}
-            </tbody>
-          </table>
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* New / Edit Assignment Modal */}
+          <AssignmentModal
+            isOpen={isCreateOpen}
+            onClose={() => {
+              setIsCreateOpen(false);
+              setEditingAssignment(null);
+              setCreateDefaultDueDate(undefined);
+            }}
+            initialAssignment={editingAssignment}
+            defaultStatus={createDefaultStatus}
+            defaultDueDate={createDefaultDueDate}
+            projects={projects}
+            onSubmit={handleSaveAssignment}
+            timeZone={userTz}
+          />
+
+          {/* Grade Modal */}
+          {gradingAssignment && (
+            <GradeModal
+              isOpen={Boolean(gradingAssignment)}
+              onClose={() => setGradingAssignment(null)}
+              assignment={gradingAssignment}
+              onGrade={handleGradeSubmit}
+            />
+          )}
         </div>
-      )}
-
-      {/* New / Edit Assignment Modal */}
-      <AssignmentModal
-        isOpen={isCreateOpen}
-        onClose={() => {
-          setIsCreateOpen(false);
-          setEditingAssignment(null);
-        }}
-        initialAssignment={editingAssignment}
-        defaultStatus={createDefaultStatus}
-        projects={projects}
-        onSubmit={handleSaveAssignment}
-        timeZone={userTz}
-      />
-
-      {/* Grade Modal */}
-      {gradingAssignment && (
-        <GradeModal
-          isOpen={Boolean(gradingAssignment)}
-          onClose={() => setGradingAssignment(null)}
-          assignment={gradingAssignment}
-          onGrade={handleGradeSubmit}
-        />
-      )}
+      </div>
     </div>
   );
 }

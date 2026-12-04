@@ -79,7 +79,7 @@ export function buildDevMockDailyLoopData(
 
 interface StatsRowProps {
   data: DailyLoopDashboardData;
-  onOpenQuickCapture?: (prefix: string) => void;
+  onOpenSmartInput?: (prefix: string) => void;
   onOpenMilestones?: () => void;
   isDevMockActive?: boolean;
   onToggleDevMock?: () => void;
@@ -97,7 +97,7 @@ export const DEV_MODE_OPTIONS: Array<{ value: TodayMode | null; label: string }>
 
 export function StatsRow({
   data,
-  onOpenQuickCapture,
+  onOpenSmartInput,
   onOpenMilestones,
   isDevMockActive: controlledDevMock,
   onToggleDevMock,
@@ -124,7 +124,7 @@ export function StatsRow({
     isDev && isDevMockActive ? buildDevMockDailyLoopData(data) : data;
 
   return (
-    <section className="relative flex flex-col gap-[8px] shrink-0 min-w-0" data-purpose="left-telemetry-stack">
+    <section className="relative flex flex-col gap-3 shrink-0 min-w-0" data-purpose="left-telemetry-stack">
       {/* Dev-only Visual Check Controls (strictly disabled in production) */}
       {isDev && !hideDevControls && (
         <div className="flex flex-wrap items-center justify-end gap-1.5">
@@ -160,7 +160,7 @@ export function StatsRow({
       )}
 
       {/* Row 1: Life Score & Time Focused side by side */}
-      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-[8px] items-stretch">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 items-stretch">
         <LifeScoreCard lifeScore={activeData.lifeScore} />
         <TimeFocusedCard timeFocused={activeData.timeFocused} />
       </div>
@@ -169,7 +169,7 @@ export function StatsRow({
       <DailyStreakCard
         streakState={activeData.streakState}
         weekStrip={activeData.weekStrip}
-        onOpenQuickCapture={onOpenQuickCapture}
+        onOpenSmartInput={onOpenSmartInput}
         onOpenMilestones={onOpenMilestones}
       />
     </section>

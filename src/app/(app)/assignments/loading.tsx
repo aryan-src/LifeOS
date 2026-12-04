@@ -1,52 +1,93 @@
 import React from 'react';
+import '@/components/assignments/assignments-viewport.css';
 
 export default function AssignmentsLoading() {
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-8 py-6 max-w-7xl mx-auto flex flex-col gap-8 animate-pulse">
-      {/* Top Header Skeleton */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <div className="h-3 w-20 bg-stone-200 dark:bg-stone-800 rounded-md" />
-          <div className="h-7 w-56 bg-stone-200 dark:bg-stone-800 rounded-lg" />
-          <div className="h-4 w-96 bg-stone-100 dark:bg-stone-800/60 rounded" />
-        </div>
-        <div className="flex items-center gap-2.5">
-          <div className="h-8 w-28 bg-stone-200 dark:bg-stone-800 rounded-xl" />
-          <div className="h-8 w-32 bg-stone-200 dark:bg-stone-800 rounded-xl" />
-        </div>
-      </div>
-
-      {/* Metric Cards Skeleton */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-        {[1, 2, 3, 4].map((i) => (
-          <div
-            key={i}
-            className="h-24 rounded-2xl border border-stone-200/70 dark:border-stone-800 bg-stone-100/50 dark:bg-stone-900/40 p-4 flex flex-col justify-between"
-          >
-            <div className="h-3 w-24 bg-stone-200 dark:bg-stone-800 rounded" />
-            <div className="h-6 w-16 bg-stone-300 dark:bg-stone-700 rounded" />
-          </div>
-        ))}
-      </div>
-
-      {/* Filter and Search Bar Skeleton */}
-      <div className="h-12 bg-stone-100/60 dark:bg-stone-900/40 rounded-2xl border border-stone-200/70 dark:border-stone-800" />
-
-      {/* Kanban Columns Skeleton */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-        {[1, 2, 3, 4, 5].map((col) => (
-          <div
-            key={col}
-            className="rounded-2xl border border-stone-200/70 dark:border-stone-800 bg-stone-50/40 dark:bg-stone-900/30 p-3 sm:p-3.5 min-h-[360px] flex flex-col gap-3"
-          >
-            <div className="flex justify-between items-center pb-3 border-b border-stone-200/60 dark:border-stone-800">
-              <div className="h-4 w-24 bg-stone-200 dark:bg-stone-800 rounded" />
-              <div className="h-4 w-6 bg-stone-200 dark:bg-stone-800 rounded-md" />
+    <div
+      className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-start font-sans antialiased"
+      data-purpose="assignments-stage"
+    >
+      <div
+        className="flex w-full flex-1 flex-col px-4 py-3 md:px-6 md:py-4 animate-pulse"
+        data-purpose="assignments-viewport-container"
+      >
+        <div
+          className="flex flex-1 flex-col gap-4 min-w-0 pb-0"
+          data-purpose="assignments-workspace"
+        >
+          {/* Header Row Skeleton */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="h-9 w-48 rounded-lg bg-surface-container" />
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="h-9 w-64 rounded-full bg-surface-container" />
+              <div
+                data-purpose="assignments-new-btn"
+                className="h-9 w-36 rounded-full opacity-40"
+              />
             </div>
-            <div className="h-28 rounded-xl bg-white dark:bg-stone-900 border border-stone-200/50 dark:border-stone-800" />
-            <div className="h-28 rounded-xl bg-white dark:bg-stone-900 border border-stone-200/50 dark:border-stone-800" />
           </div>
-        ))}
+
+          {/* Slim Summary Strip Skeleton */}
+          <div
+            data-purpose="assignments-summary-strip"
+            className="h-[44px] w-full rounded-xl border"
+          />
+
+          {/* Filter Bar Skeleton */}
+          <div
+            data-purpose="assignments-filter-bar"
+            className="rounded-xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+          >
+            <div className="h-7 flex-1 min-w-[200px] rounded-full bg-surface-container" />
+            <div className="flex flex-wrap items-center gap-2">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-7 w-28 rounded-full bg-surface-container" />
+              ))}
+            </div>
+          </div>
+
+          {/* Bento 3-Card Layout Skeleton */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-stretch flex-1">
+            <div
+              data-purpose="assignments-bento-card"
+              className="lg:col-span-2 rounded-2xl border overflow-hidden flex flex-col min-h-96"
+            >
+              <div
+                data-purpose="assignments-bento-header"
+                className="px-4 py-3 flex items-center justify-between"
+              >
+                <div className="h-4 w-28 rounded bg-white/25" />
+                <div className="h-4 w-24 rounded bg-white/25" />
+              </div>
+              <div className="flex-1 flex flex-col items-center justify-center gap-2 p-6">
+                <div className="h-10 w-10 rounded-full bg-surface-container" />
+                <div className="h-4 w-44 rounded bg-surface-container" />
+                <div className="h-3 w-52 rounded bg-surface-container" />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              {[1, 2].map((i) => (
+                <div
+                  key={i}
+                  data-purpose="assignments-bento-card"
+                  className="flex-1 rounded-2xl border overflow-hidden flex flex-col"
+                >
+                  <div
+                    data-purpose="assignments-bento-header"
+                    className="px-4 py-3 flex items-center gap-2"
+                  >
+                    <div className="h-4 w-24 rounded bg-white/25" />
+                    <div className="h-5 w-6 rounded-full bg-white/60" />
+                  </div>
+                  <div className="flex-1 flex items-center justify-center p-6">
+                    <div className="h-4 w-48 rounded bg-surface-container" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

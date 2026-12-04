@@ -4,7 +4,6 @@ import React from 'react';
 import { Wallet } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils/format';
 import { resolveSemanticCategoryColor } from '@/lib/finances/derived';
-import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 
 export interface CategoryOutflowItem {
@@ -59,73 +58,73 @@ export function WhereDidMoneyGoCard({
   const topListItems = categoriesWithPercent.slice(0, 5);
 
   return (
-    <Card
-      as="article"
-      padding="md"
-      surface="lowest"
+    <article
       data-purpose="category-breakdown-card"
-      className={`flex h-full flex-col justify-start gap-4 ${className}`}
+      className={`h-full border rounded-2xl shadow-sm flex flex-col overflow-hidden ${className}`}
     >
-      {/* Header matching revised Figma Categories card */}
-      <header className="flex items-center justify-between gap-2 border-b border-outline-variant/30 pb-3">
-        <h2 className="font-serif text-headline-sm font-semibold tracking-tight text-on-surface">
+      {/* Forest Green Header */}
+      <div
+        data-purpose="expenses-forest-header"
+        className="px-4 py-2 flex items-center justify-between gap-2 shrink-0"
+      >
+        <h2 className="font-sans text-[15px] leading-5 tracking-[-0.1px] font-semibold">
           Categories
         </h2>
         {selectedCategory && selectedCategory !== 'all' && onSelectCategory && (
           <button
             type="button"
             onClick={() => onSelectCategory('all')}
-            className="font-mono text-label-sm text-secondary hover:underline cursor-pointer"
+            className="font-mono text-[11px] leading-4 hover:underline cursor-pointer"
           >
             Clear filter
           </button>
         )}
-      </header>
+      </div>
 
       {!hasData ? (
-        <div className="flex flex-1 items-center justify-center">
+        <div className="px-4 py-6 flex flex-1 items-center justify-center">
           <EmptyState
             compact={true}
             icon={<Wallet className="h-5 w-5" />}
             title="No expenses yet"
             description="Recorded expenses will automatically group by category here."
+            className="border-none bg-transparent"
           />
         </div>
       ) : (
         <ul
           aria-label="Category Spending Breakdown"
-          className="flex flex-col justify-start gap-4 py-1"
+          className="px-4 py-3 flex-1 flex flex-col justify-start gap-4"
         >
           {topListItems.map((cat, idx) => {
             const isSelected = selectedCategory === cat.name;
             const rowInner = (
               <>
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-2">
+                  <span className="inline-flex min-w-0 items-center gap-2 font-sans text-[13px] leading-[18px] text-on-surface">
                     <span
                       aria-hidden="true"
-                      className="h-2 w-2 shrink-0 rounded-full"
+                      className="w-2 h-2 rounded-full shrink-0"
                       style={{ backgroundColor: cat.color }}
                     />
-                    <span className="truncate font-sans text-body-sm font-medium text-on-surface">
-                      {cat.name}
-                    </span>
-                  </div>
+                    <span className="truncate">{cat.name}</span>
+                  </span>
 
-                  <div
-                    className="flex shrink-0 items-baseline gap-1 font-mono text-label-sm"
+                  <span
+                    className="font-mono text-[11px] leading-4 text-on-surface-variant tabular-nums shrink-0"
                     style={LINING_NUMS_STYLE}
                   >
-                    <span className="font-semibold text-on-surface">
+                    <strong className="font-semibold text-on-surface">
                       {`${currencySymbol}${formatCurrency(cat.value)}`}
-                    </span>
-                    <span className="text-[11px] text-on-surface-variant">
-                      {`(${cat.percentage}%)`}
-                    </span>
-                  </div>
+                    </strong>{' '}
+                    {`(${cat.percentage}%)`}
+                  </span>
                 </div>
 
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container">
+                <div
+                  className="w-full h-1.5 fin-track-bg rounded-full overflow-hidden"
+                  aria-hidden="true"
+                >
                   <div
                     className="h-full rounded-full transition-all duration-300"
                     style={{
@@ -161,7 +160,7 @@ export function WhereDidMoneyGoCard({
           })}
         </ul>
       )}
-    </Card>
+    </article>
   );
 }
 

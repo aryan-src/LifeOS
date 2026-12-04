@@ -226,6 +226,19 @@
   scrollbar-width: none;
 }
 
+/* Numeric Montserrat utility augmentation (x-height normalization for mixed glyphs like ₹) */
+@layer utilities {
+  .font-montserrat {
+    font-size-adjust: from-font;
+  }
+}
+
+@supports not (font-size-adjust: from-font) {
+  .font-montserrat {
+    font-family: var(--font-montserrat), var(--font-geist), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+}
+
 /* Liquid Glass Footer Strip */
 .liquid-footer-strip {
   background-color: rgb(var(--color-surface-container-lowest) / 0.95);
@@ -342,8 +355,8 @@ html[data-theme="crimson-cream"] body,
 [data-theme="crimson-cream"] header,
 [data-theme="crimson-dark"] aside,
 [data-theme="crimson-cream"] aside,
-[data-theme="crimson-dark"] nav,
-[data-theme="crimson-cream"] nav,
+[data-theme="crimson-dark"] nav:not([data-purpose="floating-dock-pill"]),
+[data-theme="crimson-cream"] nav:not([data-purpose="floating-dock-pill"]),
 [data-theme="crimson-dark"] [role="dialog"],
 [data-theme="crimson-cream"] [role="dialog"],
 [data-theme="crimson-dark"] [role="menu"],
@@ -664,7 +677,7 @@ html[data-theme="crimson-light"] body,
 [data-theme="crimson-light"] .bg-card,
 [data-theme="crimson-light"] header,
 [data-theme="crimson-light"] aside,
-[data-theme="crimson-light"] nav,
+[data-theme="crimson-light"] nav:not([data-purpose="floating-dock-pill"]),
 [data-theme="crimson-light"] [role="dialog"],
 [data-theme="crimson-light"] [role="menu"],
 [data-theme="crimson-light"] [role="listbox"],
@@ -943,8 +956,6 @@ html[data-theme="monsoon"] body,
 [data-theme="monsoon"] [data-purpose="app-shell-root"],
 [data-theme="monsoon-garden"] [data-purpose="app-layout-root"],
 [data-theme="monsoon"] [data-purpose="app-layout-root"],
-[data-theme="monsoon-garden"] [data-purpose="dashboard-viewport-container"],
-[data-theme="monsoon"] [data-purpose="dashboard-viewport-container"],
 [data-theme="monsoon-garden"] .bg-background,
 [data-theme="monsoon"] .bg-background {
   background-color: #F3F1E8 !important;
@@ -961,8 +972,8 @@ html[data-theme="monsoon"] body,
 [data-theme="monsoon"] header,
 [data-theme="monsoon-garden"] aside,
 [data-theme="monsoon"] aside,
-[data-theme="monsoon-garden"] nav:not(.nimbus-nav),
-[data-theme="monsoon"] nav:not(.nimbus-nav),
+[data-theme="monsoon-garden"] nav:not(.nimbus-nav):not([data-purpose="floating-dock-pill"]),
+[data-theme="monsoon"] nav:not(.nimbus-nav):not([data-purpose="floating-dock-pill"]),
 [data-theme="monsoon-garden"] [role="dialog"],
 [data-theme="monsoon"] [role="dialog"],
 [data-theme="monsoon-garden"] [role="menu"],
@@ -1337,7 +1348,6 @@ html[data-theme="monsoon-night"] body,
 [data-theme="monsoon-night"] main,
 [data-theme="monsoon-night"] [data-purpose="app-shell-root"],
 [data-theme="monsoon-night"] [data-purpose="app-layout-root"],
-[data-theme="monsoon-night"] [data-purpose="dashboard-viewport-container"],
 [data-theme="monsoon-night"] .bg-background {
   background-color: #0E1511 !important;
 }
@@ -1347,7 +1357,7 @@ html[data-theme="monsoon-night"] body,
 [data-theme="monsoon-night"] .bg-card,
 [data-theme="monsoon-night"] header,
 [data-theme="monsoon-night"] aside,
-[data-theme="monsoon-night"] nav:not(.nimbus-nav),
+[data-theme="monsoon-night"] nav:not(.nimbus-nav):not([data-purpose="floating-dock-pill"]),
 [data-theme="monsoon-night"] [role="dialog"],
 [data-theme="monsoon-night"] [role="menu"],
 [data-theme="monsoon-night"] [role="listbox"],
@@ -1594,7 +1604,7 @@ html[data-theme="spatial-glass"] body,
 [data-theme="spatial-glass"] section.rounded-2xl,
 [data-theme="spatial-glass"] section.rounded-xl,
 [data-theme="spatial-glass"] div[data-purpose="bottom-dock-strip"] nav,
-[data-theme="spatial-glass"] aside {
+[data-theme="spatial-glass"] aside:not([data-purpose="floating-dock-shell"]) {
   background-color: rgba(24, 27, 40, 0.45) !important;
   backdrop-filter: blur(24px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
@@ -1606,6 +1616,13 @@ html[data-theme="spatial-glass"] body,
   background-color: rgba(12, 14, 20, 0.55) !important;
   backdrop-filter: blur(20px) saturate(180%) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+[data-theme="spatial-glass"] aside[data-purpose="floating-dock-shell"]:not([aria-hidden="true"]) {
+  background-color: rgba(12, 14, 20, 0.55) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.2) !important;
 }
 
 [data-theme="spatial-glass"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
@@ -2012,56 +2029,21 @@ html[data-theme="tactile"] body,
 }
 
 /* ==========================================================================
-   View Transitions API: Hybrid Liquid-Ink Bleed Mask & Snapshot Locking
+   View Transitions API: SwitchButton Radial Circle Reveal
    ========================================================================== */
 
-[data-theme-transitioning] *,
-[data-theme-transitioning] *::before,
-[data-theme-transitioning] *::after {
-  transition: none !important;
-}
-
-::view-transition-group(root) {
+html[data-theme-reveal]::view-transition-group(root) {
   animation: none;
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
+html[data-theme-reveal]::view-transition-old(root),
+html[data-theme-reveal]::view-transition-new(root) {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
   object-fit: none;
   object-position: top left;
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-old(root) {
-  z-index: 1;
-}
-
-::view-transition-new(root) {
-  z-index: 2;
-  mask-image: var(--ink-mask, none);
-  -webkit-mask-image: var(--ink-mask, none);
-  mask-size: 100% 100%;
-  -webkit-mask-size: 100% 100%;
-  mask-repeat: no-repeat;
-  -webkit-mask-repeat: no-repeat;
-  mask-position: 0 0;
-  -webkit-mask-position: 0 0;
-}
-
-/* Directional drop-shadow rim highlights inside Top Layer */
-[data-transition-dir="to-dark"]::view-transition-new(root),
-html[data-transition-dir="to-dark"]::view-transition-new(root) {
-  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.45));
-}
-
-[data-transition-dir="to-light"]::view-transition-new(root),
-html[data-transition-dir="to-light"]::view-transition-new(root) {
-  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.45));
 }
 
 /* ==========================================================================
@@ -2083,6 +2065,16 @@ html[data-transition-dir="to-light"]::view-transition-new(root) {
   letter-spacing: -0.01em;
   font-weight: 600;
   color: rgb(var(--color-on-surface));
+}
+
+/* Override theme-level input fills for pill-embedded Smart Input fields */
+html[data-theme] input.smart-input-unstyled:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html[data-theme] input.smart-input-unstyled:focus:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+input.smart-input-unstyled {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
 }
 
 

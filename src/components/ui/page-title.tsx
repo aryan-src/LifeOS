@@ -39,31 +39,73 @@ export function PageTitle({
   );
 }
 
-export interface PageHeaderProps extends React.HTMLAttributes<HTMLElement> {
-  as?: 'div' | 'header';
-  children: React.ReactNode;
+export interface PageHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
+  /** Page heading string (auto-wrapped in PageTitle) or custom heading node (e.g. with back button). */
+  title?: React.ReactNode;
+  /** Optional subtitle / right-hand metadata (e.g. Dashboard date line). */
+  subtitle?: React.ReactNode;
+  /** Optional right-hand action controls group (wraps cleanly on narrow screens). */
+  actions?: React.ReactNode;
+  /** Uses the larger Dashboard greeting scale on PageTitle when title is a string. */
+  isDashboardGreeting?: boolean;
+  /** Vertical alignment between left heading and right slot ('center' for controls, 'baseline' for Dashboard date). */
+  align?: 'center' | 'baseline';
+  /** Optional raw children fallback; rendered directly inside the header container when provided. */
+  children?: React.ReactNode;
 }
 
 /**
- * PageHeader provides the standard hairline divider and ~32px bottom spacing
- * below page titles. Renders a transparent container (`div` by default) so
- * theme navbar `<header>` styles never create a separate band over the page.
+ * PageHeader provides the shared transparent page header matching Dashboard:
+ * - Renders a `<div>` so theme navbar `<header>` overrides never paint a band box.
+ * - Includes the container-width hairline `border-b`, `pb-4`, and `mb-2` (32px below
+ *   divider inside standard `gap-6` workspace columns).
  */
 export function PageHeader({
-  as: Component = 'div',
+  title,
+  subtitle,
+  actions,
+  isDashboardGreeting = false,
+  align = 'center',
   className = '',
   children,
   ...props
 }: PageHeaderProps) {
+  const alignmentClasses =
+    align === 'baseline'
+      ? 'gap-2 sm:flex-row sm:items-baseline'
+      : 'gap-4 md:flex-row md:items-center';
+
   return (
-    <Component
+    <div
       className={cn(
-        'flex w-full shrink-0 flex-col justify-between gap-4 border-b border-outline-variant/40 pb-5 mb-8 sm:flex-row sm:items-end',
+        'flex w-full shrink-0 flex-col justify-between border-b border-outline-variant/40 pb-4 mb-2',
+        alignmentClasses,
         className
       )}
       {...props}
     >
-      {children}
-    </Component>
+      {children ?? (
+        <>
+          <div className="min-w-0">
+            {typeof title === 'string' || typeof title === 'number' ? (
+              <PageTitle isDashboardGreeting={isDashboardGreeting}>{title}</PageTitle>
+            ) : (
+              title
+            )}
+          </div>
+
+          {(actions || subtitle) && (
+            <div className="flex flex-wrap items-center gap-2.5 md:justify-end">
+              {actions}
+              {subtitle && (
+                <div className="font-mono text-label-sm text-on-surface-variant">
+                  {subtitle}
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </div>
   );
 }

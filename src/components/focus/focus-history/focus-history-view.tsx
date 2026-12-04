@@ -8,7 +8,7 @@ import { FocusHistoryStats } from './focus-history-stats';
 import { AttentionalDistributionCard } from './attentional-distribution-card';
 import { RecentSessionsCard } from './recent-sessions-card';
 import { CalibrationHorizonCard } from './calibration-horizon-card';
-import { PageTitle } from '@/components/ui/page-title';
+import { PageTitle, PageHeader } from '@/components/ui/page-title';
 
 interface FocusHistoryViewProps {
   data: DailyLoopDashboardData;
@@ -20,28 +20,29 @@ export function FocusHistoryView({ data, recentSessions = [] }: FocusHistoryView
 
   return (
     <div
-      className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 sm:px-6 lg:px-8 py-8"
+      className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 p-2.5 md:p-3.5 lg:p-4 min-w-0 pb-6"
       data-purpose="focus-history-page"
     >
       {/* Page Header */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-outline-variant/40 pb-5">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/dashboard"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-outline-variant/50 bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
-            aria-label="Back to dashboard"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          </Link>
-          <PageTitle>Focus History</PageTitle>
-        </div>
-
-        <div className="flex items-center gap-2 font-mono text-label-sm">
-          <span className="inline-flex items-center px-3 py-1 rounded-lg bg-surface-container text-on-surface-variant tabular-nums">
+      <PageHeader
+        title={
+          <div className="flex items-center gap-3">
+            <Link
+              href="/dashboard"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-outline-variant/50 bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+              aria-label="Back to dashboard"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <PageTitle>Focus History</PageTitle>
+          </div>
+        }
+        actions={
+          <span className="inline-flex items-center px-3 py-1 rounded-lg bg-surface-container text-on-surface-variant font-mono text-label-sm tabular-nums">
             {summary.weekLabel}
           </span>
-        </div>
-      </header>
+        }
+      />
 
       {/* Stat Row: 3 Cards */}
       <FocusHistoryStats summary={summary} />

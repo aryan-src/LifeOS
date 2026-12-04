@@ -16,13 +16,11 @@ export default async function HabitsPage() {
   ]);
 
   return (
-    <main className="w-full px-4 sm:px-6 lg:px-8 py-6 max-w-[1720px] mx-auto">
-      <HabitTrackerClient
-        initialHabits={habits}
-        initialWeeklyStats={weeklyStats}
-        initialError={error}
-        isSchemaMissing={isSchemaMissing}
-      />
-    </main>
+    <HabitTrackerClient
+      initialHabits={habits}
+      initialWeeklyStats={weeklyStats}
+      initialError={error}
+      isSchemaMissing={isSchemaMissing}
+    />
   );
 }

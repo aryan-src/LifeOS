@@ -1,0 +1,10 @@
+/* Settings-only frame alignment matching Dashboard 1:1 using existing CSS theme tokens (no hardcoded hex). */
+:is(:root, [data-theme]) [data-purpose="workspace-main"]:has([data-purpose="settings-stage"]) {
+  background-color: rgb(var(--color-background)) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="settings-stage"] [data-purpose="settings-section-card"] {
+  border-radius: 16px !important;
+  border-color: rgb(var(--color-outline-variant)) !important;
+  box-shadow: 0 2px 8px rgb(var(--color-surface-tint) / 0.035) !important;
+}

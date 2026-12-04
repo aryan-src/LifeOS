@@ -23,7 +23,7 @@ export const THEME_STORAGE_KEY = 'lifeos_theme';
 export type StitchThemeMode = 'light' | 'dark' | 'system' | 'monsoon-garden' | 'monsoon-night';
 export type ThemeMode = StitchThemeMode;
 
-const DARK_THEME_ALIASES = new Set(['dark', 'tui', 'crimson-dark', 'crimson-cream', 'monsoon-night']);
+const DARK_THEME_ALIASES = new Set(['dark', 'tui', 'terminal', 'crimson-dark', 'crimson-cream', 'monsoon-night']);
 
 /**
  * Pure helper resolving whether a stored theme string should activate Tailwind's `dark` class.
@@ -46,6 +46,17 @@ export function normalizeThemeMode(theme: string | null | undefined): StitchThem
   return DARK_THEME_ALIASES.has(theme) ? 'dark' : 'light';
 }
 
+export function resolveToggledLifeOSTheme(
+  currentTheme: string | null | undefined,
+  nextPolarity: 'light' | 'dark'
+): StitchThemeMode {
+  const isClassicPair = currentTheme === 'light' || currentTheme === 'dark';
+  if (nextPolarity === 'dark') {
+    return isClassicPair ? 'dark' : 'monsoon-night';
+  }
+  return isClassicPair ? 'light' : 'monsoon-garden';
+}
+
 export function applyThemeToDOM(theme: string) {
   if (typeof document === 'undefined') return;
 
@@ -61,6 +72,7 @@ export function applyThemeToDOM(theme: string) {
   } else {
     root.classList.remove('dark');
   }
+  root.style.colorScheme = shouldBeDark ? 'dark' : 'light';
 
   if (theme === 'monsoon-night') {
     root.setAttribute('data-theme', 'monsoon-night');
@@ -138,7 +150,7 @@ export function useTheme() {
 
   const toggleLightDark = () => {
     const isDocDark = document.documentElement.classList.contains('dark');
-    const newTheme = isDocDark ? 'monsoon-garden' : 'monsoon-night';
+    const newTheme = resolveToggledLifeOSTheme(currentTheme, isDocDark ? 'light' : 'dark');
     setTheme(newTheme);
   };
 

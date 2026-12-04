@@ -14,6 +14,7 @@ interface AssignmentModalProps {
   onSubmit: (input: CreateAssignmentInput, id?: string) => Promise<void>;
   initialAssignment?: AssignmentWithProject | null;
   defaultStatus?: AssignmentStatus;
+  defaultDueDate?: string;
   projects: ProjectOption[];
   timeZone?: string;
 }
@@ -24,18 +25,24 @@ export function AssignmentModal({
   onSubmit,
   initialAssignment,
   defaultStatus,
+  defaultDueDate,
   projects,
   timeZone,
 }: AssignmentModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   useModalA11y(isOpen, onClose, modalRef);
   const isEditing = Boolean(initialAssignment);
-  const tz = timeZone || (typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : APP_TIMEZONE) || APP_TIMEZONE;
+  const tz =
+    timeZone ||
+    (typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : APP_TIMEZONE) ||
+    APP_TIMEZONE;
 
   const [subject, setSubject] = useState(initialAssignment?.subject || '');
   const [title, setTitle] = useState(initialAssignment?.title || '');
   const [dueDate, setDueDate] = useState(
-    initialAssignment?.due_date ? dueDateToCalendarDate(initialAssignment.due_date, tz) : ''
+    initialAssignment?.due_date
+      ? dueDateToCalendarDate(initialAssignment.due_date, tz)
+      : defaultDueDate || ''
   );
   const [status, setStatus] = useState<AssignmentStatus>(
     initialAssignment?.status || defaultStatus || 'not_started'
@@ -55,7 +62,9 @@ export function AssignmentModal({
       setSubject(initialAssignment?.subject || '');
       setTitle(initialAssignment?.title || '');
       setDueDate(
-        initialAssignment?.due_date ? dueDateToCalendarDate(initialAssignment.due_date, tz) : ''
+        initialAssignment?.due_date
+          ? dueDateToCalendarDate(initialAssignment.due_date, tz)
+          : defaultDueDate || ''
       );
       setStatus(initialAssignment?.status || defaultStatus || 'not_started');
       setProjectId(initialAssignment?.project_id || '');
@@ -63,7 +72,7 @@ export function AssignmentModal({
       setMarksAchieved(initialAssignment?.marks_achieved ? String(initialAssignment.marks_achieved) : '');
       setError(null);
     }
-  }, [isOpen, initialAssignment, defaultStatus]);
+  }, [isOpen, initialAssignment, defaultStatus, defaultDueDate, tz]);
 
   if (!isOpen) return null;
 
@@ -104,14 +113,14 @@ export function AssignmentModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-stone-900/25 dark:bg-black/40 backdrop-blur-md transition-all duration-300 animate-in fade-in"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-on-surface/35 backdrop-blur-sm transition-all duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
         ref={modalRef}
-        className="w-full max-w-lg rounded-3xl border border-white/60 dark:border-stone-700/60 bg-[#FAF8F5]/85 dark:bg-stone-900/85 backdrop-blur-xl backdrop-saturate-150 shadow-[0_20px_50px_rgba(0,0,0,0.12)] ring-1 ring-black/5 dark:ring-white/10 p-6 sm:p-8 flex flex-col gap-6 transition-all"
+        className="w-full max-w-lg rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 flex flex-col gap-5 text-on-surface"
         role="dialog"
         aria-modal="true"
         aria-labelledby="assignment-modal-title"
@@ -119,14 +128,14 @@ export function AssignmentModal({
         {/* Header */}
         <div className="flex items-start justify-between pb-1">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/70 dark:bg-stone-800/70 border border-white/80 dark:border-stone-700/60 shadow-xs text-stone-800 dark:text-stone-200 backdrop-blur-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-container border border-outline-variant/60 text-on-surface">
               {isEditing ? <Edit3 size={18} /> : <Plus size={18} />}
             </div>
             <div>
-              <h3 id="assignment-modal-title" className="font-bold text-stone-900 dark:text-stone-100 text-base tracking-tight">
+              <h3 id="assignment-modal-title" className="font-sans font-semibold text-on-surface text-base tracking-tight">
                 {isEditing ? 'Edit Assignment' : 'New Assignment'}
               </h3>
-              <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+              <p className="font-sans text-xs text-on-surface-variant mt-0.5">
                 Track assignments, due dates, and scores.
               </p>
             </div>
@@ -134,7 +143,7 @@ export function AssignmentModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl p-1.5 transition-colors cursor-pointer"
+            className="text-outline hover:text-on-surface hover:bg-surface-container rounded-xl p-1.5 transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X size={18} />
@@ -143,7 +152,7 @@ export function AssignmentModal({
 
         {/* Error Alert */}
         {error && (
-          <div className="p-3.5 rounded-2xl bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/60 backdrop-blur-sm text-xs text-rose-800 dark:text-rose-200 leading-relaxed">
+          <div className="p-3.5 rounded-xl bg-error-container border border-error/30 font-sans text-xs text-on-error-container leading-relaxed">
             {error}
           </div>
         )}
@@ -151,7 +160,7 @@ export function AssignmentModal({
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-stone-800 dark:text-stone-200 tracking-wide">
+              <label className="font-sans text-xs font-semibold text-on-surface tracking-wide">
                 Subject
               </label>
               <input
@@ -161,25 +170,25 @@ export function AssignmentModal({
                 placeholder="e.g. Physics, Algorithms"
                 required
                 autoFocus
-                className="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200/80 dark:border-stone-700/80 bg-white/60 dark:bg-stone-800/60 backdrop-blur-sm text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:border-stone-400 dark:focus:border-stone-500 focus:bg-white/95 dark:focus:bg-stone-800/95 focus:ring-2 focus:ring-stone-400/20 transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low font-sans text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-secondary focus:bg-surface-container-lowest transition-colors"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-stone-800 dark:text-stone-200 tracking-wide">
+              <label className="font-sans text-xs font-semibold text-on-surface tracking-wide">
                 Due Date
               </label>
               <input
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200/80 dark:border-stone-700/80 bg-white/60 dark:bg-stone-800/60 backdrop-blur-sm text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:border-stone-400 dark:focus:border-stone-500 focus:bg-white/95 dark:focus:bg-stone-800/95 focus:ring-2 focus:ring-stone-400/20 transition-all cursor-pointer"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low font-mono text-sm text-on-surface focus:outline-none focus:border-secondary focus:bg-surface-container-lowest transition-colors cursor-pointer"
               />
             </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-stone-800 dark:text-stone-200 tracking-wide">
+            <label className="font-sans text-xs font-semibold text-on-surface tracking-wide">
               Assignment Title
             </label>
             <input
@@ -188,19 +197,19 @@ export function AssignmentModal({
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Problem Set 3: Thermodynamic Potentials"
               required
-              className="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200/80 dark:border-stone-700/80 bg-white/60 dark:bg-stone-800/60 backdrop-blur-sm text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:border-stone-400 dark:focus:border-stone-500 focus:bg-white/95 dark:focus:bg-stone-800/95 focus:ring-2 focus:ring-stone-400/20 transition-all"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low font-sans text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-secondary focus:bg-surface-container-lowest transition-colors"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-stone-800 dark:text-stone-200 tracking-wide">
+              <label className="font-sans text-xs font-semibold text-on-surface tracking-wide">
                 Status
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as AssignmentStatus)}
-                className="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200/80 dark:border-stone-700/80 bg-white/60 dark:bg-stone-800/60 backdrop-blur-sm text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:border-stone-400 dark:focus:border-stone-500 focus:bg-white/95 dark:focus:bg-stone-800/95 focus:ring-2 focus:ring-stone-400/20 transition-all cursor-pointer"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low font-sans text-sm text-on-surface focus:outline-none focus:border-secondary focus:bg-surface-container-lowest transition-colors cursor-pointer"
               >
                 <option value="not_started">Not Started</option>
                 <option value="in_progress">In Progress</option>
@@ -211,13 +220,13 @@ export function AssignmentModal({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-stone-800 dark:text-stone-200 tracking-wide">
+              <label className="font-sans text-xs font-semibold text-on-surface tracking-wide">
                 Associated Project
               </label>
               <select
                 value={projectId}
                 onChange={(e) => setProjectId(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200/80 dark:border-stone-700/80 bg-white/60 dark:bg-stone-800/60 backdrop-blur-sm text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:border-stone-400 dark:focus:border-stone-500 focus:bg-white/95 dark:focus:bg-stone-800/95 focus:ring-2 focus:ring-stone-400/20 transition-all cursor-pointer"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low font-sans text-sm text-on-surface focus:outline-none focus:border-secondary focus:bg-surface-container-lowest transition-colors cursor-pointer"
               >
                 <option value="">No Project (Independent)</option>
                 {projects.map((p) => (
@@ -231,7 +240,7 @@ export function AssignmentModal({
 
           <div className="grid grid-cols-2 gap-3.5">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-stone-800 dark:text-stone-200 tracking-wide">
+              <label className="font-sans text-xs font-semibold text-on-surface tracking-wide">
                 Total Marks (Optional)
               </label>
               <input
@@ -241,13 +250,13 @@ export function AssignmentModal({
                 value={totalMarks}
                 onChange={(e) => setTotalMarks(e.target.value)}
                 placeholder="e.g. 100"
-                className="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200/80 dark:border-stone-700/80 bg-white/60 dark:bg-stone-800/60 backdrop-blur-sm text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:border-stone-400 dark:focus:border-stone-500 focus:bg-white/95 dark:focus:bg-stone-800/95 focus:ring-2 focus:ring-stone-400/20 transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low font-mono text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-secondary focus:bg-surface-container-lowest transition-colors"
               />
             </div>
 
             {status === 'graded' && (
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-stone-800 dark:text-stone-200 tracking-wide">
+                <label className="font-sans text-xs font-semibold text-on-surface tracking-wide">
                   Marks Achieved
                 </label>
                 <input
@@ -257,26 +266,26 @@ export function AssignmentModal({
                   value={marksAchieved}
                   onChange={(e) => setMarksAchieved(e.target.value)}
                   placeholder="e.g. 92"
-                  className="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200/80 dark:border-stone-700/80 bg-white/60 dark:bg-stone-800/60 backdrop-blur-sm text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:border-stone-400 dark:focus:border-stone-500 focus:bg-white/95 dark:focus:bg-stone-800/95 focus:ring-2 focus:ring-stone-400/20 transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low font-mono text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-secondary focus:bg-surface-container-lowest transition-colors"
                 />
               </div>
             )}
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 mt-1 border-t border-stone-200/60 dark:border-stone-800/60">
+          <div className="flex items-center justify-end gap-3 pt-3 mt-1 border-t border-outline-variant/40">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-medium text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-colors cursor-pointer"
+              className="px-4 py-2 font-sans text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-xl transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl bg-stone-900/90 hover:bg-stone-900 dark:bg-stone-100 dark:hover:bg-white backdrop-blur-sm text-white dark:text-stone-900 text-xs font-semibold shadow-md hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-primary hover:opacity-90 text-on-primary font-sans text-xs font-semibold transition-opacity cursor-pointer disabled:opacity-50"
             >
               {isSubmitting
                 ? 'Saving...'

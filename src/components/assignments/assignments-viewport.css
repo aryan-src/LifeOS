@@ -1,0 +1,200 @@
+/* Assignments page visual tokens & Stitch Bento alignment across Light, Monsoon Garden, Dark, and Monsoon Night. */
+:is(:root, [data-theme]) [data-purpose="workspace-main"]:has([data-purpose="assignments-stage"]),
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] {
+  --assign-canvas: #F4F2EC;
+  --assign-surface: #FAF9F5;
+  --assign-surface-topbar: #F8F7F2;
+  --assign-pill-bg: #EAE8DF;
+  --assign-pill-ink: #4A4F4B;
+  --assign-ink: #1C1F1D;
+  --assign-ink-muted: #5E635E;
+  --assign-ink-subtle: #656A64;
+  --assign-border: #DDDAD0;
+  --assign-border-card: #E6E3DA;
+  --assign-track: #E5E3DA;
+  --assign-primary: #1C5440;
+  --assign-on-primary: #FFFFFF;
+  --assign-header-forest: #1F5D4A;
+  --assign-on-header-forest: #FFFFFF;
+  --assign-dot-brand: #2A7B62;
+  --assign-teal-bg: #DCECE5;
+  --assign-teal-ink: #1C5440;
+  --assign-teal-border: #BDD8CD;
+  --assign-red-bg: #F8E1E1;
+  --assign-red-ink: #991B1B;
+  --assign-red-border: #E8BFBF;
+}
+
+.dark [data-purpose="workspace-main"]:has([data-purpose="assignments-stage"]),
+.dark [data-purpose="assignments-stage"],
+[data-theme="dark"] [data-purpose="workspace-main"]:has([data-purpose="assignments-stage"]),
+[data-theme="dark"] [data-purpose="assignments-stage"] {
+  --assign-canvas: #141312;
+  --assign-surface: #1C1B1A;
+  --assign-surface-topbar: #181716;
+  --assign-pill-bg: #211F1E;
+  --assign-pill-ink: #BBCAC6;
+  --assign-ink: #E6E1DF;
+  --assign-ink-muted: #BBCAC6;
+  --assign-ink-subtle: #859490;
+  --assign-border: #3C4947;
+  --assign-border-card: #3C4947;
+  --assign-track: #2B2A28;
+  --assign-primary: #1C5440;
+  --assign-on-primary: #E8EDE4;
+  --assign-header-forest: #1F5D4A;
+  --assign-on-header-forest: #E8EDE4;
+  --assign-dot-brand: #4FDBC8;
+  --assign-teal-bg: #00423B;
+  --assign-teal-ink: #71F8E4;
+  --assign-teal-border: rgba(79, 219, 200, 0.35);
+  --assign-red-bg: rgba(220, 38, 38, 0.18);
+  --assign-red-ink: #FCA5A5;
+  --assign-red-border: rgba(252, 165, 165, 0.3);
+}
+
+html[data-theme="monsoon-night"] [data-purpose="workspace-main"]:has([data-purpose="assignments-stage"]),
+html[data-theme="monsoon-night"] [data-purpose="assignments-stage"] {
+  --assign-canvas: #0E1511;
+  --assign-surface: #16211B;
+  --assign-surface-topbar: #131D17;
+  --assign-pill-bg: #1C2A23;
+  --assign-pill-ink: #9DB0A3;
+  --assign-ink: #E8EDE4;
+  --assign-ink-muted: #9DB0A3;
+  --assign-ink-subtle: #5E7569;
+  --assign-border: #2A3B32;
+  --assign-border-card: #2A3B32;
+  --assign-track: #24332B;
+  --assign-primary: #7FB896;
+  --assign-on-primary: #0E1511;
+  --assign-header-forest: #1C5440;
+  --assign-on-header-forest: #E8EDE4;
+  --assign-dot-brand: #7FB896;
+  --assign-teal-bg: rgba(127, 184, 150, 0.16);
+  --assign-teal-ink: #98C9AC;
+  --assign-teal-border: rgba(127, 184, 150, 0.32);
+  --assign-red-bg: rgba(220, 38, 38, 0.18);
+  --assign-red-ink: #FCA5A5;
+  --assign-red-border: rgba(252, 165, 165, 0.3);
+}
+
+html:is(:root, [data-theme]) [data-purpose="workspace-main"]:has([data-purpose="assignments-stage"]) {
+  background-color: var(--assign-canvas) !important;
+}
+
+/* Primary New Assignment Pill Button */
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-new-btn"] {
+  background-color: var(--assign-primary) !important;
+  color: var(--assign-on-primary) !important;
+  border-radius: 9999px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-new-btn"] * {
+  color: var(--assign-on-primary) !important;
+}
+
+/* Header View Switcher (NavHeader sliding cursor + mix-blend-difference) & Summary/Filter Surfaces */
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-view-tablist"] {
+  background-color: var(--assign-surface) !important;
+  border-color: var(--assign-border) !important;
+  border-radius: 9999px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-view-cursor"] {
+  background-color: #09090b !important;
+}
+
+html.dark [data-purpose="assignments-stage"] [data-purpose="assignments-view-cursor"],
+html[data-theme="monsoon-night"] [data-purpose="assignments-stage"] [data-purpose="assignments-view-cursor"] {
+  background-color: #ffffff !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-summary-strip"],
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-filter-bar"] {
+  background-color: var(--assign-surface) !important;
+  border-color: var(--assign-border) !important;
+  border-radius: 12px !important;
+}
+
+/* Search & Filter Pill Controls */
+html:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-search-wrap"],
+html:is(:root, [data-theme]) [data-purpose="assignments-stage"] select[data-purpose="assignments-filter-select"] {
+  background-color: var(--assign-pill-bg) !important;
+  border-color: var(--assign-border) !important;
+  color: var(--assign-ink) !important;
+  border-radius: 9999px !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-search-wrap"] input[data-purpose="assignments-search-input"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--assign-ink) !important;
+}
+
+/* Bento Cards & Forest Green Headers */
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-bento-card"],
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-section-card"],
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-kanban-column"],
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-list-surface"],
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-empty-surface"] {
+  background-color: var(--assign-surface) !important;
+  border-color: var(--assign-border) !important;
+  border-radius: 16px !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-bento-header"] {
+  background-color: var(--assign-header-forest) !important;
+  color: var(--assign-on-header-forest) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-bento-header"] h2,
+html:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-bento-header"] button {
+  color: var(--assign-on-header-forest) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-bento-count"] {
+  background-color: var(--assign-surface) !important;
+  color: var(--assign-ink) !important;
+  border-radius: 9999px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-empty-icon-circle"] {
+  background-color: var(--assign-pill-bg) !important;
+  color: var(--assign-ink-subtle) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignments-caught-up-icon"] {
+  background-color: var(--assign-teal-bg) !important;
+  color: var(--assign-teal-ink) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] .assign-dot-brand {
+  background-color: var(--assign-dot-brand) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] .assign-track-bg {
+  background-color: var(--assign-track) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] .assign-track-fill {
+  background-color: var(--assign-primary) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] .assign-badge-teal {
+  background-color: var(--assign-teal-bg) !important;
+  color: var(--assign-teal-ink) !important;
+  border-color: var(--assign-teal-border) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] .assign-badge-red {
+  background-color: var(--assign-red-bg) !important;
+  color: var(--assign-red-ink) !important;
+  border-color: var(--assign-red-border) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="assignments-stage"] [data-purpose="assignment-card"] {
+  border-radius: 12px !important;
+  border-color: var(--assign-border) !important;
+}

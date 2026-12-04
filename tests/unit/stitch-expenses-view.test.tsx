@@ -25,26 +25,53 @@ describe('Stitch Expenses Summary & Pace Chart', () => {
     weeklyDays,
   });
 
-  it('renders ExpensesSummaryRow as unified Monthly Overview card with % used, inline limit, Balance, Safe pace, and 75% limit notch', () => {
+  it('renders ExpensesSummaryRow as Monthly Summary card with forest header, SPENT, LEFT, DAILY LIMIT, and 75% notch', () => {
     const html = renderToString(
       <ExpensesSummaryRow summary={summary} currencySymbol="₹" />
-    );
+    ).replace(/<!--.*?-->/g, '');
 
-    expect(html).toContain('Monthly Overview');
-    expect(html).toContain('Spent');
+    expect(html).toContain('data-purpose="expenses-forest-header"');
+    expect(html).toContain('Monthly Summary');
+    expect(html).toContain('SPENT');
     expect(html).toContain('73.6% used');
     expect(html).toContain('/ ₹2,500.00');
-    expect(html).toContain('Balance');
-    expect(html).toContain('14 days');
-    expect(html).toContain('Safe pace');
-    expect(html).toContain('On Track');
-    expect(html).toContain('47');
-    expect(html).toContain('75% Limit');
+    expect(html).toContain('LEFT');
+    expect(html).toContain('14 days left');
+    expect(html).toContain('DAILY LIMIT');
+    expect(html).toContain('Good');
+    expect(html).toContain('₹47');
+    expect(html).toContain('left:75%');
+    expect(html).toContain('>75%<');
+    expect(html).not.toContain('75% LIMIT');
+    expect(html).not.toContain('fin-badge-teal');
     expect(html).not.toContain('#f59e0b');
     expect(html).not.toContain('italic');
   });
 
-  it('renders ExpensesPaceChart with 7 day spending chart header, Daily Avg, This Week total, week delta, and calm empty state', () => {
+  it('applies tabular-nums monospace precision to Monthly Summary metrics', () => {
+    const overviewSummary = computeExpensesSummary({
+      totalSpent: 566,
+      monthlyLimit: 15000,
+      currentDate: '2026-11-30',
+      daysLeftOverride: 1,
+      weeklyDays,
+    });
+
+    const html = renderToString(
+      <ExpensesSummaryRow summary={overviewSummary} currencySymbol="₹" />
+    ).replace(/<!--.*?-->/g, '');
+
+    expect(html).toContain('₹566.00');
+    expect(html).toContain('/ ₹15,000.00');
+    expect(html).toContain('3.8% used');
+    expect(html).toContain('1 day left');
+    expect(html).toContain('₹14,434.00');
+    expect(html).toContain('₹14,434');
+    expect(html).toContain('/ day');
+    expect(html).toContain('font-variant-numeric:tabular-nums');
+  });
+
+  it('renders ExpensesPaceChart with Last 7 days header, Daily avg, This Week total, week delta, and calm empty state', () => {
     const html = renderToString(
       <ExpensesPaceChart
         weeklyDays={weeklyDays}
@@ -55,14 +82,15 @@ describe('Stitch Expenses Summary & Pace Chart', () => {
       />
     ).replace(/<!--.*?-->/g, '');
 
-    expect(html).toContain('7 day spending chart');
+    expect(html).toContain('Last 7 days');
     expect(html).toContain('Daily spending');
-    expect(html).toContain('Daily Avg');
-    expect(html).toContain('6 of 7 days below pace');
-    expect(html).toContain('47 safe pace');
+    expect(html).toContain('Daily avg: ₹40');
+    expect(html).toContain('data-purpose="finances-limit-line"');
+    expect(html).toContain('aria-label="₹47 daily limit"');
+    expect(html).not.toContain('>₹47 daily limit<');
     expect(html).toContain('Today');
     expect(html).toContain('This Week:');
-    expect(html).toContain('282');
+    expect(html).toContain('₹282');
     expect(html).toContain('vs last week');
 
     const emptyHtml = renderToString(
@@ -76,7 +104,7 @@ describe('Stitch Expenses Summary & Pace Chart', () => {
     expect(emptyHtml).toContain('No 7-day spending history yet');
   });
 
-  it('renders FinancesClientView 3-column 3/5/4 bento row, settings gear link, month selector, and This Month’s Log section', () => {
+  it('renders FinancesClientView 3-column 3/5/4 forest-header bento row, pill controls, settings link, and Recent Expenses section', () => {
     const mockTransactions: TransactionWithRelations[] = [
       {
         id: 'tx-1',
@@ -131,19 +159,17 @@ describe('Stitch Expenses Summary & Pace Chart', () => {
     expect(html).toContain('November 2026');
     expect(html).toContain('href="/settings"');
     expect(html).toContain('aria-label="Budget settings"');
-    expect(html).toContain('Monthly Overview');
-    expect(html).toContain('7 day spending chart');
+    expect(html).toContain('Monthly Summary');
+    expect(html).toContain('Last 7 days');
     expect(html).toContain('Categories');
-    expect(html).toContain('This Month’s Log');
+    expect(html).toContain('Recent Expenses');
+    expect(html).toContain('data-purpose="expenses-header-controls"');
     expect(html).toContain('All Categories');
+    expect(html).toContain('data-purpose="finances-sort-select"');
     expect(html).toContain('Nov 24, 2026');
     expect(html).toContain('Campus Bookstore');
     expect(html).toContain('UPI (GPay)');
-
-    // Header uses shared PageHeader (div to avoid theme <header> band) with hairline divider and vertically centered controls
-    expect(html).toMatch(
-      /<div[^>]*class="[^"]*border-b[^"]*border-outline-variant\/40[^"]*md:items-center[^"]*"[^>]*data-purpose="workspace-header"/
-    );
+    expect(html).toContain('data-purpose="finances-primary-btn"');
     expect(html).not.toMatch(/<header[^>]*data-purpose="workspace-header"/);
   });
 });

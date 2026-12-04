@@ -3,11 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Sun, Moon, Search, Calendar, Clock } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { Calendar, Clock } from 'lucide-react';
 import { useUIStore } from '@/lib/store/use-ui-store';
-import { useTheme } from '@/lib/theme/use-theme';
-import { useRadialThemeTransition } from '@/hooks/use-radial-theme-transition';
+import { resolveToggledLifeOSTheme, useTheme } from '@/lib/theme/use-theme';
+import SwitchButton from '@/components/ui/switch-button';
+import { SmartInputBar } from './smart-input-bar';
 
 export interface WorkspaceHeaderProps {
   displayName?: string | null;
@@ -44,8 +44,7 @@ export function WorkspaceHeader({
   const isDockVisible = isDockVisibleProp !== undefined ? isDockVisibleProp : storeIsDockVisible;
   const toggleDock = onToggleDockProp || storeToggleDock;
 
-  const { isDark, setTheme } = useTheme();
-  const { triggerThemeTransition } = useRadialThemeTransition();
+  const { theme, isDark, setTheme } = useTheme();
 
   useEffect(() => {
     if (displayName && displayName.trim()) {
@@ -86,10 +85,6 @@ export function WorkspaceHeader({
   if (isLandingPage || pathname?.startsWith('/login') || pathname?.startsWith('/auth')) {
     return null;
   }
-
-  const handleOpenSearch = () => {
-    window.dispatchEvent(new CustomEvent('open-quick-capture'));
-  };
 
   const currentRouteLabel =
     pathname && pathname !== '/' && pathname !== '/dashboard'
@@ -152,34 +147,13 @@ export function WorkspaceHeader({
           )}
         </div>
 
-        {/* Center: Global Search Omnibar Trigger */}
-        <div className="hidden md:flex flex-1 max-w-md mx-auto">
-          <button
-            type="button"
-            onClick={handleOpenSearch}
-            className="flex w-full items-center justify-between rounded-xl border border-outline-variant/40 bg-surface-container-low px-3 py-1.5 text-left text-body-sm text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-          >
-            <span className="flex items-center gap-2 truncate">
-              <Search className="h-3.5 w-3.5 shrink-0 text-on-surface-variant" aria-hidden="true" />
-              <span className="truncate text-body-sm">Search workspace or commands...</span>
-            </span>
-            <kbd className="ml-2 shrink-0 rounded-md border border-outline-variant/40 bg-surface-container px-1.5 py-0.5 font-mono text-label-sm text-on-surface-variant">
-              ⌘K
-            </kbd>
-          </button>
+        {/* Center: Universal Smart Input */}
+        <div className="flex flex-1 min-w-0 justify-end md:justify-center md:mx-auto">
+          <SmartInputBar />
         </div>
 
         {/* Right: Utility Navigation, Theme Switcher & Account */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleOpenSearch}
-            aria-label="Open command search"
-            title="Search (⌘K)"
-            className="flex md:hidden h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-          >
-            <Search className="h-4 w-4" aria-hidden="true" />
-          </button>
 
           <Link
             href="/focus"
@@ -207,43 +181,13 @@ export function WorkspaceHeader({
             <Calendar className="h-4 w-4" aria-hidden="true" />
           </Link>
 
-          <button
-            type="button"
-            onClick={(e) => {
-              const nextTheme = isDark ? 'monsoon-garden' : 'monsoon-night';
-              triggerThemeTransition(e, nextTheme, setTheme);
+          <SwitchButton
+            size="sm"
+            theme={isDark ? 'dark' : 'light'}
+            onThemeChange={(next) => {
+              setTheme(resolveToggledLifeOSTheme(theme, next));
             }}
-            className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-outline-variant/40 text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            suppressHydrationWarning
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              {isDark ? (
-                <motion.div
-                  key="moon"
-                  initial={{ rotate: -90, scale: 0.7, opacity: 0 }}
-                  animate={{ rotate: 0, scale: 1, opacity: 1 }}
-                  exit={{ rotate: 90, scale: 0.7, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="flex items-center justify-center"
-                >
-                  <Moon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="sun"
-                  initial={{ rotate: 90, scale: 0.7, opacity: 0 }}
-                  animate={{ rotate: 0, scale: 1, opacity: 1 }}
-                  exit={{ rotate: -90, scale: 0.7, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="flex items-center justify-center"
-                >
-                  <Sun className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </button>
+          />
 
           <div className="mx-0.5 hidden h-4 w-px bg-outline-variant/50 sm:block" aria-hidden="true" />
 

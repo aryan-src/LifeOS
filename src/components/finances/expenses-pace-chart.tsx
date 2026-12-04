@@ -2,8 +2,6 @@
 
 import React from 'react';
 import type { WeeklySpendDay } from '@/lib/finances/derived';
-import { Card } from '@/components/ui/card';
-import { Pill } from '@/components/ui/pill';
 import { EmptyState } from '@/components/ui/empty-state';
 import { BarChart3 } from 'lucide-react';
 
@@ -30,9 +28,7 @@ export function ExpensesPaceChart({
   const sevenDayTotal = days.reduce((sum, d) => sum + (Number(d.spent) || 0), 0);
   const dailyAvg = days.length > 0 ? sevenDayTotal / days.length : 0;
   const maxDaySpend = Math.max(0, ...days.map((d) => d.spent));
-  const hasAnySpend = maxDaySpend > 0;
-  const chartScaleMax = Math.max(10, Math.ceil(Math.max(maxDaySpend, safeDailyPace) * 1.25));
-  const paceLinePercent = Math.min(92, Math.max(8, (safeDailyPace / chartScaleMax) * 100));
+  const chartScaleMax = Math.max(10, Math.ceil(Math.max(maxDaySpend, safeDailyPace) * 1.15));
 
   const hasWeekDelta =
     typeof previousWeekTotal === 'number' && previousWeekTotal > 0;
@@ -42,160 +38,136 @@ export function ExpensesPaceChart({
   const isLowerThanLastWeek = hasWeekDelta && sevenDayTotal <= previousWeekTotal!;
 
   return (
-    <Card
-      padding="md"
-      surface="lowest"
-      className="flex h-full flex-col justify-between gap-4"
+    <article
+      className="h-full border rounded-2xl shadow-sm flex flex-col overflow-hidden"
       data-purpose="expenses-pace-chart"
     >
-      {/* Header matching Figma 7-day chart card + pace status pill */}
-      <div className="flex items-start justify-between gap-3 border-b border-outline-variant/30 pb-3">
-        <div className="flex flex-col gap-1.5">
-          <h2 className="font-serif text-headline-sm font-semibold tracking-tight text-on-surface">
-            7 day spending chart
-          </h2>
-          <div className="flex items-center gap-2">
-            <Pill tone={safeDailyPace > 0 ? 'secondary' : 'neutral'} dot={safeDailyPace > 0}>
-              {safeDailyPace > 0 ? paceStatusText : 'Pace untracked'}
-            </Pill>
-          </div>
-        </div>
-
-        <div className="shrink-0 text-right">
-          <span className="block font-mono text-[11px] font-medium text-on-surface-variant">
-            Daily Avg
-          </span>
-          <span
-            className="font-mono text-body-md font-semibold text-on-surface"
-            style={LINING_NUMS_STYLE}
-          >
-            {currencySymbol}
-            {Math.round(dailyAvg).toLocaleString('en-IN')}
-          </span>
-        </div>
+      {/* Forest Green Card Header */}
+      <div
+        data-purpose="expenses-forest-header"
+        className="px-4 py-2 flex items-center justify-between gap-2 shrink-0"
+      >
+        <h2 className="font-sans text-[15px] leading-5 tracking-[-0.1px] font-semibold">
+          Last 7 days
+        </h2>
+        <span
+          className="font-mono text-[11px] leading-4 tabular-nums"
+          style={LINING_NUMS_STYLE}
+        >
+          {`Daily avg: ${currencySymbol}${Math.round(dailyAvg).toLocaleString('en-IN')}`}
+        </span>
       </div>
 
-      {days.length === 0 ? (
-        <EmptyState
-          compact={true}
-          icon={<BarChart3 className="h-5 w-5" />}
-          title="No 7-day spending history yet"
-          description="Log expenses to compare daily pace against your monthly budget."
-        />
-      ) : (
+      <div className="px-4 py-3 flex-1 flex flex-col justify-between gap-3">
+        {/* Weekly Summary Strip */}
         <div
-          role="region"
-          aria-label="Daily spending"
-          className="relative flex h-56 w-full flex-col justify-end pt-6"
+          className="border-b fin-hairline pb-1.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] leading-4 tabular-nums"
+          style={LINING_NUMS_STYLE}
         >
-          {/* Dashed Safe Daily Pace Guideline */}
-          {safeDailyPace > 0 && (
-            <div
-              className="pointer-events-none absolute left-0 right-0 z-10 flex items-center"
-              style={{ bottom: `calc(${paceLinePercent}% * 0.78 + 26px)` }}
+          <span className="text-on-surface-variant">
+            This Week:{' '}
+            <strong className="text-on-surface font-semibold">
+              {`${currencySymbol}${Math.round(sevenDayTotal).toLocaleString('en-IN')}`}
+            </strong>
+          </span>
+
+          {hasWeekDelta && weekDeltaPct !== null ? (
+            <span
+              className={
+                isLowerThanLastWeek ? 'fin-text-primary font-medium' : 'fin-text-peach font-medium'
+              }
             >
-              <div className="w-full border-b border-dashed border-on-tertiary-container/70" />
-              <span
-                className="absolute -top-5 right-0 rounded border border-dashed border-outline-variant/60 bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-on-tertiary-container"
-                style={LINING_NUMS_STYLE}
-              >
-                {currencySymbol}
-                {safeDailyPace} safe pace
-              </span>
-            </div>
+              {isLowerThanLastWeek ? '↓' : '↑'} {weekDeltaPct}% vs last week
+            </span>
+          ) : (
+            <span className="text-on-surface-variant">
+              {safeDailyPace > 0 ? paceStatusText : 'Pace untracked'}
+            </span>
           )}
+        </div>
 
-          {/* 7 Bars */}
-          <div className="z-20 grid h-full grid-cols-7 items-end gap-2 sm:gap-3 px-1">
-            {days.map((day, index) => {
-              const barHeightPct =
-                hasAnySpend && day.spent > 0
-                  ? Math.max(6, Math.round((day.spent / chartScaleMax) * 100))
-                  : 2;
-              const isOverPace = safeDailyPace > 0 && day.spent > safeDailyPace;
+        {days.length === 0 ? (
+          <EmptyState
+            compact={true}
+            icon={<BarChart3 className="h-5 w-5" />}
+            title="No 7-day spending history yet"
+            description="Log expenses to compare daily pace against your daily limit."
+            className="border-none bg-transparent"
+          />
+        ) : (
+          <div
+            role="region"
+            aria-label="Daily spending"
+            className="flex-1 flex flex-col justify-end pt-2"
+          >
+            {/* Daily limit threshold line */}
+            {safeDailyPace > 0 && (
+              <div
+                className="relative border-t border-dashed fin-chart-limit-line mb-1"
+                role="separator"
+                aria-label={`${currencySymbol}${safeDailyPace} daily limit`}
+                data-purpose="finances-limit-line"
+              />
+            )}
 
-              const barColorClass = day.isToday
-                ? isOverPace
-                  ? 'bg-error'
-                  : 'bg-secondary'
-                : isOverPace
-                ? 'bg-on-tertiary-container/80'
-                : day.spent > 0
-                ? 'bg-surface-container-highest hover:bg-outline/50'
-                : 'bg-surface-container';
+            {/* 7 Bars grounded on x-axis baseline */}
+            <div
+              className="grid grid-cols-7 gap-2 items-end border-b fin-hairline pt-2"
+              style={{ height: '116px' }}
+            >
+              {days.map((day, index) => {
+                const spent = Number(day.spent) || 0;
+                const heightPx =
+                  spent > 0
+                    ? Math.max(8, Math.round((spent / chartScaleMax) * 86))
+                    : 3;
 
-              return (
-                <div
-                  key={`${day.date ?? day.dayLabel}-${index}`}
-                  className="group flex h-full flex-col items-center justify-end gap-1.5"
-                >
-                  <span
-                    className={`font-mono text-[10px] transition-opacity ${
-                      day.isToday
-                        ? 'rounded border border-dashed border-outline-variant/60 bg-surface px-1.5 py-0.5 font-semibold text-secondary'
-                        : 'text-on-surface-variant opacity-75 group-hover:opacity-100'
-                    }`}
-                    style={LINING_NUMS_STYLE}
+                return (
+                  <div
+                    key={`${day.date ?? day.dayLabel}-${index}`}
+                    className="flex flex-col items-center justify-end gap-1 h-full"
                   >
-                    {day.spent > 0 ? `${currencySymbol}${Math.round(day.spent)}` : '—'}
-                  </span>
-                  <div className="flex w-full flex-1 items-end justify-center">
+                    <span
+                      className="font-mono text-[11px] leading-4 text-on-surface-variant tabular-nums"
+                      style={LINING_NUMS_STYLE}
+                    >
+                      {spent > 0 ? `${currencySymbol}${Math.round(spent)}` : '-'}
+                    </span>
                     <div
-                      className={`w-full max-w-[38px] rounded-t-md transition-all duration-300 ${barColorClass}`}
-                      style={{ height: `${barHeightPct}%` }}
-                      title={`${day.dayLabel}: ${currencySymbol}${Math.round(day.spent)}`}
+                      className={`w-6 sm:w-7 rounded-t-[8px] transition-all duration-300 ${
+                        day.isToday
+                          ? 'fin-chart-bar-today'
+                          : 'fin-chart-bar-past border border-b-0'
+                      }`}
+                      style={{ height: `${heightPx}px` }}
+                      title={`${day.dayLabel}: ${currencySymbol}${Math.round(spent)}`}
                     />
                   </div>
-                  <span
-                    className={`inline-flex items-center gap-1 font-mono text-[11px] ${
-                      day.isToday
-                        ? 'font-semibold text-secondary'
-                        : 'text-on-surface-variant'
-                    }`}
-                  >
-                    {day.isToday && (
-                      <span
-                        className="h-1.5 w-1.5 rounded-full bg-secondary"
-                        aria-hidden="true"
-                      />
-                    )}
-                    {day.isToday ? 'Today' : day.dayLabel}
-                  </span>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
+
+            {/* X-Axis Day Labels */}
+            <div className="grid grid-cols-7 gap-2 pt-1.5 items-center text-center">
+              {days.map((day, index) => (
+                <span
+                  key={`label-${day.date ?? day.dayLabel}-${index}`}
+                  className={`font-mono text-[11px] leading-4 ${
+                    day.isToday
+                      ? 'inline-flex items-center justify-center gap-1 fin-text-primary font-medium'
+                      : 'text-on-surface-variant'
+                  }`}
+                >
+                  {day.isToday && (
+                    <span className="w-1.5 h-1.5 rounded-full fin-dot-brand shrink-0" aria-hidden="true" />
+                  )}
+                  <span>{day.isToday ? 'Today' : day.dayLabel}</span>
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
-      )}
-
-      {/* Card Footer matching Figma This Week & trend */}
-      <div
-        className="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/30 pt-3 font-mono text-label-sm text-on-surface-variant"
-        style={LINING_NUMS_STYLE}
-      >
-        <span>
-          This Week:{' '}
-          <span className="font-semibold text-on-surface">
-            {`${currencySymbol}${Math.round(sevenDayTotal).toLocaleString('en-IN')}`}
-          </span>
-        </span>
-
-        {hasWeekDelta && weekDeltaPct !== null ? (
-          <span
-            className={`font-medium ${
-              isLowerThanLastWeek ? 'text-secondary' : 'text-on-tertiary-container'
-            }`}
-          >
-            {isLowerThanLastWeek ? '↓' : '↑'} {weekDeltaPct}% vs last week
-          </span>
-        ) : (
-          <span className="text-on-surface-variant">
-            {maxDaySpend > 0
-              ? `Peak: ${currencySymbol}${Math.round(maxDaySpend).toLocaleString('en-IN')}`
-              : 'No spend in last 7d'}
-          </span>
         )}
       </div>
-    </Card>
+    </article>
   );
 }

@@ -1,303 +1,204 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { FileText, Folder, Lightbulb, ArrowRight, Plus } from 'lucide-react';
+import {
+  ClipboardList,
+  Folder,
+  FolderOpen,
+  Lightbulb,
+  ArrowRight,
+} from 'lucide-react';
 import type { AssignmentWithProject } from '@/lib/actions/assignments';
 import type { ProjectWithMetrics } from '@/lib/actions/projects';
 import type { NoteWithProject } from '@/lib/actions/notes';
-import { Card } from '@/components/ui/card';
 import { Pill } from '@/components/ui/pill';
+import { BottomCardShell, BottomInsetEmpty } from './bottom-card-shell';
 
 interface DashboardRightColumnProps {
   assignments: AssignmentWithProject[];
   projects: ProjectWithMetrics[];
   notes: NoteWithProject[];
-  onOpenQuickCapture: (prefix: string) => void;
+  onOpenSmartInput: (prefix: string) => void;
 }
 
 const LINING_NUMS_STYLE: React.CSSProperties = {
   fontVariantNumeric: 'lining-nums tabular-nums',
 };
 
-const CIRCLE_PLUS_BTN_CLASS =
-  'flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-primary transition-colors hover:border-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50';
-
 export function DashboardRightColumn({
   assignments,
   projects,
   notes,
-  onOpenQuickCapture,
+  onOpenSmartInput,
 }: DashboardRightColumnProps) {
+  const [ideaDraft, setIdeaDraft] = useState('');
+
   const pendingAssignments = assignments.filter(
     (a) => a.status !== 'graded' && a.status !== 'submitted'
   );
-  const displayAssignments = pendingAssignments;
-
   const activeProjects = projects.filter(
     (p) => p.status === 'active' || p.status === 'backlog'
   );
-  const displayProjects = activeProjects;
 
-  const recentIdeas = notes;
+  const handleIdeaSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = ideaDraft.trim();
+    onOpenSmartInput(trimmed ? `Idea: ${trimmed}` : 'Idea: ');
+    setIdeaDraft('');
+  };
 
   return (
     <>
       {/* Assignments Card */}
-      <Card
-        as="article"
-        padding="none"
-        surface="lowest"
-        className="flex h-full min-h-[248px] flex-col overflow-hidden min-w-0 !border-outline-variant"
-        data-purpose="submissions-card"
+      <BottomCardShell
+        purpose="submissions-card"
+        title="Assignments"
+        icon={<ClipboardList className="h-4 w-4" />}
+        actionHref="/assignments"
+        actionLabel="Add Assignment"
       >
-        {/* Zone 1: Header Strip */}
-        <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-lowest px-4">
-          <div className="flex items-center gap-2 min-w-0">
-            <FileText className="h-4 w-4 shrink-0 text-outline" aria-hidden="true" />
-            <h2 className="font-sans text-title-md font-semibold !text-[14px] tracking-tight text-on-surface">
-              Assignments
-            </h2>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
-            <Link
-              href="/assignments"
-              className="font-mono text-[11px] text-outline transition-colors hover:text-primary whitespace-nowrap"
-              style={LINING_NUMS_STYLE}
-            >
-              {pendingAssignments.length} due
-            </Link>
-            <Link
-              href="/assignments"
-              aria-label="Add Assignment"
-              title="Add Assignment"
-              className={CIRCLE_PLUS_BTN_CLASS}
-            >
-              <Plus className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Zone 2: Tinted Body Zone with Padded Inset Panel */}
-        <div
-          className="flex flex-1 flex-col bg-surface-container p-[12.5px] min-w-0"
-          data-purpose="bottom-body-zone"
-        >
-          <div
-            className="flex flex-1 flex-col rounded-[20px] border border-outline-variant bg-surface-container-high p-3.5 min-w-0"
-            data-purpose="bottom-inset-panel"
-          >
-            {displayAssignments.length === 0 ? (
-              <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
-                <p className="font-sans text-[13px] font-semibold text-on-surface leading-snug">
-                  No pending submissions
-                </p>
-                <Link
-                  href="/assignments"
-                  className="font-sans text-[11px] text-outline hover:text-primary hover:underline leading-snug"
-                >
-                  All coursework and assignments are up to date.
-                </Link>
-              </div>
-            ) : (
-              <div className="flex flex-col justify-start divide-y divide-outline-variant/40">
-                {displayAssignments.map((assignment) => (
-                  <Link
-                    key={assignment.id}
-                    href="/assignments"
-                    className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0 transition-colors hover:text-primary"
+        {pendingAssignments.length === 0 ? (
+          <BottomInsetEmpty
+            icon={<ClipboardList className="h-3.5 w-3.5" />}
+            title="No pending submissions"
+            description="All coursework and assignments are up to date."
+            ctaHref="/assignments"
+            ctaLabel="+ New Assignment"
+          />
+        ) : (
+          <div className="flex flex-col justify-start divide-y divide-outline-variant/40">
+            {pendingAssignments.map((assignment) => (
+              <Link
+                key={assignment.id}
+                href="/assignments"
+                className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0 transition-colors hover:text-primary"
+              >
+                <div className="min-w-0">
+                  <p className="font-sans text-body-xs sm:text-body-sm font-medium text-on-surface leading-snug line-clamp-2 break-words">
+                    {assignment.title}
+                  </p>
+                  <span
+                    className="font-mono text-[11px] dash-text-muted"
+                    style={LINING_NUMS_STYLE}
                   >
-                    <div className="min-w-0">
-                      <p className="font-sans text-body-xs sm:text-body-sm font-medium text-on-surface leading-snug line-clamp-2 break-words">
-                        {assignment.title}
-                      </p>
-                      <span
-                        className="font-mono text-[11px] text-outline"
-                        style={LINING_NUMS_STYLE}
-                      >
-                        {assignment.due_date ? `Due ${assignment.due_date.slice(0, 10)}` : 'No due date'}
-                      </span>
-                    </div>
-                    <Pill tone="tertiary">Pending</Pill>
-                  </Link>
-                ))}
-              </div>
-            )}
+                    {assignment.due_date ? `Due ${assignment.due_date.slice(0, 10)}` : 'No due date'}
+                  </span>
+                </div>
+                <Pill tone="tertiary">Pending</Pill>
+              </Link>
+            ))}
           </div>
-        </div>
-      </Card>
+        )}
+      </BottomCardShell>
 
       {/* Projects Card */}
-      <Card
-        as="article"
-        padding="none"
-        surface="lowest"
-        className="flex h-full min-h-[248px] flex-col overflow-hidden min-w-0 !border-outline-variant"
-        data-purpose="projects-card"
+      <BottomCardShell
+        purpose="projects-card"
+        title="Projects"
+        icon={<Folder className="h-4 w-4" />}
+        actionHref="/projects"
+        actionLabel="Add Project"
       >
-        {/* Zone 1: Header Strip */}
-        <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-lowest px-4">
-          <div className="flex items-center gap-2 min-w-0">
-            <Folder className="h-4 w-4 shrink-0 text-outline" aria-hidden="true" />
-            <h2 className="font-sans text-title-md font-semibold !text-[14px] tracking-tight text-on-surface">
-              Projects
-            </h2>
-          </div>
+        {activeProjects.length === 0 ? (
+          <BottomInsetEmpty
+            icon={<FolderOpen className="h-3.5 w-3.5" />}
+            title="No projects yet."
+            description="Start a project to track goals and milestones."
+            ctaHref="/projects"
+            ctaLabel="New project +"
+          />
+        ) : (
+          <div className="flex flex-col justify-start divide-y divide-outline-variant/40">
+            {activeProjects.map((project) => {
+              const total = project.total_tasks ?? 0;
+              const completed = project.completed_tasks ?? 0;
 
-          <div className="flex shrink-0 items-center gap-2">
-            <Link
-              href="/projects"
-              className="font-mono text-[11px] text-outline transition-colors hover:text-primary whitespace-nowrap"
-              style={LINING_NUMS_STYLE}
-            >
-              {activeProjects.length} active
-            </Link>
-            <Link
-              href="/projects"
-              aria-label="Add Project"
-              title="Add Project"
-              className={CIRCLE_PLUS_BTN_CLASS}
-            >
-              <Plus className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Zone 2: Tinted Body Zone with Padded Inset Panel */}
-        <div
-          className="flex flex-1 flex-col bg-surface-container p-[12.5px] min-w-0"
-          data-purpose="bottom-body-zone"
-        >
-          <div
-            className="flex flex-1 flex-col rounded-[20px] border border-outline-variant bg-surface-container-high p-4 min-w-0"
-            data-purpose="bottom-inset-panel"
-          >
-            {displayProjects.length === 0 ? (
-              <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
-                <p className="font-sans text-[13px] font-semibold text-on-surface leading-snug">
-                  No active projects
-                </p>
+              return (
                 <Link
+                  key={project.id}
                   href="/projects"
-                  className="font-mono text-[11px] font-medium text-primary hover:underline"
+                  className="flex items-center justify-between gap-2.5 py-2 first:pt-0 last:pb-0 transition-colors hover:text-primary"
                 >
-                  Start a project →
+                  <span className="font-sans text-body-xs sm:text-body-sm font-medium text-on-surface leading-snug break-words min-w-0">
+                    {project.title}
+                  </span>
+                  <span
+                    className="shrink-0 font-mono text-[11px] dash-text-muted"
+                    style={LINING_NUMS_STYLE}
+                  >
+                    {completed}/{total} tasks
+                  </span>
                 </Link>
-              </div>
-            ) : (
-              <div className="flex flex-col justify-start divide-y divide-outline-variant/40">
-                {displayProjects.map((project) => {
-                  const total = project.total_tasks ?? 0;
-                  const completed = project.completed_tasks ?? 0;
-
-                  return (
-                    <Link
-                      key={project.id}
-                      href="/projects"
-                      className="flex items-center justify-between gap-2.5 py-2 first:pt-0 last:pb-0 transition-colors hover:text-primary"
-                    >
-                      <span className="font-sans text-body-xs sm:text-body-sm font-medium text-on-surface leading-snug break-words min-w-0">
-                        {project.title}
-                      </span>
-                      <span
-                        className="shrink-0 font-mono text-[11px] text-outline"
-                        style={LINING_NUMS_STYLE}
-                      >
-                        {completed}/{total} tasks
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
+              );
+            })}
           </div>
-        </div>
-      </Card>
+        )}
+      </BottomCardShell>
 
       {/* Ideas Scratchpad Card */}
-      <Card
-        as="article"
-        padding="none"
-        surface="lowest"
-        className="flex h-full min-h-[248px] flex-col overflow-hidden min-w-0 !border-outline-variant"
-        data-purpose="projects-ideas-card"
-      >
-        {/* Zone 1: Header Strip */}
-        <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-lowest px-4">
-          <div className="flex items-center gap-2 min-w-0">
-            <Lightbulb className="h-4 w-4 shrink-0 text-outline" aria-hidden="true" />
-            <h2 className="font-sans text-title-md font-semibold !text-[14px] tracking-tight text-on-surface">
-              <Link href="/notes" className="transition-colors hover:text-primary">
-                Ideas
-              </Link>
-            </h2>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onOpenQuickCapture('Note: ')}
-            aria-label="Add Idea"
-            title="Capture Idea"
-            className={CIRCLE_PLUS_BTN_CLASS}
-          >
-            <Plus className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Zone 2: Tinted Body Zone with Shorter Inset Panel + Capture Input */}
-        <div
-          className="flex flex-1 flex-col gap-[10px] bg-surface-container p-[12.5px] min-w-0"
-          data-purpose="bottom-body-zone"
-        >
-          <div
-            className="flex flex-1 min-h-[129.5px] flex-col rounded-[20px] border border-outline-variant bg-surface-container-high px-3.5 py-2.5 min-w-0"
-            data-purpose="bottom-inset-panel"
-          >
-            {recentIdeas.length === 0 ? (
-              <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
-                <p className="font-sans text-[13px] font-semibold text-on-surface leading-tight">
-                  No ideas yet.
-                </p>
-                <p className="font-sans text-[11px] text-outline leading-snug break-words">
-                  Jot a quick thought and it routes directly to your Notes.
-                </p>
-              </div>
-            ) : (
-              <div className="flex flex-col justify-start divide-y divide-outline-variant/40">
-                {recentIdeas.map((note) => (
-                  <Link
-                    key={note.id}
-                    href="/notes"
-                    className="block py-1.5 first:pt-0 last:pb-0 transition-colors hover:text-primary"
-                  >
-                    <p className="font-sans text-body-xs sm:text-body-sm font-medium text-on-surface leading-snug line-clamp-2 break-words">
-                      {note.title || 'Untitled note'}
-                    </p>
-                    {note.content && (
-                      <p className="mt-0.5 line-clamp-2 font-sans text-[11px] text-outline leading-snug break-words">
-                        {note.content}
-                      </p>
-                    )}
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onOpenQuickCapture('Note: ')}
+      <BottomCardShell
+        purpose="projects-ideas-card"
+        title={
+          <Link href="/notes" className="transition-colors hover:opacity-90">
+            Ideas
+          </Link>
+        }
+        icon={<Lightbulb className="h-4 w-4" />}
+        onActionClick={() => onOpenSmartInput('Idea: ')}
+        actionLabel="Add Idea"
+        footer={
+          <form
+            onSubmit={handleIdeaSubmit}
             data-purpose="ideas-capture-trigger"
-            className="flex min-h-[33px] w-full shrink-0 items-center justify-between gap-2 rounded-[8.5px] border border-outline-variant bg-surface-container-lowest pl-3 pr-1.5 py-1 font-sans text-[12px] text-outline transition-colors hover:border-outline hover:text-on-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+            className="flex w-full shrink-0 items-center justify-between gap-2 rounded-[12px] border pl-3 pr-1 py-1"
           >
-            <span className="text-left">Capture a thought...</span>
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-primary text-on-primary">
+            <input
+              type="text"
+              data-purpose="ideas-capture-input"
+              value={ideaDraft}
+              onChange={(e) => setIdeaDraft(e.target.value)}
+              placeholder="Capture a thought..."
+              aria-label="Capture a thought"
+              className="bg-transparent border-none p-0 w-full font-sans text-[13px] leading-[18px] focus:ring-0 focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Save thought"
+              data-purpose="ideas-capture-submit"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] transition-opacity hover:opacity-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+            >
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </span>
-          </button>
-        </div>
-      </Card>
+            </button>
+          </form>
+        }
+      >
+        {notes.length === 0 ? (
+          <BottomInsetEmpty
+            title="No ideas yet."
+            description="Jot a quick thought and it routes directly to your Notes."
+          />
+        ) : (
+          <div className="flex flex-col justify-start divide-y divide-outline-variant/40">
+            {notes.map((note) => (
+              <Link
+                key={note.id}
+                href="/notes"
+                className="block py-1.5 first:pt-0 last:pb-0 transition-colors hover:text-primary"
+              >
+                <p className="font-sans text-body-xs sm:text-body-sm font-medium text-on-surface leading-snug line-clamp-2 break-words">
+                  {note.title || 'Untitled note'}
+                </p>
+                {note.content && (
+                  <p className="mt-0.5 line-clamp-2 font-sans text-[11px] dash-text-muted leading-snug break-words">
+                    {note.content}
+                  </p>
+                )}
+              </Link>
+            ))}
+          </div>
+        )}
+      </BottomCardShell>
     </>
   );
 }

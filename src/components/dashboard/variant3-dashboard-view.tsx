@@ -55,7 +55,7 @@ export function Variant3DashboardView({
   dailyLoopData = null,
   forcedTodayMode = null,
 }: Variant3DashboardProps) {
-  const openQuickCapture = useUIStore((s) => s.openQuickCapture);
+  const openSmartInput = useUIStore((s) => s.openSmartInput);
 
   const fallbackTodayStr = dailyLoopData?.todayDateStr || new Date().toISOString().slice(0, 10);
   const derivedMeta = formatCalendarMetaFromDateString(fallbackTodayStr);
@@ -262,20 +262,21 @@ export function Variant3DashboardView({
       data-purpose="dashboard-stage"
     >
       <div
-        className="flex w-full flex-col p-3 md:p-4 lg:px-6 lg:pt-4 lg:pb-8 transition-colors"
+        className="flex w-full flex-col px-4 py-4 sm:px-6 lg:py-4 lg:pb-8 transition-colors"
         data-purpose="dashboard-viewport-container"
       >
         <div
-          className="flex flex-col gap-[13px] min-w-0 pb-0"
+          className="flex flex-col gap-4 min-w-0 pb-0"
           data-purpose="dashboard-workspace"
         >
           {/* 1. Greeting & Real Date Header (dashboard-only: no bottom hairline) */}
           <PageHeader
+            data-purpose="dashboard-greeting-header"
             title={`${greetingTime}, ${firstName}`}
             isDashboardGreeting
             subtitle={`${resolvedDayName}, ${resolvedDateFormatted}`}
             align="baseline"
-            className="!border-b-0 !pb-0 !mb-0 [&_h1]:text-[clamp(1.875rem,1.4vw+1.1rem,2.5rem)] [&_h1]:leading-[1.08]"
+            className="!border-b-0 !pb-0 !mb-0 [&_h1]:!text-[26px] [&_h1]:!leading-[32px] lg:[&_h1]:!text-[34px] lg:[&_h1]:!leading-[42px] [&_h1]:!tracking-[-0.5px]"
           />
 
           {/* Automatic Client Timezone Sync */}
@@ -283,21 +284,21 @@ export function Variant3DashboardView({
 
           {/* 2. Upper Two-Column Grid: Left (Telemetry + Expenses) & Right (Today Card) */}
           <section
-            className="grid grid-cols-1 lg:grid-cols-12 gap-[10px] items-stretch"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch"
             data-purpose="dashboard-upper-grid"
           >
             {/* Left Column: Life Score + Time Focused, Daily Streak, Expenses */}
-            <div className="lg:col-span-4 flex flex-col gap-[8px] min-w-0">
+            <div className="lg:col-span-4 flex flex-col gap-3 min-w-0">
               <StatsRow
                 data={effectiveDailyLoop}
-                onOpenQuickCapture={openQuickCapture}
+                onOpenSmartInput={openSmartInput}
                 hideDevControls={true}
               />
               <div className="flex-1 flex flex-col min-w-0">
                 <DashboardExpensesCard
                   financialAnalytics={financialAnalytics}
                   currentMonth={currentMonth}
-                  onOpenQuickCapture={openQuickCapture}
+                  onOpenSmartInput={openSmartInput}
                   className="flex-1"
                 />
               </div>
@@ -317,14 +318,14 @@ export function Variant3DashboardView({
                 initialCheckIn={effectiveDailyLoop.todayCheckIn}
                 finishedTodayItems={finishedTodayItems}
                 onToggleTask={handleToggleTask}
-                onOpenQuickCapture={openQuickCapture}
+                onOpenSmartInput={openSmartInput}
               />
             </div>
           </section>
 
           {/* 3. Bottom Four Equal-Width, Equal-Height Cards: Habits, Assignments, Projects, Ideas */}
           <section
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[11px] items-stretch"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-stretch"
             data-purpose="dashboard-bottom-band"
           >
             <DashboardHabitsCard
@@ -336,7 +337,7 @@ export function Variant3DashboardView({
               assignments={initialAssignments}
               projects={initialProjects}
               notes={initialNotes}
-              onOpenQuickCapture={openQuickCapture}
+              onOpenSmartInput={openSmartInput}
             />
           </section>
         </div>

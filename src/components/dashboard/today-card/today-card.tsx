@@ -32,7 +32,7 @@ export interface TodayCardProps {
   finishedTodayItems: FinishedTodayItem[];
   isDevMockActive?: boolean;
   onToggleTask: (taskId: string) => void;
-  onOpenQuickCapture?: (prefix: string) => void;
+  onOpenSmartInput?: (prefix: string) => void;
   onStartFocus?: (durationMinutes: number, taskId: string | null, taskTitle: string | null) => void;
 }
 
@@ -55,7 +55,7 @@ export function TodayCard({
   finishedTodayItems,
   isDevMockActive = false,
   onToggleTask,
-  onOpenQuickCapture,
+  onOpenSmartInput,
   onStartFocus,
 }: TodayCardProps) {
   const [clockMode, setClockMode] = useState<TodayMode>(initialMode);
@@ -131,67 +131,75 @@ export function TodayCard({
       as="article"
       padding="none"
       surface="lowest"
-      className="relative flex h-full min-h-[492px] flex-1 flex-col p-4 sm:p-[25.5px] !border-outline-variant"
+      className="relative flex h-full min-h-[492px] flex-1 flex-col overflow-hidden !border-outline-variant"
       data-purpose="today-card"
       data-today-mode={effectiveMode}
     >
-      {/* Header */}
-      <div className="mb-4 flex shrink-0 items-center justify-between gap-2">
-        <h2 className="font-sans text-title-md font-semibold tracking-tight text-on-surface">
+      {/* Forest Green Header */}
+      <div
+        data-purpose="dashboard-forest-header"
+        className="px-4 py-2 flex shrink-0 items-center justify-between gap-2"
+      >
+        <h2
+          data-purpose="dashboard-forest-header-title"
+          className="font-sans text-[15px] leading-5 tracking-[-0.1px] font-semibold"
+        >
           Today
         </h2>
 
         <Pill
           tone={badgeTone}
           dot={true}
-          className={`h-[25px] rounded-full border border-outline-variant bg-surface-container px-3 text-[11px] font-medium text-on-surface [&>span:first-child]:h-1.5 [&>span:first-child]:w-1.5 ${
-            effectiveMode === 'daytime' ? '[&>span:first-child]:bg-primary' : ''
-          }`}
+          data-purpose="today-mode-pill"
+          data-mode={effectiveMode}
+          className="rounded-full px-2 py-0.5 font-mono text-[11px] leading-4 [&>span:first-child]:h-1.5 [&>span:first-child]:w-1.5"
         >
           {MODE_LABELS[effectiveMode]}
         </Pill>
       </div>
 
       {/* Mode Content */}
-      {effectiveMode === 'morning' && (
-        <MorningState
-          tasks={tasks}
-          selectedTaskId={selectedTaskId}
-          deadlines48hCount={deadlines48hCount}
-          pendingHabitsCount={pendingHabitsCount}
-          focusInsight={focusInsight}
-          activeTimer={activeTimerSnapshot}
-          onSelectTask={setSelectedTaskId}
-          onToggleTask={onToggleTask}
-          onStartDay={() => setHasStartedDay(true)}
-          onOpenFocusView={openFullscreenGlobal}
-          onAddTask={() => onOpenQuickCapture?.('Task: ')}
-        />
-      )}
+      <div className="px-4 py-3 flex-1 flex flex-col min-w-0">
+        {effectiveMode === 'morning' && (
+          <MorningState
+            tasks={tasks}
+            selectedTaskId={selectedTaskId}
+            deadlines48hCount={deadlines48hCount}
+            pendingHabitsCount={pendingHabitsCount}
+            focusInsight={focusInsight}
+            activeTimer={activeTimerSnapshot}
+            onSelectTask={setSelectedTaskId}
+            onToggleTask={onToggleTask}
+            onStartDay={() => setHasStartedDay(true)}
+            onOpenFocusView={openFullscreenGlobal}
+            onAddTask={() => onOpenSmartInput?.('Task: ')}
+          />
+        )}
 
-      {effectiveMode === 'daytime' && (
-        <DaytimeState
-          tasks={tasks}
-          selectedTaskId={selectedTaskId}
-          checklist={streakState.checklist}
-          focusInsight={focusInsight}
-          activeTimer={activeTimerSnapshot}
-          onSelectTask={setSelectedTaskId}
-          onToggleTask={onToggleTask}
-          onStartFocus={handleStartFocus}
-          onOpenFocusView={openFullscreenGlobal}
-          onOpenQuickCapture={onOpenQuickCapture}
-        />
-      )}
+        {effectiveMode === 'daytime' && (
+          <DaytimeState
+            tasks={tasks}
+            selectedTaskId={selectedTaskId}
+            checklist={streakState.checklist}
+            focusInsight={focusInsight}
+            activeTimer={activeTimerSnapshot}
+            onSelectTask={setSelectedTaskId}
+            onToggleTask={onToggleTask}
+            onStartFocus={handleStartFocus}
+            onOpenFocusView={openFullscreenGlobal}
+            onOpenSmartInput={onOpenSmartInput}
+          />
+        )}
 
-      {effectiveMode === 'evening' && (
-        <EveningState
-          initialCheckIn={initialCheckIn}
-          finishedItems={finishedTodayItems}
-          streakState={streakState}
-          isDevMockActive={isDevMockActive}
-        />
-      )}
+        {effectiveMode === 'evening' && (
+          <EveningState
+            initialCheckIn={initialCheckIn}
+            finishedItems={finishedTodayItems}
+            streakState={streakState}
+            isDevMockActive={isDevMockActive}
+          />
+        )}
+      </div>
     </Card>
   );
 }

@@ -1,0 +1,289 @@
+/* Projects page visual tokens & theme-safe overrides matching Stitch reference strictly. */
+:is(:root, [data-theme]) [data-purpose="workspace-main"]:has([data-purpose="projects-stage"]),
+:is(:root, [data-theme]) [data-purpose="projects-stage"] {
+  --proj-canvas: #F4F2EC;
+  --proj-surface: #FAF9F5;
+  --proj-board-body: #F8F7F2;
+  --proj-card-pure: #FFFFFF;
+  --proj-empty-bg: #F1EFE7;
+  --proj-pill-bg: #EAE8DF;
+  --proj-pill-ink: #4A4F4B;
+  --proj-ink: #1C1F1D;
+  --proj-ink-muted: #5E635E;
+  --proj-ink-subtle: #656A64;
+  --proj-border: #DDDAD0;
+  --proj-border-card: #E6E3DA;
+  --proj-track: #E5E3DA;
+  --proj-accent: #1C5440;
+  --proj-on-accent: #FFFFFF;
+  --proj-accent-divider: rgba(255, 255, 255, 0.2);
+  --proj-accent-dot: rgba(255, 255, 255, 0.4);
+  --proj-dot-brand: #2A7B62;
+  --proj-dot-morning: #C85A32;
+  --proj-teal-bg: #DCECE5;
+  --proj-teal-ink: #1C5440;
+  --proj-teal-border: #BDD8CD;
+  --proj-peach-bg: #F6E5DE;
+  --proj-peach-ink: #9A3412;
+  --proj-red-bg: #F8E1E1;
+  --proj-red-ink: #991B1B;
+}
+
+.dark [data-purpose="workspace-main"]:has([data-purpose="projects-stage"]),
+.dark [data-purpose="projects-stage"],
+[data-theme="dark"] [data-purpose="workspace-main"]:has([data-purpose="projects-stage"]),
+[data-theme="dark"] [data-purpose="projects-stage"] {
+  --proj-canvas: #141312;
+  --proj-surface: #1C1B1A;
+  --proj-board-body: #181716;
+  --proj-card-pure: #0F0E0D;
+  --proj-empty-bg: #211F1E;
+  --proj-pill-bg: #211F1E;
+  --proj-pill-ink: #BBCAC6;
+  --proj-ink: #E6E1DF;
+  --proj-ink-muted: #BBCAC6;
+  --proj-ink-subtle: #859490;
+  --proj-border: #3C4947;
+  --proj-border-card: #3C4947;
+  --proj-track: #2B2A28;
+  --proj-accent: #1C5440;
+  --proj-on-accent: #E8EDE4;
+  --proj-accent-divider: rgba(232, 237, 228, 0.16);
+  --proj-accent-dot: rgba(232, 237, 228, 0.45);
+  --proj-dot-brand: #4FDBC8;
+  --proj-dot-morning: #FFB95F;
+  --proj-teal-bg: #00423B;
+  --proj-teal-ink: #71F8E4;
+  --proj-teal-border: rgba(79, 219, 200, 0.35);
+  --proj-peach-bg: #5B3800;
+  --proj-peach-ink: #FFB95F;
+  --proj-red-bg: rgba(220, 38, 38, 0.18);
+  --proj-red-ink: #FCA5A5;
+}
+
+html[data-theme="monsoon-night"] [data-purpose="workspace-main"]:has([data-purpose="projects-stage"]),
+html[data-theme="monsoon-night"] [data-purpose="projects-stage"] {
+  --proj-canvas: #0E1511;
+  --proj-surface: #16211B;
+  --proj-board-body: #131D17;
+  --proj-card-pure: #1A2820;
+  --proj-empty-bg: #1C2A23;
+  --proj-pill-bg: #1C2A23;
+  --proj-pill-ink: #9DB0A3;
+  --proj-ink: #E8EDE4;
+  --proj-ink-muted: #9DB0A3;
+  --proj-ink-subtle: #5E7569;
+  --proj-border: #2A3B32;
+  --proj-border-card: #2A3B32;
+  --proj-track: #24332B;
+  --proj-accent: #1C5440;
+  --proj-on-accent: #E8EDE4;
+  --proj-accent-divider: rgba(232, 237, 228, 0.16);
+  --proj-accent-dot: rgba(232, 237, 228, 0.45);
+  --proj-dot-brand: #7FB896;
+  --proj-dot-morning: #D9805A;
+  --proj-teal-bg: rgba(127, 184, 150, 0.16);
+  --proj-teal-ink: #98C9AC;
+  --proj-teal-border: rgba(127, 184, 150, 0.32);
+  --proj-peach-bg: rgba(217, 128, 90, 0.18);
+  --proj-peach-ink: #F5C5B2;
+  --proj-red-bg: rgba(220, 38, 38, 0.18);
+  --proj-red-ink: #FCA5A5;
+}
+
+html:is(:root, [data-theme]) [data-purpose="workspace-main"]:has([data-purpose="projects-stage"]) {
+  background-color: var(--proj-canvas) !important;
+}
+
+/* Primary Pill CTA (+ New Project) */
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-new-btn"] {
+  background-color: var(--proj-accent) !important;
+  color: var(--proj-on-accent) !important;
+  border-radius: 9999px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-new-btn"] * {
+  color: var(--proj-on-accent) !important;
+}
+
+html[data-theme="monsoon-night"] [data-purpose="projects-stage"] [data-purpose="projects-new-btn"] {
+  background-color: #7FB896 !important;
+  color: #0E1511 !important;
+}
+
+html[data-theme="monsoon-night"] [data-purpose="projects-stage"] [data-purpose="projects-new-btn"] * {
+  color: #0E1511 !important;
+}
+
+/* KPI Cards & Filter Bar */
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-kpi-card"] {
+  background-color: var(--proj-surface) !important;
+  border-color: var(--proj-border) !important;
+  border-radius: 16px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-filter-bar"] {
+  background-color: var(--proj-surface) !important;
+  border-color: var(--proj-border) !important;
+  border-radius: 12px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-kpi-dot"] {
+  background-color: var(--proj-dot-brand) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-kpi-check"] {
+  color: var(--proj-accent) !important;
+}
+
+html[data-theme="monsoon-night"] [data-purpose="projects-stage"] [data-purpose="projects-kpi-check"] {
+  color: #7FB896 !important;
+}
+
+html.dark:not([data-theme="monsoon-night"]) [data-purpose="projects-stage"] [data-purpose="projects-kpi-check"] {
+  color: #4FDBC8 !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-kpi-pause"] {
+  color: var(--proj-dot-morning) !important;
+}
+
+/* Filter Pill Select, Search & View Switcher */
+html:is(:root, [data-theme]) [data-purpose="projects-stage"] select[data-purpose="projects-priority-select"],
+html:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-search-wrap"],
+html:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-view-tablist"] {
+  background-color: var(--proj-pill-bg) !important;
+  border-color: var(--proj-border) !important;
+  color: var(--proj-ink) !important;
+  border-radius: 9999px !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-search-wrap"] input[data-purpose="projects-search-input"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--proj-ink) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-view-tab-active"] {
+  background-color: var(--proj-surface) !important;
+  border-color: var(--proj-border) !important;
+  color: var(--proj-ink) !important;
+  border-radius: 9999px !important;
+}
+
+html.dark [data-purpose="projects-stage"] [data-purpose="projects-view-tab-active"] {
+  background-color: #2B2A28 !important;
+  border-color: #5C6B68 !important;
+}
+
+html[data-theme="monsoon-night"] [data-purpose="projects-stage"] [data-purpose="projects-view-tab-active"] {
+  background-color: #24332B !important;
+  border-color: #3E5448 !important;
+}
+
+/* Unified Kanban Container & Forest Green Header */
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-kanban-board"],
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-list-surface"],
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-timeline-surface"],
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-empty-surface"] {
+  border-radius: 16px !important;
+  border-color: var(--proj-border-card) !important;
+  background-color: var(--proj-board-body) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-kanban-header"],
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-kanban-mobile-header"] {
+  background-color: var(--proj-accent) !important;
+  color: var(--proj-on-accent) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-kanban-header"] h2,
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-kanban-mobile-header"] h2 {
+  color: var(--proj-on-accent) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-kanban-header-dot"] {
+  background-color: var(--proj-accent-dot) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-kanban-count"] {
+  background-color: var(--proj-surface) !important;
+  color: var(--proj-ink) !important;
+  border-radius: 9999px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-kanban-header"] > div + div {
+  border-color: var(--proj-accent-divider) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-kanban-body"] {
+  background-color: var(--proj-board-body) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-kanban-column"] {
+  border-color: var(--proj-border-card) !important;
+}
+
+/* Board Project Card & Badges */
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="project-board-card"] {
+  background-color: var(--proj-card-pure) !important;
+  border-color: var(--proj-border-card) !important;
+  border-radius: 12px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-empty-column-card"] {
+  background-color: var(--proj-empty-bg) !important;
+  border-color: var(--proj-border) !important;
+  border-radius: 12px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="projects-empty-add-btn"] {
+  color: var(--proj-accent) !important;
+}
+
+html[data-theme="monsoon-night"] [data-purpose="projects-stage"] [data-purpose="projects-empty-add-btn"] {
+  color: #7FB896 !important;
+}
+
+html.dark:not([data-theme="monsoon-night"]) [data-purpose="projects-stage"] [data-purpose="projects-empty-add-btn"] {
+  color: #4FDBC8 !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="project-progress-track"] {
+  background-color: var(--proj-track) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] [data-purpose="project-progress-fill"] {
+  background-color: var(--proj-accent) !important;
+}
+
+html[data-theme="monsoon-night"] [data-purpose="projects-stage"] [data-purpose="project-progress-fill"] {
+  background-color: #7FB896 !important;
+}
+
+html.dark:not([data-theme="monsoon-night"]) [data-purpose="projects-stage"] [data-purpose="project-progress-fill"] {
+  background-color: #4FDBC8 !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] .projects-badge-teal {
+  background-color: var(--proj-teal-bg) !important;
+  color: var(--proj-teal-ink) !important;
+  border-color: var(--proj-teal-border) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] .projects-badge-peach {
+  background-color: var(--proj-peach-bg) !important;
+  color: var(--proj-peach-ink) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] .projects-badge-red {
+  background-color: var(--proj-red-bg) !important;
+  color: var(--proj-red-ink) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="projects-stage"] .projects-badge-neutral {
+  background-color: var(--proj-pill-bg) !important;
+  color: var(--proj-pill-ink) !important;
+  border-color: var(--proj-border) !important;
+}

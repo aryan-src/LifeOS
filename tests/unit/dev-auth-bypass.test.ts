@@ -50,7 +50,7 @@ import {
   logFocusSession,
 } from '@/lib/actions/focus-session';
 import { getFullAccountExport } from '@/lib/actions/export';
-import { dispatchQuickCapture } from '@/lib/actions/quick-capture';
+import { commitSmartIntents } from '@/lib/actions/smart-input';
 import { updateUserTimezone } from '@/lib/actions/profile';
 
 function setNodeEnv(value: string) {
@@ -258,7 +258,15 @@ describe('Dev Auth Bypass Helper & Server Action Guards', () => {
         createTransaction(null, txForm),
         upsertDailyCheckIn({ mood: 'good' }),
         logFocusSession({ durationSeconds: 1500, mode: 'pomodoro' }),
-        dispatchQuickCapture('task Buy notebooks'),
+        commitSmartIntents([
+          {
+            id: 'intent-bypass-1',
+            type: 'task',
+            confidence: 0.95,
+            fields: { title: 'Buy notebooks' },
+            missing: [],
+          },
+        ]),
         updateUserTimezone('Asia/Kolkata'),
       ]);
 

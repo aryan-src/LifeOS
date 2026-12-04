@@ -70,21 +70,22 @@ export function HabitsSummaryTable({
       data-purpose="section-habits"
     >
       {/* Header */}
-      <div className="shrink-0 flex items-center justify-between pb-2 border-b border-stone-100 dark:border-zinc-800/60">
-        <h2 className="text-base font-bold font-serif text-stone-900 dark:text-zinc-100 tracking-tight leading-none">
+      <div className="shrink-0 flex items-center justify-between pb-2 border-b border-outline-variant/40">
+        <h2 className="text-base font-bold font-sans text-on-surface tracking-tight leading-none">
           Habits{' '}
-          <span className="text-stone-400 dark:text-zinc-500 font-sans font-normal text-[11px]">
+          <span className="text-on-surface-variant font-mono font-normal text-[11px]">
             ({habits.length} active)
           </span>
         </h2>
-        <span className="text-[11px] font-sans text-stone-500 dark:text-zinc-400">
-          This week · {consistencyPercent}%
+        <span className="text-[11px] font-sans text-on-surface-variant">
+          This week ·{' '}
+          <span className="font-mono tabular-nums">{consistencyPercent}%</span>
         </span>
       </div>
 
       {/* Content Table */}
       <div className="py-1 flex flex-col justify-center gap-1.5">
-        <div className="flex items-center justify-between text-[10px] font-mono text-stone-400 dark:text-zinc-500 pb-1 border-b border-stone-100/80 dark:border-zinc-800/60">
+        <div className="flex items-center justify-between text-[10px] font-mono text-outline pb-1 border-b border-outline-variant/40">
           <span className="w-24 text-[8.5px] uppercase tracking-wider">Habit</span>
           <div className="flex space-x-1.5 text-center">
             {dayLabels.map((lbl, idx) => (
@@ -92,7 +93,7 @@ export function HabitsSummaryTable({
                 key={idx}
                 className={`w-3.5 text-[8.5px] ${
                   idx === currentDayIndex
-                    ? 'font-bold text-stone-900 dark:text-zinc-100 bg-stone-100 dark:bg-zinc-800 rounded'
+                    ? 'font-bold text-on-surface bg-surface-container rounded'
                     : ''
                 }`}
               >
@@ -105,16 +106,16 @@ export function HabitsSummaryTable({
 
         <div className="space-y-1 pt-0.5">
           {displayHabits.length === 0 ? (
-            <div className="text-[11px] text-stone-400 dark:text-zinc-500 py-3 text-center">
+            <div className="text-[11px] text-on-surface-variant py-3 text-center">
               No habits configured.{' '}
-              <Link href="/habits" className="text-stone-700 dark:text-zinc-300 underline font-medium">
+              <Link href="/habits" className="text-on-surface underline font-medium">
                 Add habit
               </Link>
             </div>
           ) : (
             displayHabits.map((habit) => (
               <div key={habit.id} className="flex items-center justify-between text-xs group">
-                <span className="w-24 font-medium text-stone-700 dark:text-zinc-300 truncate text-[11px]">
+                <span className="w-24 font-sans font-medium text-on-surface truncate text-[11px]">
                   {habit.title}
                 </span>
                 <div className="flex space-x-1.5">
@@ -133,11 +134,11 @@ export function HabitsSummaryTable({
                         className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-[8px] transition-all ${
                           isDone
                             ? isToday
-                              ? 'ring-2 ring-emerald-500 ring-offset-1 dark:ring-offset-zinc-900 bg-emerald-500 text-white font-bold cursor-pointer'
-                              : 'bg-emerald-500 text-white'
+                              ? 'ring-2 ring-secondary ring-offset-1 ring-offset-surface-container-lowest bg-secondary text-on-secondary font-bold cursor-pointer'
+                              : 'bg-secondary text-on-secondary'
                             : isToday
-                            ? 'ring-2 ring-stone-300 dark:ring-zinc-600 ring-offset-1 dark:ring-offset-zinc-900 bg-stone-100 dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700 cursor-pointer'
-                            : 'bg-stone-100 dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700'
+                            ? 'ring-2 ring-outline-variant ring-offset-1 ring-offset-surface-container-lowest bg-surface-container-low border border-outline-variant cursor-pointer'
+                            : 'bg-surface-container-low border border-outline-variant'
                         }`}
                         title={isToday ? 'Click to toggle today' : undefined}
                       >
@@ -146,7 +147,7 @@ export function HabitsSummaryTable({
                     );
                   })}
                 </div>
-                <span className="w-11 text-right font-mono font-medium text-stone-700 dark:text-zinc-300 text-[10px]">
+                <span className="w-11 text-right font-mono tabular-nums font-medium text-on-surface text-[10px]">
                   🔥{habit.streak || 0}
                 </span>
               </div>
@@ -156,13 +157,13 @@ export function HabitsSummaryTable({
       </div>
 
       {/* Footer */}
-      <div className="mt-auto shrink-0 pt-1.5 border-t border-stone-100 dark:border-zinc-800/60 flex items-center justify-between text-xs">
-        <span className="text-[10px] font-mono text-stone-400 dark:text-zinc-500">
+      <div className="mt-auto shrink-0 pt-1.5 border-t border-outline-variant/40 flex items-center justify-between text-xs">
+        <span className="text-[10px] font-mono text-outline">
           {dayNames[currentDayIndex]} · day {currentDayIndex + 1} of the week
         </span>
         <Link
           href="/habits"
-          className="hover:text-stone-700 dark:hover:text-zinc-300 font-sans transition-colors text-[11px] font-medium text-stone-500 dark:text-zinc-400"
+          className="hover:text-on-surface font-sans transition-colors text-[11px] font-medium text-on-surface-variant"
         >
           Manage habits →
         </Link>

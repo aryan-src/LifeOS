@@ -46,7 +46,7 @@ describe('Modal State Synchronization & Footer Dock Auto-Hide Mechanics', () => 
     expect(useUIStore.getState().isModalOpen).toBe(false);
   });
 
-  it('renders AppShell floating dock container at z-50 centered at bottom', () => {
+  it('renders AppShell docked left sidebar rail and mobile navigation toggle', () => {
     const html = renderToString(
       <AppShell>
         <div>Page Content</div>
@@ -54,7 +54,8 @@ describe('Modal State Synchronization & Footer Dock Auto-Hide Mechanics', () => 
     );
 
     expect(html).toContain('z-50');
-    expect(html).toContain('fixed bottom-5 inset-x-0 z-50 flex justify-center pointer-events-none px-4');
+    expect(html).toContain('data-purpose="floating-dock-shell"');
+    expect(html).toContain('w-14 border-r border-outline-variant/40');
   });
 
   it('sets aria-hidden on footer dock when modal is active', () => {

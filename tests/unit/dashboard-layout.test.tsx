@@ -230,7 +230,7 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
     expect(html).toContain('data-purpose="dashboard-stage"');
     expect(html).toContain('flex-col justify-start');
     expect(html).toContain('data-purpose="dashboard-viewport-container"');
-    expect(html).toContain('p-3 md:p-4 lg:px-6');
+    expect(html).toContain('px-4 py-4 sm:px-6');
 
     // 2. Side navigation rail is removed; workspace occupies full width
     expect(html).not.toContain('data-purpose="nav-rail"');
@@ -501,8 +501,9 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
     // Dashboard greeting removes bottom hairline on dashboard only
     expect(html).toContain('!border-b-0');
 
-    // Daily Streak renders short 4px bar under day count and 10px primary green today dot (no terracotta)
-    expect(html).toContain('data-purpose="streak-short-bar"');
+    // Daily Streak renders forest header with day count and 10px primary green today dot
+    expect(html).toContain('data-purpose="dashboard-forest-header-meta"');
+    expect(html).toContain('0 days');
     expect(html).toContain('h-2.5 w-2.5');
     expect(html).not.toContain('bg-on-tertiary-container ring-2 ring-tertiary-fixed/60');
 

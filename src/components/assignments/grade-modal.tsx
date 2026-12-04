@@ -68,28 +68,28 @@ export function GradeModal({ assignment, isOpen, onClose, onGrade }: GradeModalP
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-stone-900/25 dark:bg-black/40 backdrop-blur-md transition-all duration-300 animate-in fade-in"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-on-surface/35 backdrop-blur-sm transition-all duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
         ref={modalRef}
-        className="w-full max-w-md rounded-3xl border border-white/60 dark:border-stone-700/60 bg-[#FAF8F5]/85 dark:bg-stone-900/85 backdrop-blur-xl backdrop-saturate-150 shadow-[0_20px_50px_rgba(0,0,0,0.12)] ring-1 ring-black/5 dark:ring-white/10 p-6 sm:p-8 flex flex-col gap-6 transition-all"
+        className="w-full max-w-md rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 flex flex-col gap-5 text-on-surface"
         role="dialog"
         aria-modal="true"
         aria-labelledby="grade-modal-title"
       >
         <div className="flex items-start justify-between pb-1">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40 shadow-xs backdrop-blur-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary-container text-on-secondary-container border border-secondary/25">
               <Award className="h-5 w-5" />
             </div>
             <div>
-              <h3 id="grade-modal-title" className="font-bold text-stone-900 dark:text-stone-100 text-base tracking-tight">
+              <h3 id="grade-modal-title" className="font-sans font-semibold text-on-surface text-base tracking-tight">
                 Record Grade
               </h3>
-              <p className="text-xs text-stone-500 dark:text-stone-400 line-clamp-1 mt-0.5">
+              <p className="font-sans text-xs text-on-surface-variant line-clamp-1 mt-0.5">
                 {assignment.subject}: {assignment.title}
               </p>
             </div>
@@ -97,7 +97,7 @@ export function GradeModal({ assignment, isOpen, onClose, onGrade }: GradeModalP
           <button
             type="button"
             onClick={onClose}
-            className="text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl p-1.5 transition-colors cursor-pointer"
+            className="text-outline hover:text-on-surface hover:bg-surface-container rounded-xl p-1.5 transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X size={18} />
@@ -105,7 +105,7 @@ export function GradeModal({ assignment, isOpen, onClose, onGrade }: GradeModalP
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-2xl bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/60 backdrop-blur-sm text-xs text-rose-800 dark:text-rose-200 leading-relaxed">
+          <div className="p-3.5 rounded-xl bg-error-container border border-error/30 font-sans text-xs text-on-error-container leading-relaxed">
             {error}
           </div>
         )}
@@ -113,7 +113,7 @@ export function GradeModal({ assignment, isOpen, onClose, onGrade }: GradeModalP
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3.5">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-stone-800 dark:text-stone-200 tracking-wide">
+              <label className="font-sans text-xs font-semibold text-on-surface tracking-wide">
                 Marks Achieved
               </label>
               <input
@@ -125,12 +125,12 @@ export function GradeModal({ assignment, isOpen, onClose, onGrade }: GradeModalP
                 placeholder="e.g. 85"
                 required
                 autoFocus
-                className="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200/80 dark:border-stone-700/80 bg-white/60 dark:bg-stone-800/60 backdrop-blur-sm text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:border-stone-400 dark:focus:border-stone-500 focus:bg-white/95 dark:focus:bg-stone-800/95 focus:ring-2 focus:ring-stone-400/20 transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low font-mono text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-secondary focus:bg-surface-container-lowest transition-colors"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-stone-800 dark:text-stone-200 tracking-wide">
+              <label className="font-sans text-xs font-semibold text-on-surface tracking-wide">
                 Total Marks
               </label>
               <input
@@ -141,33 +141,36 @@ export function GradeModal({ assignment, isOpen, onClose, onGrade }: GradeModalP
                 onChange={(e) => setTotalMarks(e.target.value)}
                 placeholder="e.g. 100"
                 required
-                className="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200/80 dark:border-stone-700/80 bg-white/60 dark:bg-stone-800/60 backdrop-blur-sm text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:border-stone-400 dark:focus:border-stone-500 focus:bg-white/95 dark:focus:bg-stone-800/95 focus:ring-2 focus:ring-stone-400/20 transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface-container-low font-mono text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-secondary focus:bg-surface-container-lowest transition-colors"
               />
             </div>
           </div>
 
           {percentage !== null && (
-            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white/70 dark:bg-stone-800/70 border border-stone-200/60 dark:border-stone-700/60 backdrop-blur-sm text-xs text-stone-700 dark:text-stone-300">
-              <span className="font-medium">Computed Score:</span>
-              <span className="font-semibold text-emerald-700 dark:text-emerald-400 text-sm font-mono">
+            <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/60 text-xs text-on-surface-variant">
+              <span className="font-sans font-medium">Computed Score:</span>
+              <span
+                className="font-mono font-semibold text-secondary text-sm"
+                style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
+              >
                 {percentage}%
               </span>
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-3 mt-1 border-t border-stone-200/60 dark:border-stone-800/60">
+          <div className="flex items-center justify-end gap-3 pt-3 mt-1 border-t border-outline-variant/40">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-medium text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-colors cursor-pointer"
+              className="px-4 py-2 font-sans text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-xl transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-md hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-secondary hover:opacity-95 text-on-secondary font-sans text-xs font-semibold transition-opacity cursor-pointer disabled:opacity-50"
             >
               <CheckCircle size={14} />
               <span>{isSubmitting ? 'Saving...' : 'Save Grade'}</span>

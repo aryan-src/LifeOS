@@ -10,7 +10,7 @@ interface StreakPopoverProps {
   weekStrip: WeekStripDay[];
   isOpen: boolean;
   onClose: () => void;
-  onOpenQuickCapture?: (prefix: string) => void;
+  onOpenSmartInput?: (prefix: string) => void;
   onOpenMilestones?: () => void;
 }
 
@@ -19,7 +19,7 @@ export function StreakPopover({
   weekStrip,
   isOpen,
   onClose,
-  onOpenQuickCapture,
+  onOpenSmartInput,
   onOpenMilestones,
 }: StreakPopoverProps) {
   if (!isOpen) return null;
@@ -186,7 +186,7 @@ export function StreakPopover({
                   type="button"
                   onClick={() => {
                     onClose();
-                    onOpenQuickCapture?.('Expense: ');
+                    onOpenSmartInput?.('Expense: ');
                   }}
                   className="font-mono text-label-sm font-medium text-secondary hover:underline cursor-pointer"
                 >

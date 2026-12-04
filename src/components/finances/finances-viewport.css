@@ -1,0 +1,341 @@
+/* Expenses page visual tokens & Stitch forest-header Bento styling across Light, Monsoon Garden, Dark, and Monsoon Night. */
+:is(:root, [data-theme]) [data-purpose="workspace-main"]:has([data-purpose="finances-stage"]),
+:is(:root, [data-theme]) [data-purpose="finances-stage"] {
+  --fin-canvas: #F4F2EC;
+  --fin-surface: #FAF9F5;
+  --fin-sage-panel: #E5E7DC;
+  --fin-border-sage: #D4D7CA;
+  --fin-task-row: #F1EFE7;
+  --fin-pill-bg: #EAE8DF;
+  --fin-fab-dark: #1E211F;
+  --fin-on-fab-dark: #FFFFFF;
+  --fin-track: #E5E3DA;
+  --fin-ink: #1C1F1D;
+  --fin-ink-muted: #5E635E;
+  --fin-ink-subtle: #656A64;
+  --fin-border: #DDDAD0;
+  --fin-primary: #1C5440;
+  --fin-on-primary: #FFFFFF;
+  --fin-accent-text: #1C5440;
+  --fin-header-forest: #1F5D4A;
+  --fin-on-header-forest: #FFFFFF;
+  --fin-dot-brand: #2A7B62;
+  --fin-dot-morning: #C85A32;
+  --fin-teal-bg: #DCECE5;
+  --fin-teal-text: #1C5440;
+  --fin-teal-border: #BDD8CD;
+  --fin-peach-bg: #F6E5DE;
+  --fin-peach-text: #9A3412;
+  --fin-peach-border: #E8C9BC;
+  --fin-red-bg: #F8E1E1;
+  --fin-red-text: #991B1B;
+  --fin-red-border: #E8BFBF;
+}
+
+.dark [data-purpose="workspace-main"]:has([data-purpose="finances-stage"]),
+.dark [data-purpose="finances-stage"],
+[data-theme="dark"] [data-purpose="workspace-main"]:has([data-purpose="finances-stage"]),
+[data-theme="dark"] [data-purpose="finances-stage"] {
+  --fin-canvas: #141312;
+  --fin-surface: #1C1B1A;
+  --fin-sage-panel: #242321;
+  --fin-border-sage: #3C4947;
+  --fin-task-row: #252422;
+  --fin-pill-bg: #262523;
+  --fin-fab-dark: #E8EDE4;
+  --fin-on-fab-dark: #141312;
+  --fin-track: #2B2A28;
+  --fin-ink: #E6E1DF;
+  --fin-ink-muted: #BBCAC6;
+  --fin-ink-subtle: #859490;
+  --fin-border: #3C4947;
+  --fin-primary: #1C5440;
+  --fin-on-primary: #E8EDE4;
+  --fin-accent-text: #4FDBC8;
+  --fin-header-forest: #1F5D4A;
+  --fin-on-header-forest: #E8EDE4;
+  --fin-dot-brand: #4FDBC8;
+  --fin-dot-morning: #FB923C;
+  --fin-teal-bg: #00423B;
+  --fin-teal-text: #71F8E4;
+  --fin-teal-border: rgba(79, 219, 200, 0.35);
+  --fin-peach-bg: #36221B;
+  --fin-peach-text: #FDBA74;
+  --fin-peach-border: rgba(253, 186, 116, 0.38);
+  --fin-red-bg: #3D1D1E;
+  --fin-red-text: #FCA5A5;
+  --fin-red-border: rgba(252, 165, 165, 0.3);
+}
+
+html[data-theme="monsoon-night"] [data-purpose="workspace-main"]:has([data-purpose="finances-stage"]),
+html[data-theme="monsoon-night"] [data-purpose="finances-stage"] {
+  --fin-canvas: #0E1511;
+  --fin-surface: #16211B;
+  --fin-sage-panel: #1C2A23;
+  --fin-border-sage: #2A3B32;
+  --fin-task-row: #1B2821;
+  --fin-pill-bg: #1C2A23;
+  --fin-fab-dark: #7FB896;
+  --fin-on-fab-dark: #0E1511;
+  --fin-track: #24332B;
+  --fin-ink: #E8EDE4;
+  --fin-ink-muted: #9DB0A3;
+  --fin-ink-subtle: #5E7569;
+  --fin-border: #2A3B32;
+  --fin-primary: #7FB896;
+  --fin-on-primary: #0E1511;
+  --fin-accent-text: #7FB896;
+  --fin-header-forest: #1C5440;
+  --fin-on-header-forest: #E8EDE4;
+  --fin-dot-brand: #7FB896;
+  --fin-dot-morning: #FB923C;
+  --fin-teal-bg: #1D3428;
+  --fin-teal-text: #98C9AC;
+  --fin-teal-border: rgba(127, 184, 150, 0.32);
+  --fin-peach-bg: #32241D;
+  --fin-peach-text: #FDBA74;
+  --fin-peach-border: rgba(253, 186, 116, 0.38);
+  --fin-red-bg: #381F20;
+  --fin-red-text: #FCA5A5;
+  --fin-red-border: rgba(252, 165, 165, 0.3);
+}
+
+html:is(:root, [data-theme]) [data-purpose="workspace-main"]:has([data-purpose="finances-stage"]) {
+  background-color: var(--fin-canvas) !important;
+}
+
+/* Header Action Controls */
+:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="finances-header-pill-btn"] {
+  background-color: var(--fin-surface) !important;
+  border-color: var(--fin-border) !important;
+  color: var(--fin-ink) !important;
+  border-radius: 9999px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="finances-primary-btn"] {
+  background-color: var(--fin-primary) !important;
+  color: var(--fin-on-primary) !important;
+  border-color: var(--fin-primary) !important;
+  border-radius: 9999px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="finances-primary-btn"] * {
+  color: var(--fin-on-primary) !important;
+}
+
+/* Bento Cards & Ledger Surface */
+:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-summary-section"],
+:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-pace-chart"],
+:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="category-breakdown-card"],
+:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="ledger-table-wrapper"],
+:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-cards-surface"],
+:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="finances-empty-surface"] {
+  background-color: var(--fin-surface) !important;
+  border-color: var(--fin-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgb(28 31 29 / 0.05) !important;
+}
+
+/* Forest Green Card Header Bars */
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-forest-header"] {
+  background-color: var(--fin-header-forest) !important;
+  color: var(--fin-on-header-forest) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-forest-header"] > h2,
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-forest-header"] > span {
+  color: var(--fin-on-header-forest) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] {
+  color: var(--fin-ink);
+}
+
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] [data-purpose="finances-search-wrap"] {
+  background-color: var(--fin-surface) !important;
+  border-color: var(--fin-border) !important;
+  color: var(--fin-ink) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] [data-purpose="finances-search-wrap"] svg {
+  color: var(--fin-ink-muted) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] input[data-purpose="finances-search-input"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  background-color: transparent !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--fin-ink) !important;
+  box-shadow: none !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] input[data-purpose="finances-search-input"]::placeholder {
+  color: var(--fin-ink-muted) !important;
+  opacity: 0.75;
+}
+
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] select[data-purpose="finances-category-select"],
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] select[data-purpose="finances-sort-select"] {
+  background-color: var(--fin-surface) !important;
+  border-color: var(--fin-border) !important;
+  color: var(--fin-ink) !important;
+  box-shadow: none !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] .fin-select-icon {
+  color: var(--fin-ink-muted) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] [data-purpose="finances-sage-group"],
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] [data-purpose="finances-view-toggle"] {
+  background-color: var(--fin-sage-panel) !important;
+  border-color: var(--fin-border-sage) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] [data-purpose="finances-sage-group"] button,
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] [data-purpose="finances-view-toggle"] button {
+  color: var(--fin-ink-muted) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] [data-purpose="finances-sage-group"] button svg,
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] [data-purpose="finances-view-toggle"] button svg {
+  color: var(--fin-ink-muted) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] [data-purpose="finances-sage-group"] button[data-purpose="finances-sage-tab-active"],
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] [data-purpose="finances-view-toggle"] button[aria-pressed="true"] {
+  background-color: var(--fin-surface) !important;
+  color: var(--fin-ink) !important;
+  border-color: var(--fin-border) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] [data-purpose="finances-sage-group"] button[data-purpose="finances-sage-tab-active"] svg,
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] [data-purpose="finances-view-toggle"] button[aria-pressed="true"] svg {
+  color: var(--fin-ink) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-status-teal { color: var(--fin-teal-text) !important; }
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-status-peach { color: var(--fin-peach-text) !important; }
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-status-red { color: var(--fin-red-text) !important; }
+
+/* Badges (Teal, Sage, Peach, Red) */
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-badge-teal {
+  background-color: var(--fin-teal-bg) !important;
+  color: var(--fin-teal-text) !important;
+  border-color: var(--fin-teal-border) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-badge-sage {
+  background-color: var(--fin-sage-panel) !important;
+  color: var(--fin-ink) !important;
+  border-color: var(--fin-border-sage) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-badge-peach {
+  background-color: var(--fin-peach-bg) !important;
+  color: var(--fin-peach-text) !important;
+  border-color: var(--fin-peach-border) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-badge-red {
+  background-color: var(--fin-red-bg) !important;
+  color: var(--fin-red-text) !important;
+  border-color: var(--fin-red-border) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-dot-brand {
+  background-color: var(--fin-dot-brand) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-dot-morning {
+  background-color: var(--fin-dot-morning) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-dot-muted {
+  background-color: var(--fin-ink-muted) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-dot-red {
+  background-color: var(--fin-red-text) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-text-primary {
+  color: var(--fin-accent-text) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-text-peach {
+  color: var(--fin-peach-text) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-track-bg {
+  background-color: var(--fin-track) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-fill-primary {
+  background-color: var(--fin-primary) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-hairline {
+  border-color: var(--fin-border) !important;
+}
+
+/* 7-Day Bar Chart Bars & Threshold Line */
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-chart-bar-past {
+  background-color: var(--fin-sage-panel) !important;
+  border-color: var(--fin-border-sage) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-chart-bar-today {
+  background-color: var(--fin-primary) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] .fin-chart-limit-line {
+  border-color: var(--fin-dot-morning) !important;
+}
+
+/* Ledger Search Bar, Category Select, Tabs & Pagination */
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="finances-search-wrap"] {
+  background-color: var(--fin-surface) !important;
+  border-color: var(--fin-border) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="finances-search-wrap"] input[data-purpose="finances-search-input"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--fin-ink) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] select[data-purpose="finances-category-select"],
+html:is(:root, [data-theme]) [data-purpose="finances-stage"] select[data-purpose="finances-sort-select"] {
+  background-color: var(--fin-surface) !important;
+  border-color: var(--fin-border) !important;
+  color: var(--fin-ink) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="finances-sage-group"] {
+  background-color: var(--fin-sage-panel) !important;
+  border-color: var(--fin-border-sage) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="finances-sage-tab-active"] {
+  background-color: var(--fin-surface) !important;
+  border-color: var(--fin-border) !important;
+  color: var(--fin-ink) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="finances-table-head-row"] {
+  background-color: var(--fin-sage-panel) !important;
+  border-color: var(--fin-border-sage) !important;
+  color: var(--fin-ink) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] tbody tr:hover {
+  background-color: var(--fin-task-row) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="finances-page-active"] {
+  background-color: var(--fin-fab-dark) !important;
+  color: var(--fin-on-fab-dark) !important;
+  border-color: transparent !important;
+}

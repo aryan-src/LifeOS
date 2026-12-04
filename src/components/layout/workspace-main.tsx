@@ -35,17 +35,9 @@ export function WorkspaceMain({
   return (
     <main
       data-purpose="workspace-main"
-      className={`w-full max-w-none flex-1 flex flex-col transition-[padding-bottom] duration-300 ease-out ${
-        isDockHidden ? 'pb-6 md:pb-8' : ''
+      className={`w-full min-w-0 max-w-none flex-1 flex flex-col bg-surface transition-[padding] duration-300 ease-out ${
+        isDockHidden ? 'pb-6 md:pb-8' : 'pb-20 md:pb-8'
       } ${className}`}
-      style={
-        !isDockHidden
-          ? {
-              paddingBottom:
-                'var(--footer-content-padding, var(--app-footer-clearance, calc(var(--app-footer-height, 64px) + env(safe-area-inset-bottom, 0px) + 16px)))',
-            }
-          : undefined
-      }
     >
       {children}
     </main>

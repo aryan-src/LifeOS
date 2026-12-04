@@ -1,0 +1,215 @@
+/* Habits page visual tokens & Stitch forest-header Bento styling across Light, Monsoon Garden, Dark, and Monsoon Night. */
+:is(:root, [data-theme]) [data-purpose="workspace-main"]:has([data-purpose="habits-stage"]),
+:is(:root, [data-theme]) [data-purpose="habits-stage"] {
+  --habits-canvas: #F4F2EC;
+  --habits-surface: #FAF9F5;
+  --habits-sage-panel: #E5E7DC;
+  --habits-pill-bg: #EAE8DF;
+  --habits-track: #E5E3DA;
+  --habits-ink: #1C1F1D;
+  --habits-ink-muted: #5E635E;
+  --habits-ink-subtle: #656A64;
+  --habits-border: #DDDAD0;
+  --habits-primary: #1C5440;
+  --habits-on-primary: #FFFFFF;
+  --habits-header-forest: #1F5D4A;
+  --habits-on-header-forest: #FFFFFF;
+  --habits-dot-brand: #2A7B62;
+  --habits-teal-border: #BDD8CD;
+  --habits-teal-bg: #DCECE5;
+  --habits-teal-ink: #1C5440;
+  --habits-peach-bg: #F6E5DE;
+  --habits-peach-text: #9A3412;
+  --habits-peach-border: #E8C9BC;
+}
+
+.dark [data-purpose="workspace-main"]:has([data-purpose="habits-stage"]),
+.dark [data-purpose="habits-stage"],
+[data-theme="dark"] [data-purpose="workspace-main"]:has([data-purpose="habits-stage"]),
+[data-theme="dark"] [data-purpose="habits-stage"] {
+  --habits-canvas: #141312;
+  --habits-surface: #1C1B1A;
+  --habits-sage-panel: #252422;
+  --habits-pill-bg: #262523;
+  --habits-track: #2B2A28;
+  --habits-ink: #E6E1DF;
+  --habits-ink-muted: #BBCAC6;
+  --habits-ink-subtle: #859490;
+  --habits-border: #3C4947;
+  --habits-primary: #1C5440;
+  --habits-on-primary: #E8EDE4;
+  --habits-header-forest: #1F5D4A;
+  --habits-on-header-forest: #E8EDE4;
+  --habits-dot-brand: #2A7B62;
+  --habits-teal-border: #2C5E4E;
+  --habits-teal-bg: #00423B;
+  --habits-teal-ink: #71F8E4;
+  --habits-peach-bg: rgba(154, 52, 18, 0.22);
+  --habits-peach-text: #FDBA74;
+  --habits-peach-border: rgba(253, 186, 116, 0.32);
+}
+
+html[data-theme="monsoon-night"] [data-purpose="workspace-main"]:has([data-purpose="habits-stage"]),
+html[data-theme="monsoon-night"] [data-purpose="habits-stage"] {
+  --habits-canvas: #0E1511;
+  --habits-surface: #16211B;
+  --habits-sage-panel: #1C2A23;
+  --habits-pill-bg: #1C2A23;
+  --habits-track: #24332B;
+  --habits-ink: #E8EDE4;
+  --habits-ink-muted: #9DB0A3;
+  --habits-ink-subtle: #5E7569;
+  --habits-border: #2A3B32;
+  --habits-primary: #7FB896;
+  --habits-on-primary: #0E1511;
+  --habits-header-forest: #1C5440;
+  --habits-on-header-forest: #E8EDE4;
+  --habits-dot-brand: #4F9A75;
+  --habits-teal-border: #2E644C;
+  --habits-teal-bg: rgba(127, 184, 150, 0.16);
+  --habits-teal-ink: #98C9AC;
+  --habits-peach-bg: rgba(154, 52, 18, 0.24);
+  --habits-peach-text: #FDBA74;
+  --habits-peach-border: rgba(253, 186, 116, 0.34);
+}
+
+html:is(:root, [data-theme]) [data-purpose="workspace-main"]:has([data-purpose="habits-stage"]) {
+  background-color: var(--habits-canvas) !important;
+}
+
+/* Primary Add Habit Pill CTA */
+:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="habits-add-btn"] {
+  background-color: var(--habits-primary) !important;
+  color: var(--habits-on-primary) !important;
+  border-radius: 9999px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="habits-add-btn"] * {
+  color: var(--habits-on-primary) !important;
+}
+
+/* Surface Cards (4 KPI cards, Left Container/Today Card, Activity Heatmap, Streaks Card) */
+:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="habits-kpi-card"],
+:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="habits-empty-surface"],
+:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="habits-today-card"],
+:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="consistency-map-card"],
+:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="streak-records-card"] {
+  background-color: var(--habits-surface) !important;
+  border-color: var(--habits-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgb(28 31 29 / 0.05) !important;
+}
+
+/* Forest Green Card Header Bars */
+html:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="habits-forest-header"] {
+  background-color: var(--habits-header-forest) !important;
+  color: var(--habits-on-header-forest) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="habits-forest-header"] h2,
+html:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="habits-forest-header"] span,
+html:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="habits-forest-header"] svg {
+  color: var(--habits-on-header-forest) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="habits-forest-header"] [data-purpose="habits-header-badge"] {
+  border-color: rgb(255 255 255 / 0.4) !important;
+  color: var(--habits-on-header-forest) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="habits-forest-header"] [data-purpose="habits-header-count-pill"] {
+  background-color: var(--habits-surface) !important;
+  color: var(--habits-ink) !important;
+}
+
+/* Dashed Empty State Inner Frame & Sage Circle */
+:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="habits-empty-dashed"] {
+  border-color: var(--habits-border) !important;
+  border-radius: 12px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="habits-empty-icon-circle"] {
+  background-color: var(--habits-sage-panel) !important;
+  color: var(--habits-ink-muted) !important;
+}
+
+/* Semantic Native <progress> Styling (separate webkit/moz rules per spec) */
+:is(:root, [data-theme]) [data-purpose="habits-stage"] progress.habits-progress-bar {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  border-radius: 1e5px;
+  background-color: var(--habits-track);
+}
+
+:is(:root, [data-theme]) [data-purpose="habits-stage"] progress.habits-progress-bar::-webkit-progress-bar {
+  background-color: transparent;
+}
+
+:is(:root, [data-theme]) [data-purpose="habits-stage"] progress.habits-progress-bar::-webkit-progress-value {
+  background-color: var(--habits-primary);
+  border-radius: 1e5px;
+  transition: inline-size 0.3s ease-out;
+}
+
+:is(:root, [data-theme]) [data-purpose="habits-stage"] progress.habits-progress-bar::-moz-progress-bar {
+  background-color: var(--habits-primary);
+  border-radius: 1e5px;
+  transition: inline-size 0.3s ease-out;
+}
+
+/* Activity Heatmap Tiles */
+:is(:root, [data-theme]) [data-purpose="habits-stage"] .habits-cell-empty {
+  background-color: var(--habits-sage-panel) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="habits-stage"] .habits-cell-future {
+  background-color: var(--habits-canvas) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="habits-stage"] .habits-cell-low {
+  background-color: var(--habits-teal-border) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="habits-stage"] .habits-cell-mid {
+  background-color: var(--habits-dot-brand) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="habits-stage"] .habits-cell-high {
+  background-color: var(--habits-primary) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="habits-stage"] .habits-cell-today {
+  box-shadow: inset 0 0 0 2px var(--habits-primary) !important;
+}
+
+/* Execution Card & Controls */
+:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="habit-execution-card"] {
+  background-color: var(--habits-surface) !important;
+  border-color: var(--habits-border) !important;
+  border-radius: 12px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="habits-stage"] [data-purpose="habit-streak-pill"] {
+  background-color: var(--habits-peach-bg) !important;
+  color: var(--habits-peach-text) !important;
+  border-color: var(--habits-peach-border) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="habits-stage"] .habits-day-dot-done {
+  background-color: var(--habits-primary) !important;
+  color: var(--habits-on-primary) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="habits-stage"] .habits-day-dot-empty {
+  background-color: var(--habits-sage-panel) !important;
+  color: var(--habits-ink-muted) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="habits-stage"] .habits-streak-track {
+  background-color: var(--habits-track) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="habits-stage"] .habits-streak-fill {
+  background-color: var(--habits-primary) !important;
+}

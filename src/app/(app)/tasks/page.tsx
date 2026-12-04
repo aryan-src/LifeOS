@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { TaskChecklist } from '@/components/tasks/task-checklist';
-import { PageTitle } from '@/components/ui/page-title';
+import { PageHeader } from '@/components/ui/page-title';
 import { getTasks } from '@/lib/actions/tasks';
 import { getProjectOptions } from '@/lib/actions/projects-options';
 import { getProjectsWithMetrics } from '@/lib/actions/projects';
@@ -49,11 +49,10 @@ export default async function TasksPage(props: {
   const velocityPercent = totalCount > 0 ? Math.round((completedTodayCount / totalCount) * 100) : 0;
 
   return (
-    <div className="flex flex-col w-full text-textMain dark:text-zinc-100 font-sans">
-      {/* Minimal Ambient Header Accent */}
-      <div className="w-full px-space-lg lg:px-margin pt-space-lg pb-space-md">
+    <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 p-2.5 md:p-3.5 lg:p-4 min-w-0 pb-6 text-textMain dark:text-zinc-100 font-sans">
+      <div className="flex flex-col gap-2">
         {/* Top Meta Breadcrumb & Status Ribbon */}
-        <div className="flex flex-wrap items-center justify-between gap-space-sm mb-space-sm">
+        <div className="flex flex-wrap items-center justify-between gap-space-sm">
           <div className="flex items-center gap-space-sm text-textSubtle dark:text-zinc-500 font-mono text-xs">
             <span className="inline-flex items-center justify-center w-2 h-2 rounded-full bg-sage animate-pulse"></span>
             <span className="uppercase tracking-wider">Active Cycle</span>
@@ -69,50 +68,46 @@ export default async function TasksPage(props: {
         </div>
 
         {/* Editorial Title & Quick Meter */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md border-b border-outline-variant/40 pb-5 mb-8">
-          <div>
-            <PageTitle>Daily Tasks</PageTitle>
-          </div>
-
-          {/* Quick Productivity Meter (Micro-visual inline SVG) */}
-          <div className="flex items-center gap-space-md bg-ivory dark:bg-zinc-900/60 border border-borderWarm dark:border-zinc-800/60 px-space-md py-space-sm rounded-xl shadow-xs">
-            <div className="relative w-9 h-9 flex items-center justify-center shrink-0">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                <circle className="text-[#EAE7DF] dark:text-zinc-800" cx="18" cy="18" fill="none" r="14" stroke="currentColor" strokeWidth="3"></circle>
-                <circle
-                  className="text-sage dark:text-emerald-400 transition-all duration-500"
-                  cx="18"
-                  cy="18"
-                  fill="none"
-                  r="14"
-                  stroke="currentColor"
-                  strokeDasharray="88"
-                  strokeDashoffset={88 - (88 * velocityPercent) / 100}
-                  strokeLinecap="round"
-                  strokeWidth="3"
-                ></circle>
-              </svg>
-              <span className="absolute font-mono text-xs font-bold text-textMain dark:text-zinc-100">{velocityPercent}%</span>
+        <PageHeader
+          title="Daily Tasks"
+          actions={
+            <div className="flex items-center gap-space-md bg-ivory dark:bg-zinc-900/60 border border-borderWarm dark:border-zinc-800/60 px-space-md py-space-sm rounded-xl shadow-xs max-w-full">
+              <div className="relative w-9 h-9 flex items-center justify-center shrink-0">
+                <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
+                  <circle className="text-[#EAE7DF] dark:text-zinc-800" cx="18" cy="18" fill="none" r="14" stroke="currentColor" strokeWidth="3"></circle>
+                  <circle
+                    className="text-sage dark:text-emerald-400 transition-all duration-500"
+                    cx="18"
+                    cy="18"
+                    fill="none"
+                    r="14"
+                    stroke="currentColor"
+                    strokeDasharray="88"
+                    strokeDashoffset={88 - (88 * velocityPercent) / 100}
+                    strokeLinecap="round"
+                    strokeWidth="3"
+                  ></circle>
+                </svg>
+                <span className="absolute font-mono text-xs font-bold text-textMain dark:text-zinc-100">{velocityPercent}%</span>
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="font-mono text-[10px] text-textSubtle dark:text-zinc-500 uppercase tracking-wider">Completion Velocity</span>
+                <span className="text-xs text-textMain dark:text-zinc-200 font-medium truncate">
+                  {velocityPercent >= 50 ? 'Optimal pace' : 'In progress'} · {pendingCount} tasks remaining
+                </span>
+              </div>
             </div>
-            <div className="flex flex-col min-w-0">
-              <span className="font-mono text-[10px] text-textSubtle dark:text-zinc-500 uppercase tracking-wider">Completion Velocity</span>
-              <span className="text-xs text-textMain dark:text-zinc-200 font-medium truncate">
-                {velocityPercent >= 50 ? 'Optimal pace' : 'In progress'} · {pendingCount} tasks remaining
-              </span>
-            </div>
-          </div>
-        </div>
+          }
+        />
       </div>
 
       {/* Main Content Layout */}
-      <div className="w-full px-space-lg lg:px-margin pb-space-xl">
-        <TaskChecklist
-          initialTasks={safeTasks}
-          projects={projects}
-          projectDeadlines={projectsWithMetrics}
-          initialSelectedDate={selectedDate}
-        />
-      </div>
+      <TaskChecklist
+        initialTasks={safeTasks}
+        projects={projects}
+        projectDeadlines={projectsWithMetrics}
+        initialSelectedDate={selectedDate}
+      />
     </div>
   );
 }

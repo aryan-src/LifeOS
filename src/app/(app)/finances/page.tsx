@@ -20,15 +20,11 @@ export default async function FinancesPage() {
   ]);
 
   return (
-    <div className="flex flex-col w-full">
-      <div className="w-full max-w-7xl mx-auto px-space-md sm:px-space-lg lg:px-margin py-space-xl flex flex-col gap-space-xl">
-        <FinancesClientView
-          initialTransactions={transactions}
-          analytics={analytics}
-          categories={categories}
-          projects={projects}
-        />
-      </div>
-    </div>
+    <FinancesClientView
+      initialTransactions={transactions}
+      analytics={analytics}
+      categories={categories}
+      projects={projects}
+    />
   );
 }

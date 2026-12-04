@@ -145,17 +145,20 @@ export function DataExportCard() {
   };
 
   return (
-    <section className="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 md:p-8 flex flex-col gap-6">
+    <section
+      data-purpose="settings-section-card"
+      className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-5 sm:p-6 flex flex-col gap-6"
+    >
       {/* Header */}
-      <div className="flex items-center gap-3 pb-4 border-b border-outline-variant/20">
+      <div className="flex items-center gap-3 pb-4 border-b border-outline-variant/40">
         <div className="w-9 h-9 rounded-xl bg-surface-container-high flex items-center justify-center shrink-0">
           <Download className="w-4 h-4 text-outline" />
         </div>
         <div>
-          <h2 className="font-headline-sm text-headline-sm font-semibold text-on-surface">
+          <h2 className="font-sans text-headline-sm font-semibold text-on-surface">
             Data Ownership & Export
           </h2>
-          <p className="font-body-sm text-body-sm text-outline">
+          <p className="font-sans text-body-sm text-outline">
             Zero cloud lock-in. Download your personal workspace in open formats anytime.
           </p>
         </div>
@@ -165,31 +168,31 @@ export function DataExportCard() {
       {feedback && (
         <div
           role="status"
-          className={`p-4 rounded-xl border flex items-center gap-3 transition-all ${
+          className={`p-4 rounded-xl border flex items-center gap-3 transition-colors ${
             feedback.type === 'success'
               ? 'bg-secondary/10 border-secondary/30 text-on-surface'
-              : 'bg-red-500/10 border-red-500/30 text-red-700'
+              : 'bg-error-container border-error/30 text-on-error-container'
           }`}
         >
           {feedback.type === 'success' ? (
             <CheckCircle2 className="w-5 h-5 text-secondary shrink-0" />
           ) : (
-            <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
+            <AlertCircle className="w-5 h-5 text-error shrink-0" />
           )}
-          <span className="font-body-sm text-body-sm font-medium">{feedback.message}</span>
+          <span className="font-sans text-body-sm font-medium">{feedback.message}</span>
         </div>
       )}
 
       {/* Three Export Action Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Notes (Obsidian) */}
-        <div className="flex flex-col justify-between p-4 rounded-xl border border-outline-variant/20 bg-surface-container-low/40 gap-4">
+        <div className="flex flex-col justify-between p-4 rounded-xl border border-outline-variant bg-surface-container-low gap-4">
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-2 text-on-surface">
-              <FileText className="w-4 h-4 text-[#2f5c3a] dark:text-emerald-400" />
-              <span className="font-body-sm text-body-sm font-semibold">Obsidian Markdown</span>
+              <FileText className="w-4 h-4 text-secondary" />
+              <span className="font-sans text-body-sm font-semibold">Obsidian Markdown</span>
             </div>
-            <p className="font-label-sm text-label-sm text-outline leading-relaxed">
+            <p className="font-sans text-label-sm text-outline leading-relaxed">
               Notes formatted with clean YAML frontmatter, ready to drop into an Obsidian vault.
             </p>
           </div>
@@ -197,7 +200,7 @@ export function DataExportCard() {
             type="button"
             onClick={handleExportNotes}
             disabled={loadingType !== null}
-            className="w-full py-2 px-3 rounded-lg bg-surface-container-high hover:bg-surface-container text-on-surface text-xs font-medium border border-outline-variant/30 flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
+            className="w-full py-2 px-3 rounded-lg bg-surface-container-high hover:bg-surface-container text-on-surface text-xs font-medium border border-outline-variant flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
           >
             {loadingType === 'notes' ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -209,13 +212,13 @@ export function DataExportCard() {
         </div>
 
         {/* Tables (CSV) */}
-        <div className="flex flex-col justify-between p-4 rounded-xl border border-outline-variant/20 bg-surface-container-low/40 gap-4">
+        <div className="flex flex-col justify-between p-4 rounded-xl border border-outline-variant bg-surface-container-low gap-4">
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-2 text-on-surface">
-              <Table className="w-4 h-4 text-[#C2634C] dark:text-[#E07A63]" />
-              <span className="font-body-sm text-body-sm font-semibold">Spreadsheets (CSV)</span>
+              <Table className="w-4 h-4 text-on-tertiary-container" />
+              <span className="font-sans text-body-sm font-semibold">Spreadsheets (CSV)</span>
             </div>
-            <p className="font-label-sm text-label-sm text-outline leading-relaxed">
+            <p className="font-sans text-label-sm text-outline leading-relaxed">
               RFC-4180 CSV tables for transactions, assignments, habits, and tasks.
             </p>
           </div>
@@ -223,7 +226,7 @@ export function DataExportCard() {
             type="button"
             onClick={handleExportCsv}
             disabled={loadingType !== null}
-            className="w-full py-2 px-3 rounded-lg bg-surface-container-high hover:bg-surface-container text-on-surface text-xs font-medium border border-outline-variant/30 flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
+            className="w-full py-2 px-3 rounded-lg bg-surface-container-high hover:bg-surface-container text-on-surface text-xs font-medium border border-outline-variant flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
           >
             {loadingType === 'csv' ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -235,13 +238,13 @@ export function DataExportCard() {
         </div>
 
         {/* Full JSON Snapshot */}
-        <div className="flex flex-col justify-between p-4 rounded-xl border border-outline-variant/20 bg-surface-container-low/40 gap-4">
+        <div className="flex flex-col justify-between p-4 rounded-xl border border-outline-variant bg-surface-container-low gap-4">
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-2 text-on-surface">
               <Database className="w-4 h-4 text-primary" />
-              <span className="font-body-sm text-body-sm font-semibold">Account Snapshot</span>
+              <span className="font-sans text-body-sm font-semibold">Account Snapshot</span>
             </div>
-            <p className="font-label-sm text-label-sm text-outline leading-relaxed">
+            <p className="font-sans text-label-sm text-outline leading-relaxed">
               Complete raw JSON archive of your entire workspace and relational schemas.
             </p>
           </div>
@@ -249,7 +252,7 @@ export function DataExportCard() {
             type="button"
             onClick={handleExportJson}
             disabled={loadingType !== null}
-            className="w-full py-2 px-3 rounded-lg bg-surface-container-high hover:bg-surface-container text-on-surface text-xs font-medium border border-outline-variant/30 flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
+            className="w-full py-2 px-3 rounded-lg bg-surface-container-high hover:bg-surface-container text-on-surface text-xs font-medium border border-outline-variant flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
           >
             {loadingType === 'json' ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />

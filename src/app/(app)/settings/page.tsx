@@ -14,9 +14,5 @@ export const dynamic = 'force-dynamic';
 export default async function SettingsPage() {
   const profile = await getUserProfile();
 
-  return (
-    <div className="flex flex-col w-full">
-      <BentoSettings initialProfile={profile} />
-    </div>
-  );
+  return <BentoSettings initialProfile={profile} />;
 }

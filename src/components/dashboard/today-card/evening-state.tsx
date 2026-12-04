@@ -136,27 +136,28 @@ export function EveningState({
     }
   };
 
-  const visibleFinished = finishedItems.slice(0, 3);
+  const visibleFinished = finishedItems;
   const { currentStreak, isTodayQualified, streakPreview } = streakState;
 
   return (
-    <div className="flex-1 flex flex-col justify-between gap-4">
-      <div className="flex flex-col gap-3.5">
+    <div className="flex flex-1 flex-col justify-between gap-4">
+      <div className="flex flex-col gap-3">
         {/* Heading Prompt */}
-        <div className="flex flex-col gap-0.5">
-          <h3 className="font-sans text-headline-md font-semibold tracking-tight text-on-surface">
+        <div className="flex shrink-0 flex-col gap-0.5">
+          <h3 className="font-sans text-headline-sm font-semibold tracking-tight text-on-surface">
             How was today?
           </h3>
-          <p className="font-sans text-body-sm text-on-surface-variant">
+          <p className="font-sans text-body-xs sm:text-body-sm text-on-surface-variant">
             Take a mindful pause to log your reflection
           </p>
         </div>
 
         {/* 5-Mood Selector */}
         <div
-          className="flex items-center justify-between rounded-xl border border-outline-variant/40 bg-surface-container-low px-2.5 py-2"
+          className="flex shrink-0 items-center justify-between rounded-xl border border-outline-variant bg-surface-container px-2.5 py-2"
           role="radiogroup"
           aria-label="Today's mood rating"
+          data-purpose="today-featured-block"
         >
           {MOOD_OPTIONS.map((option) => {
             const isSelected = selectedMood === option.value;
@@ -172,10 +173,10 @@ export function EveningState({
                   setSelectedMood(option.value);
                   setStatusMessage(null);
                 }}
-                className={`flex h-11 w-11 items-center justify-center rounded-xl text-2xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
+                className={`flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl text-xl sm:text-2xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
                   isSelected
-                    ? 'scale-105 border border-secondary/40 bg-surface-container-lowest shadow-xs ring-2 ring-secondary/20'
-                    : 'opacity-80 hover:bg-surface-container hover:opacity-100'
+                    ? 'scale-105 border border-primary/50 bg-surface-container-lowest shadow-xs ring-2 ring-primary/20'
+                    : 'opacity-80 hover:bg-background hover:opacity-100'
                 }`}
               >
                 {option.emoji}
@@ -185,13 +186,13 @@ export function EveningState({
         </div>
 
         {/* What You Finished Today */}
-        <div>
-          <div className="mb-2 flex items-center justify-between">
-            <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
+        <div className="flex flex-col gap-2">
+          <div className="flex shrink-0 items-center justify-between">
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-outline">
               What you finished today
             </span>
             <span
-              className="font-mono text-label-sm font-medium text-secondary"
+              className="font-mono text-[11px] font-medium text-primary"
               style={LINING_NUMS_STYLE}
             >
               {finishedItems.length} done
@@ -201,22 +202,26 @@ export function EveningState({
           {visibleFinished.length === 0 ? (
             <EmptyState compact={true} title="No completed items logged yet today." />
           ) : (
-            <div className="space-y-1.5">
+            <div
+              className="space-y-2.5"
+              data-purpose="today-evening-finished-list"
+            >
               {visibleFinished.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-2.5 rounded-xl border border-outline-variant/30 bg-surface-container-low/70 p-2.5"
+                  data-purpose="today-task-row"
+                  className="flex min-h-[40px] items-center justify-between gap-2.5 rounded-xl border border-outline-variant bg-background px-4 py-2"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-secondary/15 text-secondary">
-                      <Check className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
+                      <Check className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" />
                     </span>
-                    <p className="truncate font-sans text-body-sm font-medium text-on-surface-variant line-through">
+                    <p className="truncate font-sans text-[13px] font-medium text-outline line-through">
                       {item.title}
                     </p>
                   </div>
                   <span
-                    className="shrink-0 font-mono text-label-sm text-outline"
+                    className="shrink-0 font-mono text-[11px] text-outline"
                     style={LINING_NUMS_STYLE}
                   >
                     {item.meta}
@@ -240,9 +245,9 @@ export function EveningState({
             placeholder="Anything to remember?"
             aria-label="Daily reflection note"
             maxLength={1000}
-            className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 pr-10 font-sans text-body-sm text-on-surface placeholder:text-outline transition-colors focus:border-secondary focus:outline-none"
+            className="w-full rounded-xl border border-outline-variant bg-background px-3 py-2 pr-10 font-sans text-body-sm text-on-surface placeholder:text-outline transition-colors focus:border-primary focus:outline-none"
           />
-          <kbd className="pointer-events-none absolute right-2.5 rounded border border-outline-variant/50 bg-surface-container-lowest px-1 font-mono text-[10px] text-outline">
+          <kbd className="pointer-events-none absolute right-2.5 rounded border border-outline-variant bg-surface-container-lowest px-1 font-mono text-[10px] text-outline">
             ↵
           </kbd>
         </div>
@@ -250,7 +255,7 @@ export function EveningState({
         {statusMessage && (
           <p
             className={`font-sans text-label-sm ${
-              statusMessage.type === 'success' ? 'text-secondary' : 'text-error'
+              statusMessage.type === 'success' ? 'text-primary' : 'text-error'
             }`}
           >
             {statusMessage.text}
@@ -258,16 +263,17 @@ export function EveningState({
         )}
       </div>
 
-      {/* Footer CTA & Streak Preview */}
-      <div className="flex shrink-0 flex-col gap-2 border-t border-outline-variant/30 pt-3">
+      {/* Footer CTA */}
+      <div className="flex shrink-0 flex-col gap-1.5 pt-2">
         <button
           type="button"
           onClick={() => void handleSaveCheckIn()}
           disabled={isSaving}
-          className={`flex h-9 w-full items-center justify-center gap-2 rounded-xl font-sans text-body-sm font-medium shadow-xs transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
+          data-purpose={savedCheckIn && !hasUnsavedChanges ? undefined : 'today-start-focus-btn'}
+          className={`flex h-8 w-full items-center justify-center gap-2 rounded-full font-sans text-[12px] font-medium transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
             savedCheckIn && !hasUnsavedChanges
-              ? 'border border-secondary/30 bg-secondary/12 text-secondary hover:bg-secondary/18'
-              : 'bg-primary text-on-primary hover:opacity-90'
+              ? 'border border-outline-variant bg-surface-container text-on-surface hover:opacity-90'
+              : 'hover:opacity-90'
           }`}
         >
           <Moon className="h-4 w-4" aria-hidden="true" />

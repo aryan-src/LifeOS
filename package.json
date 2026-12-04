@@ -28,6 +28,7 @@
   "license": "MIT",
   "type": "module",
   "dependencies": {
+    "@google/genai": "^3.7.0",
     "@hello-pangea/dnd": "^18.0.1",
     "@number-flow/react": "^0.6.2",
     "@supabase/ssr": "^0.12.7",

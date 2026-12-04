@@ -17,12 +17,18 @@ export default async function AppLayout({
       data-purpose="app-layout-root"
       className="min-h-screen w-full flex flex-col bg-surface text-on-surface transition-colors duration-200"
     >
-      <AppShell initialTheme={profile.theme_preference}>
-        <DevBypassBanner />
-        <WorkspaceHeader
-          displayName={profile.display_name}
-          avatarUrl={profile.avatar_url ?? null}
-        />
+      <AppShell
+        initialTheme={profile.theme_preference}
+        header={
+          <>
+            <DevBypassBanner />
+            <WorkspaceHeader
+              displayName={profile.display_name}
+              avatarUrl={profile.avatar_url ?? null}
+            />
+          </>
+        }
+      >
         <WorkspaceMain>{children}</WorkspaceMain>
       </AppShell>
     </div>

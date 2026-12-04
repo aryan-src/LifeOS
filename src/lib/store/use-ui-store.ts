@@ -1,11 +1,13 @@
 import { create } from 'zustand';
 
+interface SmartInputTrigger {
+  nonce: number;
+  prefill: string;
+}
+
 interface UIState {
-  isQuickCaptureOpen: boolean;
-  quickCaptureInitialValue: string;
-  openQuickCapture: (initialValue?: string) => void;
-  closeQuickCapture: () => void;
-  toggleQuickCapture: () => void;
+  smartInputTrigger: SmartInputTrigger | null;
+  openSmartInput: (prefill?: string) => void;
   isSidebarCollapsed: boolean;
   toggleSidebar: () => void;
   isMobileMenuOpen: boolean;
@@ -27,13 +29,9 @@ interface UIState {
 }
 
 export const useUIStore = create<UIState>((set) => ({
-  isQuickCaptureOpen: false,
-  quickCaptureInitialValue: '',
-  openQuickCapture: (initialValue = '') =>
-    set({ isQuickCaptureOpen: true, quickCaptureInitialValue: initialValue }),
-  closeQuickCapture: () => set({ isQuickCaptureOpen: false, quickCaptureInitialValue: '' }),
-  toggleQuickCapture: () =>
-    set((state) => ({ isQuickCaptureOpen: !state.isQuickCaptureOpen, quickCaptureInitialValue: '' })),
+  smartInputTrigger: null,
+  openSmartInput: (prefill = '') =>
+    set({ smartInputTrigger: { nonce: Date.now() + Math.random(), prefill } }),
   isSidebarCollapsed: false,
   toggleSidebar: () => set((state) => ({ isSidebarCollapsed: !state.isSidebarCollapsed })),
   isMobileMenuOpen: false,

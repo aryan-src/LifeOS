@@ -6,7 +6,6 @@ import type { AssignmentWithProject } from '@/lib/actions/assignments';
 
 describe('Assignments Stitch Rebuild Suite', () => {
   beforeEach(() => {
-    // Monday of the same week as a1's due date (Fri Nov 20, 2026)
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-16T12:00:00Z'));
   });
@@ -46,31 +45,46 @@ describe('Assignments Stitch Rebuild Suite', () => {
     },
   ];
 
-  it('renders Stitch Playfair page title, view switcher tabs, and Overdue / Due This Week / Upcoming Later sections', () => {
+  it('renders Stitch Playfair page title, slim summary strip, filter bar, and Bento Today / Upcoming / Overdue cards', () => {
     const html = renderToString(
       <AssignmentsView initialAssignments={mockAssignments} projects={[]} />
     );
 
-    // Page title and typography
+    // Page title & header CTA
     expect(html).toContain('font-serif text-page-title');
     expect(html).toContain('Assignments');
+    expect(html).toContain('New assignment');
 
-    // Switcher tabs
+    // View switcher tabs with NavHeader mix-blend sliding cursor container
+    expect(html).toContain('data-purpose="assignments-view-tablist"');
+    expect(html).toContain('data-purpose="assignments-view-tab-active"');
+    expect(html).toContain('mix-blend-difference');
     expect(html).toContain('Due date');
     expect(html).toContain('Course');
     expect(html).toContain('Board');
     expect(html).toContain('List');
 
-    // Section headings in default Due Date mode
+    // Slim summary stat strip
+    expect(html).toContain('data-purpose="assignments-summary-strip"');
+    expect(html).toContain('due this week');
+    expect(html).toContain('All caught up');
+
+    // Filter bar
+    expect(html).toContain('data-purpose="assignments-filter-bar"');
+    expect(html).toContain('Search assignments by title, course code, or tag...');
+    expect(html).toContain('All Subjects');
+    expect(html).toContain('All Priorities');
+    expect(html).toContain('All Statuses');
+    expect(html).toContain('Sort: Due Date (Earliest)');
+
+    // Bento 3 cards
+    expect(html).toContain('data-purpose="assignments-bento-layout"');
+    expect(html).toContain("Today&#x27;s");
+    expect(html).toContain('Upcoming');
     expect(html).toContain('Overdue');
-    expect(html).toContain('Due This Week');
-    expect(html).toContain('Later');
-
-    // Calm empty state when overdue is 0
     expect(html).toContain('No overdue assignments');
-    expect(html).toContain('All caught up!');
 
-    // Preserves assignment title and subject badge
+    // Preserves assignment title and subject badge in Upcoming
     expect(html).toContain('Data Structures Lab 4');
     expect(html).toContain('CS 201');
 
@@ -79,8 +93,7 @@ describe('Assignments Stitch Rebuild Suite', () => {
     expect(nonTableHtml).not.toContain('<tr');
   });
 
-  it('correctly handles overdue dates in Asia/Kolkata without disagreeing with Next Deadline or showing UTC Nov 20', () => {
-    // Set clock after due date (Nov 22, 2026)
+  it('correctly handles overdue dates in Asia/Kolkata inside Overdue bento block without disagreeing with Next summary', () => {
     vi.setSystemTime(new Date('2026-11-22T12:00:00Z'));
 
     const singleFixture: AssignmentWithProject[] = [
@@ -113,14 +126,11 @@ describe('Assignments Stitch Rebuild Suite', () => {
     expect(html).toContain('(Overdue)');
     expect(html).not.toContain('Nov 20');
 
-    // Next Deadline card renders calm empty state because there are no upcoming deadlines >= today
-    expect(html).toContain('Nothing coming up');
-    expect(html).toContain('All caught up with coursework');
-
-    // Next Deadline and Overdue count never disagree
+    // Summary strip Next shows nothing coming up & 1 overdue badge
+    expect(html).toContain('nothing coming up');
     expect(html).toContain('1 overdue');
 
-    // Rendered HTML contains no <tr> outside a <table>
+    // Valid non-table HTML
     const nonTableHtml = html.replace(/<table[\s\S]*?<\/table>/gi, '');
     expect(nonTableHtml).not.toContain('<tr');
   });

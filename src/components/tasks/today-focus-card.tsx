@@ -76,7 +76,7 @@ export function TodayFocusCard({
   };
 
   const handleOpenQuickTask = () => {
-    window.dispatchEvent(new CustomEvent('open-quick-capture'));
+    window.dispatchEvent(new CustomEvent('open-smart-input', { detail: { prefill: 'Task: ' } }));
   };
 
   return (

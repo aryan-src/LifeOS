@@ -22,7 +22,8 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }));
 
-import { updateProfile } from '@/lib/actions/profile';
+import { updateProfile, updateUserProfile } from '@/lib/actions/profile';
+import { sanitizeThemePreference } from '@/lib/validations';
 
 describe('Settings Form Empty Allowance Target Handling', () => {
   const originalEnv = { ...process.env };
@@ -146,5 +147,111 @@ describe('Settings Form Empty Allowance Target Handling', () => {
     expect(res.success).toBe(true);
     expect(res.data?.monthly_allowance_target).toBe(0);
     expect(res.data?.theme_preference).toBe('monsoon-night');
+  });
+
+  it('sanitizes unexpected, spaced, and uppercase theme preferences before upserting via updateUserProfile', async () => {
+    expect(sanitizeThemePreference('  DARK  ')).toBe('dark');
+    expect(sanitizeThemePreference('nordic ceramic')).toBe('nordic-ceramic');
+    expect(sanitizeThemePreference('terminal')).toBe('terminal');
+    expect(sanitizeThemePreference('unknown-cyberpunk')).toBe('light');
+    expect(sanitizeThemePreference('custom-midnight')).toBe('dark');
+
+    (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
+    delete process.env.DEV_BYPASS_AUTH;
+
+    mockGetUser.mockResolvedValue({
+      data: { user: mockUser },
+      error: null,
+    });
+
+    mockUpsert.mockReturnValue({
+      select: vi.fn().mockReturnValue({
+        maybeSingle: vi.fn().mockResolvedValue({
+          data: {
+            id: mockUser.id,
+            display_name: 'Student',
+            currency_symbol: '₹',
+            theme_preference: 'light',
+            monthly_allowance_target: 0,
+            daily_focus_goal_minutes: 240,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          },
+          error: null,
+        }),
+      }),
+    });
+
+    const formData = new FormData();
+    formData.append('displayName', 'Student');
+    formData.append('currencySymbol', '₹');
+    formData.append('theme_preference', 'not-a-real-theme');
+
+    const res = await updateUserProfile(null, formData);
+    expect(res.success).toBe(true);
+    expect(mockUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: mockUser.id,
+        theme_preference: 'light',
+      })
+    );
+  });
+
+  it('recovers gracefully when Postgres returns 23514 profiles_theme_preference_check on remote schema', async () => {
+    (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
+    delete process.env.DEV_BYPASS_AUTH;
+
+    mockGetUser.mockResolvedValue({
+      data: { user: mockUser },
+      error: null,
+    });
+
+    mockUpsert
+      .mockReturnValueOnce({
+        select: vi.fn().mockReturnValue({
+          maybeSingle: vi.fn().mockResolvedValue({
+            data: null,
+            error: {
+              code: '23514',
+              message:
+                'new row for relation "profiles" violates check constraint "profiles_theme_preference_check"',
+            },
+          }),
+        }),
+      })
+      .mockReturnValueOnce({
+        select: vi.fn().mockReturnValue({
+          maybeSingle: vi.fn().mockResolvedValue({
+            data: {
+              id: mockUser.id,
+              display_name: 'Student',
+              currency_symbol: '₹',
+              theme_preference: 'dark',
+              monthly_allowance_target: 0,
+              daily_focus_goal_minutes: 240,
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            },
+            error: null,
+          }),
+        }),
+      });
+
+    const formData = new FormData();
+    formData.append('displayName', 'Student');
+    formData.append('currencySymbol', '₹');
+    formData.append('themePreference', 'monsoon-night');
+
+    const res = await updateUserProfile(null, formData);
+
+    expect(res.success).toBe(true);
+    expect(mockUpsert).toHaveBeenCalledTimes(2);
+    expect(mockUpsert).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        id: mockUser.id,
+        theme_preference: 'dark',
+      })
+    );
   });
 });

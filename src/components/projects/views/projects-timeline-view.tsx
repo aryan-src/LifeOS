@@ -128,22 +128,29 @@ export function ProjectsTimelineView({
   const isTodayInQuarter = todayMs >= qStartMs && todayMs <= qEndMs;
   const todayPct = isTodayInQuarter ? ((todayMs - qStartMs) / qDuration) * 100 : null;
 
+  const tabularNumsStyle: React.CSSProperties = {
+    fontVariantNumeric: 'lining-nums tabular-nums',
+  };
+
   if (projects.length === 0) {
     return (
-      <div className="w-full bg-white dark:bg-zinc-900 border border-stone-200/60 dark:border-zinc-800/80 rounded-2xl p-12 text-center flex flex-col items-center justify-center">
-        <div className="w-12 h-12 rounded-2xl bg-stone-100 dark:bg-zinc-800 flex items-center justify-center text-stone-400 dark:text-zinc-500 mb-3">
-          <Inbox className="w-6 h-6" />
+      <div
+        data-purpose="projects-empty-surface"
+        className="w-full bg-surface-container-lowest border border-outline-variant rounded-2xl p-12 text-center flex flex-col items-center justify-center"
+      >
+        <div className="w-12 h-12 rounded-2xl bg-surface-container flex items-center justify-center text-outline mb-3">
+          <Inbox className="w-6 h-6" aria-hidden="true" />
         </div>
-        <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-100">No projects found</h3>
-        <p className="text-xs text-stone-500 dark:text-zinc-400 mt-1 max-w-sm">
+        <h3 className="font-sans text-sm font-semibold text-on-surface">No projects found</h3>
+        <p className="font-sans text-xs text-on-surface-variant mt-1 max-w-sm">
           No projects match your current filters. Initiate a new project to start scheduling roadmap milestones.
         </p>
         <button
           type="button"
           onClick={onNewProject}
-          className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#22332a] dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 transition shadow-xs"
+          className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-on-primary font-sans text-xs font-medium hover:opacity-90 transition-opacity shadow-xs cursor-pointer"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
           <span>New Project</span>
         </button>
       </div>
@@ -153,16 +160,16 @@ export function ProjectsTimelineView({
   return (
     <div className="flex flex-col space-y-4 w-full">
       {/* Granularity & Quarter Navigator Ribbon */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-sans">
         {/* Granularity Selector */}
-        <div className="bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 p-0.5 rounded-xl flex items-center text-stone-600 dark:text-zinc-400 shadow-2xs">
+        <div className="bg-surface-container-lowest border border-outline-variant p-0.5 rounded-xl flex items-center text-on-surface-variant shadow-xs">
           <button
             type="button"
             onClick={() => setGranularity('months')}
-            className={`px-3 py-1 rounded-lg transition-colors font-medium ${
+            className={`px-3 py-1 rounded-lg transition-colors font-medium cursor-pointer ${
               granularity === 'months'
-                ? 'bg-stone-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-2xs'
-                : 'hover:text-stone-900 dark:hover:text-zinc-200'
+                ? 'bg-primary text-on-primary shadow-xs'
+                : 'hover:text-on-surface'
             }`}
           >
             Months
@@ -170,10 +177,10 @@ export function ProjectsTimelineView({
           <button
             type="button"
             onClick={() => setGranularity('weeks')}
-            className={`px-3 py-1 rounded-lg transition-colors font-medium ${
+            className={`px-3 py-1 rounded-lg transition-colors font-medium cursor-pointer ${
               granularity === 'weeks'
-                ? 'bg-stone-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-2xs'
-                : 'hover:text-stone-900 dark:hover:text-zinc-200'
+                ? 'bg-primary text-on-primary shadow-xs'
+                : 'hover:text-on-surface'
             }`}
           >
             Weeks
@@ -181,10 +188,10 @@ export function ProjectsTimelineView({
           <button
             type="button"
             onClick={() => setGranularity('days')}
-            className={`px-3 py-1 rounded-lg transition-colors font-medium ${
+            className={`px-3 py-1 rounded-lg transition-colors font-medium cursor-pointer ${
               granularity === 'days'
-                ? 'bg-stone-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-2xs'
-                : 'hover:text-stone-900 dark:hover:text-zinc-200'
+                ? 'bg-primary text-on-primary shadow-xs'
+                : 'hover:text-on-surface'
             }`}
           >
             Days
@@ -196,57 +203,71 @@ export function ProjectsTimelineView({
           <button
             type="button"
             onClick={handleToday}
-            className="bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 hover:bg-stone-50 dark:hover:bg-zinc-800 text-stone-700 dark:text-zinc-300 px-3 py-1.5 rounded-xl font-medium transition-colors shadow-2xs"
+            className="bg-surface-container-lowest border border-outline-variant hover:bg-surface-container-low text-on-surface px-3 py-1.5 rounded-xl font-medium transition-colors shadow-xs cursor-pointer"
           >
             Today
           </button>
 
-          <div className="bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 px-2 py-1 rounded-xl flex items-center gap-1 shadow-2xs">
+          <div className="bg-surface-container-lowest border border-outline-variant px-2 py-1 rounded-xl flex items-center gap-1 shadow-xs">
             <button
               type="button"
               onClick={handlePrevQuarter}
-              className="p-1 hover:bg-stone-100 dark:hover:bg-zinc-800 rounded-lg text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-100 transition"
+              className="p-1 hover:bg-surface-container rounded-lg text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
               title="Previous quarter"
+              aria-label="Previous quarter"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
+              <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
-            <span className="font-mono text-xs font-semibold text-stone-900 dark:text-zinc-100 px-2">
+            <span
+              className="font-mono text-xs font-semibold text-on-surface px-2"
+              style={tabularNumsStyle}
+            >
               {quarterInfo.label}
             </span>
             <button
               type="button"
               onClick={handleNextQuarter}
-              className="p-1 hover:bg-stone-100 dark:hover:bg-zinc-800 rounded-lg text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-100 transition"
+              className="p-1 hover:bg-surface-container rounded-lg text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
               title="Next quarter"
+              aria-label="Next quarter"
             >
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
       </div>
 
       {/* Main Gantt Timeline Canvas */}
-      <div className="bg-white dark:bg-zinc-900 border border-stone-200/70 dark:border-zinc-800/80 rounded-2xl shadow-xs overflow-hidden flex flex-col">
+      <div
+        data-purpose="projects-timeline-surface"
+        className="bg-surface-container-lowest border border-outline-variant rounded-2xl overflow-hidden flex flex-col"
+      >
         {/* Timeline Header */}
-        <div className="grid grid-cols-12 border-b border-stone-200/60 dark:border-zinc-800/80 bg-stone-50/70 dark:bg-zinc-900/60 text-xs">
+        <div className="grid grid-cols-12 border-b border-outline-variant bg-surface-container-low text-xs">
           {/* Sidebar Label Column */}
-          <div className="col-span-4 lg:col-span-3 border-r border-stone-200/60 dark:border-zinc-800/80 p-3.5 flex items-center justify-between">
-            <span className="text-[11px] font-mono font-semibold uppercase text-stone-600 dark:text-zinc-400 tracking-wider">
+          <div className="col-span-4 lg:col-span-3 border-r border-outline-variant p-4 flex items-center justify-between gap-2">
+            <span className="font-sans text-[11px] font-semibold uppercase text-on-surface-variant tracking-wider">
               Projects &amp; Deliverables
             </span>
-            <span className="text-[10px] font-mono text-stone-400 dark:text-zinc-500">
+            <span
+              className="font-mono text-[10px] text-outline"
+              style={tabularNumsStyle}
+            >
               {projects.length} displayed
             </span>
           </div>
 
           {/* Timeline Chronological Grid Headers (3 Months) */}
-          <div className="col-span-8 lg:col-span-9 grid grid-cols-3 divide-x divide-stone-200/60 dark:divide-zinc-800/80">
+          <div className="col-span-8 lg:col-span-9 grid grid-cols-3 divide-x divide-outline-variant/60">
             {quarterInfo.months.map((m, idx) => (
               <div key={idx} className="flex flex-col">
-                <div className="py-2 px-3 font-semibold text-stone-800 dark:text-zinc-200 border-b border-stone-200/50 dark:border-zinc-800/60 bg-stone-50/90 dark:bg-zinc-900/90 text-center font-mono text-[11px] uppercase tracking-wider">
-                  {m.name} {quarterInfo.year}
+                <div className="py-2 px-3 font-sans font-semibold text-on-surface border-b border-outline-variant/50 bg-surface-container-low text-center text-[11px] uppercase tracking-wider">
+                  {m.name} <span className="font-mono" style={tabularNumsStyle}>{quarterInfo.year}</span>
                 </div>
-                <div className="grid grid-cols-4 text-[10px] font-mono text-stone-400 dark:text-zinc-500 py-1 text-center bg-stone-50/30 dark:bg-zinc-900/40 divide-x divide-stone-200/30 dark:divide-zinc-800/40">
+                <div
+                  className="grid grid-cols-4 text-[10px] font-mono text-outline py-1 text-center bg-surface-container-low/60 divide-x divide-outline-variant/30"
+                  style={tabularNumsStyle}
+                >
                   {m.weeks.map((w, wIdx) => (
                     <span key={wIdx}>{w}</span>
                   ))}
@@ -257,17 +278,20 @@ export function ProjectsTimelineView({
         </div>
 
         {/* Timeline Interactive Body */}
-        <div className="divide-y divide-stone-100 dark:divide-zinc-800/60 relative">
+        <div className="divide-y divide-outline-variant/40 relative">
           {/* "TODAY" Indicator Guideline */}
           {isTodayInQuarter && todayPct !== null && (
             <div
               className="absolute top-0 bottom-0 z-20 pointer-events-none flex flex-col items-center"
               style={{ left: `calc(25% + (75% * ${todayPct / 100}))` }}
             >
-              <div className="bg-rose-500 text-white font-mono text-[9px] px-1.5 py-0.5 rounded-full font-semibold -mt-2 shadow-xs whitespace-nowrap">
+              <div
+                className="bg-error text-on-error font-mono text-[9px] px-1.5 py-0.5 rounded-full font-semibold -mt-2 shadow-xs whitespace-nowrap"
+                style={tabularNumsStyle}
+              >
                 TODAY ({todayStr})
               </div>
-              <div className="w-full h-full border-r border-dashed border-rose-400/80 dark:border-rose-500/80" />
+              <div className="w-full h-full border-r border-dashed border-error/70" />
             </div>
           )}
 
@@ -329,45 +353,50 @@ export function ProjectsTimelineView({
             return (
               <div
                 key={project.id}
-                className="grid grid-cols-12 min-h-[96px] group hover:bg-stone-50/50 dark:hover:bg-zinc-800/30 transition-colors"
+                className="grid grid-cols-12 min-h-[96px] group hover:bg-surface-container-low/50 transition-colors"
               >
                 {/* Item Card Metadata (Left Column) */}
-                <div className="col-span-4 lg:col-span-3 border-r border-stone-200/60 dark:border-zinc-800/80 p-3.5 flex flex-col justify-between">
+                <div className="col-span-4 lg:col-span-3 border-r border-outline-variant p-4 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className={`w-2 h-2 rounded-full ${statusConfig.dotClass}`} />
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${statusConfig.dotClass}`} aria-hidden="true" />
                       <button
                         type="button"
                         onClick={() => onEdit(project)}
-                        className="text-xs font-semibold text-stone-900 dark:text-zinc-100 hover:underline text-left truncate"
+                        className="font-sans text-xs font-semibold text-on-surface hover:underline text-left truncate cursor-pointer"
                         title={project.title}
                       >
                         {project.title}
                       </button>
                       <span
-                        className={`text-[9px] font-mono px-1.5 py-0.2 rounded border ${priority.badgeClass}`}
+                        className={`text-[9px] font-mono px-1.5 py-0.5 rounded ${priority.badgeClass}`}
+                        style={tabularNumsStyle}
                       >
                         {priority.shortLabel}
                       </span>
                     </div>
                     {project.description && (
-                      <p className="text-[11px] text-stone-500 dark:text-zinc-400 line-clamp-1">
+                      <p className="font-sans text-[11px] text-on-surface-variant line-clamp-1">
                         {project.description}
                       </p>
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 text-[10px] font-mono text-stone-400 dark:text-zinc-500">
+                  <div className="flex items-center justify-between pt-2 text-[10px] text-outline">
                     {project.slug ? (
-                      <span className="bg-stone-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded text-stone-600 dark:text-zinc-400">
+                      <span
+                        className="font-mono bg-surface-container border border-outline-variant/50 px-1.5 py-0.5 rounded text-on-surface-variant"
+                        style={tabularNumsStyle}
+                      >
                         #{project.slug}
                       </span>
                     ) : (
                       <span />
                     )}
-                    <span className="text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
-                      {completionPct === 100 && <CheckCircle2 className="w-3 h-3 text-emerald-500" />}
-                      {completionPct}% Done
+                    <span className="text-secondary font-medium flex items-center gap-1">
+                      {completionPct === 100 && <CheckCircle2 className="w-3 h-3 text-secondary" aria-hidden="true" />}
+                      <span className="font-mono" style={tabularNumsStyle}>{completionPct}%</span>{' '}
+                      <span className="font-sans">Done</span>
                     </span>
                   </div>
                 </div>
@@ -375,7 +404,7 @@ export function ProjectsTimelineView({
                 {/* Gantt Bar Visualization (Right Column) */}
                 <div className="col-span-8 lg:col-span-9 p-3 relative flex items-center overflow-visible">
                   {/* Background grid lines for weeks (12 cols) */}
-                  <div className="absolute inset-0 grid grid-cols-12 divide-x divide-stone-100 dark:divide-zinc-800/40 pointer-events-none opacity-80">
+                  <div className="absolute inset-0 grid grid-cols-12 divide-x divide-outline-variant/25 pointer-events-none">
                     {Array.from({ length: 12 }).map((_, i) => (
                       <div key={i} />
                     ))}
@@ -386,12 +415,12 @@ export function ProjectsTimelineView({
                     onClick={() => onEdit(project)}
                     className={`relative h-10 rounded-xl shadow-xs flex items-center justify-between px-3 z-10 cursor-pointer overflow-hidden transition-all group/bar ${
                       project.status === 'completed'
-                        ? 'bg-emerald-600 dark:bg-emerald-700 text-white'
+                        ? 'bg-secondary text-on-secondary'
                         : project.status === 'paused'
-                        ? 'bg-rose-50/90 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200'
+                        ? 'bg-error-container border border-error/40 text-on-error-container'
                         : project.status === 'backlog'
-                        ? 'bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 text-stone-700 dark:text-zinc-300'
-                        : 'bg-white dark:bg-zinc-800/90 border-2 border-emerald-500 text-stone-900 dark:text-zinc-100'
+                        ? 'bg-surface-container border border-outline-variant text-on-surface-variant'
+                        : 'bg-background border-2 border-secondary text-on-surface'
                     }`}
                     style={{
                       marginLeft: `${leftPct}%`,
@@ -401,15 +430,15 @@ export function ProjectsTimelineView({
                     {/* Internal Progress Fill */}
                     {project.status === 'active' && (
                       <div
-                        className="absolute inset-y-0 left-0 bg-emerald-100/60 dark:bg-emerald-950/60 border-r border-emerald-400/40 pointer-events-none transition-all duration-300"
+                        className="absolute inset-y-0 left-0 bg-secondary/15 border-r border-secondary/40 pointer-events-none transition-all duration-300"
                         style={{ width: `${Math.min(completionPct, 100)}%` }}
                       />
                     )}
 
                     {/* Bar Label */}
                     <div className="relative flex items-center gap-1.5 z-10 truncate mr-2">
-                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusConfig.dotClass}`} />
-                      <span className="text-xs font-semibold truncate">
+                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusConfig.dotClass}`} aria-hidden="true" />
+                      <span className="font-sans text-xs font-semibold truncate">
                         {project.title}
                       </span>
                     </div>
@@ -418,22 +447,23 @@ export function ProjectsTimelineView({
                     <span
                       className={`relative z-10 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${
                         project.status === 'completed'
-                          ? 'bg-white/20 text-white'
+                          ? 'bg-on-secondary/20 text-on-secondary'
                           : project.status === 'paused'
-                          ? 'bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300'
-                          : 'bg-stone-100 dark:bg-zinc-700 text-stone-800 dark:text-zinc-200'
+                          ? 'bg-error/15 text-on-error-container'
+                          : 'bg-surface-container text-on-surface'
                       }`}
+                      style={tabularNumsStyle}
                     >
                       {completionPct}%
                     </span>
 
                     {/* Interactive Hover Tooltip */}
-                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/bar:flex flex-col bg-stone-900 dark:bg-zinc-950 text-white text-[11px] rounded-lg px-3 py-2 shadow-xl whitespace-nowrap z-40 border border-stone-800 dark:border-zinc-800 pointer-events-none">
+                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/bar:flex flex-col bg-inverse-surface text-inverse-on-surface text-[11px] font-sans rounded-lg px-3 py-2 shadow-xl whitespace-nowrap z-40 border border-outline-variant/40 pointer-events-none">
                       <span className="font-semibold">{project.title}</span>
-                      <span className="text-stone-300 text-[10px] mt-0.5">
+                      <span className="opacity-85 text-[10px] mt-0.5 font-mono" style={tabularNumsStyle}>
                         Target: {project.target_date || 'No deadline'} • {completedTasks}/{totalTasks} tasks
                       </span>
-                      <span className="text-stone-400 text-[10px]">
+                      <span className="opacity-75 text-[10px] font-mono" style={tabularNumsStyle}>
                         Budget: ₹{formatNumber(spend)} / ₹{formatNumber(budget)}
                       </span>
                     </div>

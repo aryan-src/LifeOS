@@ -4,127 +4,104 @@ import React, { useState } from 'react';
 import type { StreakState } from '@/lib/daily-loop/types';
 import type { WeekStripDay } from '@/lib/actions/daily-loop';
 import { Card } from '@/components/ui/card';
-import { Pill } from '@/components/ui/pill';
 import { StreakPopover } from './streak-popover';
 
 interface DailyStreakCardProps {
   streakState: StreakState;
   weekStrip: WeekStripDay[];
-  onOpenQuickCapture?: (prefix: string) => void;
+  onOpenSmartInput?: (prefix: string) => void;
   onOpenMilestones?: () => void;
 }
 
 export function DailyStreakCard({
   streakState,
   weekStrip,
-  onOpenQuickCapture,
+  onOpenSmartInput,
   onOpenMilestones,
 }: DailyStreakCardProps) {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
 
-  const { currentStreak, isTodayQualified, checklist } = streakState;
-
-  const badgeText = isTodayQualified
-    ? 'Consistent'
-    : `${checklist.completedCount} of ${checklist.totalRequired} today`;
-  const badgeTone = isTodayQualified
-    ? 'secondary'
-    : checklist.completedCount === 1
-    ? 'tertiary'
-    : 'neutral';
+  const { currentStreak } = streakState;
 
   return (
     <Card
-      padding="md"
+      padding="none"
       surface="lowest"
-      className="relative flex flex-col justify-between gap-3 min-w-0"
+      className="relative flex flex-col min-w-0 !border-outline-variant"
       data-purpose="daily-streak-card"
     >
-      <div className="flex items-start justify-between gap-2">
-        <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
+      {/* Forest Green Header Bar */}
+      <div
+        data-purpose="dashboard-forest-header"
+        className="rounded-t-[15px] px-4 py-2 flex items-center justify-between gap-2 shrink-0"
+      >
+        <h2
+          data-purpose="dashboard-forest-header-title"
+          className="font-sans text-[15px] leading-5 tracking-[-0.1px] font-semibold"
+        >
           Daily Streak
-        </span>
+        </h2>
+
         <button
           type="button"
           onClick={() => setIsPopoverOpen((prev) => !prev)}
+          data-purpose="dashboard-forest-header-meta"
           aria-expanded={isPopoverOpen}
-          aria-label="Toggle daily streak details"
-          className="cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+          className="font-mono text-[11px] leading-4 tabular-nums cursor-pointer rounded px-1 -mr-1 hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
         >
-          <Pill tone={badgeTone}>{badgeText}</Pill>
+          {currentStreak} {currentStreak === 1 ? 'day' : 'days'}
         </button>
-      </div>
-
-      <div className="flex items-baseline justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => setIsPopoverOpen((prev) => !prev)}
-          className="group flex items-baseline gap-1.5 text-left cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-        >
-          <span
-            className="font-mono text-numeric-timer font-semibold tracking-tight text-on-surface transition-colors group-hover:text-secondary"
-            style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
-          >
-            {currentStreak}
-          </span>
-          <span className="font-sans text-body-sm text-on-surface-variant">
-            {currentStreak === 1 ? 'day' : 'days'}
-          </span>
-        </button>
-
-        {onOpenMilestones && (
-          <button
-            type="button"
-            onClick={onOpenMilestones}
-            className="font-mono text-label-sm text-on-surface-variant hover:text-secondary transition-colors cursor-pointer rounded-md px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-          >
-            Milestones
-          </button>
-        )}
       </div>
 
       {/* 7-Day M–S Dot Strip */}
-      <button
-        type="button"
-        onClick={() => setIsPopoverOpen((prev) => !prev)}
-        title="Click to view streak breakdown"
-        aria-label="Weekly streak progress strip"
-        className="grid grid-cols-7 gap-1 pt-2 border-t border-outline-variant/30 cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-      >
-        {weekStrip.map((day) => {
-          let dotStyle = 'bg-surface-container-highest';
+      <div className="px-4 py-3 flex-1 flex flex-col justify-center">
+        <button
+          type="button"
+          onClick={() => setIsPopoverOpen((prev) => !prev)}
+          title="Click to view streak breakdown"
+          aria-label="Weekly streak progress strip"
+          className="grid grid-cols-7 gap-2 w-full text-center cursor-pointer rounded-md py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+        >
+          {weekStrip.map((day) => {
+            let dotStyle = 'h-2 w-2 dash-track-bg';
 
-          if (day.isQualified) {
-            dotStyle = 'bg-secondary';
-          } else if (day.isFrozen) {
-            dotStyle = 'bg-secondary/45 ring-1 ring-secondary';
-          } else if (day.isToday) {
-            dotStyle = 'bg-on-tertiary-container ring-2 ring-tertiary-fixed/60';
-          }
+            if (day.isFrozen) {
+              dotStyle = day.isToday
+                ? 'h-2.5 w-2.5 dash-dot-primary opacity-75 ring-1 ring-current'
+                : 'h-2 w-2 dash-dot-brand opacity-75 ring-1 ring-current';
+            } else if (day.isToday) {
+              dotStyle = 'h-2.5 w-2.5 dash-dot-primary';
+            } else if (day.isQualified) {
+              dotStyle = 'h-2 w-2 dash-dot-brand';
+            }
 
-          return (
-            <div key={day.date} className="flex flex-col items-center gap-1">
-              <span
-                className={`font-mono text-[10px] ${
-                  day.isToday
-                    ? 'font-semibold text-on-surface'
-                    : 'text-outline'
-                }`}
-              >
-                {day.dayLabel}
-              </span>
-              <span className={`h-2.5 w-2.5 rounded-full transition-all ${dotStyle}`} />
-            </div>
-          );
-        })}
-      </button>
+            return (
+              <div key={day.date} className="flex flex-col items-center gap-1.5">
+                <span
+                  className={`font-mono text-[11px] leading-4 ${
+                    day.isToday
+                      ? 'font-semibold text-on-surface'
+                      : 'font-medium dash-text-muted'
+                  }`}
+                >
+                  {day.dayLabel}
+                </span>
+                <span className="flex h-2.5 items-center justify-center">
+                  <span className={`rounded-full transition-all ${dotStyle}`} aria-hidden="true" />
+                </span>
+              </div>
+            );
+          })}
+        </button>
+      </div>
 
       <StreakPopover
         streakState={streakState}
         weekStrip={weekStrip}
         isOpen={isPopoverOpen}
         onClose={() => setIsPopoverOpen(false)}
-        onOpenQuickCapture={onOpenQuickCapture}
+        onOpenSmartInput={onOpenSmartInput}
         onOpenMilestones={onOpenMilestones}
       />
     </Card>

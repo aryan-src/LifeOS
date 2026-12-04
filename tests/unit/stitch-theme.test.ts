@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   normalizeThemeMode,
   resolveDarkMode,
+  resolveToggledLifeOSTheme,
 } from '@/lib/theme/use-theme';
 
 describe('Stitch Theme Resolution & Normalization', () => {
@@ -33,5 +34,13 @@ describe('Stitch Theme Resolution & Normalization', () => {
     expect(normalizeThemeMode('monsoon')).toBe('monsoon-garden');
     expect(normalizeThemeMode(undefined)).toBe('monsoon-garden');
     expect(normalizeThemeMode(null)).toBe('monsoon-garden');
+  });
+
+  it('toggles cleanly between monsoon pair and classic light/dark pair via resolveToggledLifeOSTheme', () => {
+    expect(resolveToggledLifeOSTheme('monsoon-garden', 'dark')).toBe('monsoon-night');
+    expect(resolveToggledLifeOSTheme('monsoon-night', 'light')).toBe('monsoon-garden');
+    expect(resolveToggledLifeOSTheme('light', 'dark')).toBe('dark');
+    expect(resolveToggledLifeOSTheme('dark', 'light')).toBe('light');
+    expect(resolveToggledLifeOSTheme(undefined, 'dark')).toBe('monsoon-night');
   });
 });

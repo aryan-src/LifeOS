@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
-import { Check, ChevronDown, Lightbulb, Maximize2, Play, Plus } from 'lucide-react';
+import { Check, ChevronDown, Maximize2, Play, Plus } from 'lucide-react';
 import type { DailyMinimumChecklist, FocusInsight } from '@/lib/daily-loop/types';
 import type { TodayTaskItem } from './morning-state';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -30,7 +29,7 @@ export interface DaytimeStateProps {
   onToggleTask: (taskId: string) => void;
   onStartFocus?: (durationMinutes: number, taskId: string | null, taskTitle: string | null) => void;
   onOpenFocusView?: () => void;
-  onOpenQuickCapture?: (prefix: string) => void;
+  onOpenSmartInput?: (prefix: string) => void;
 }
 
 const LINING_NUMS_STYLE: React.CSSProperties = {
@@ -40,14 +39,12 @@ const LINING_NUMS_STYLE: React.CSSProperties = {
 export function DaytimeState({
   tasks,
   selectedTaskId,
-  checklist,
-  focusInsight,
   activeTimer = null,
   onSelectTask,
   onToggleTask,
   onStartFocus,
   onOpenFocusView,
-  onOpenQuickCapture,
+  onOpenSmartInput,
 }: DaytimeStateProps) {
   const [selectedMinutes, setSelectedMinutes] = useState<number>(25);
   const [isDurationMenuOpen, setIsDurationMenuOpen] = useState(false);
@@ -58,7 +55,10 @@ export function DaytimeState({
     incompleteTasks[0] ||
     null;
 
-  const displayTasks = tasks.slice(0, 4);
+  const remainingTasks = topPriorityTask
+    ? tasks.filter((t) => t.id !== topPriorityTask.id)
+    : tasks;
+  const displayTasks = remainingTasks;
   const isTimerLive =
     activeTimer !== null &&
     (activeTimer.status === 'running' ||
@@ -71,15 +71,14 @@ export function DaytimeState({
   };
 
   return (
-    <div className="flex-1 flex flex-col justify-between gap-4">
-      <div className="flex flex-col gap-4">
-        {/* Top Priority Focus Launch Panel */}
-        <div className="rounded-xl border border-outline-variant/40 bg-surface-container-low p-4">
-          <span className="mb-1 block font-mono text-label-sm uppercase tracking-[0.08em] text-on-tertiary-container">
-            Top Priority
-          </span>
-
-          <p className="mb-3 font-sans text-headline-sm font-semibold leading-snug tracking-tight text-on-surface">
+    <div className="flex flex-1 flex-col justify-between gap-3">
+      <div className="flex flex-col gap-3">
+        {/* Featured Task Focus Launch Block */}
+        <div
+          className="shrink-0 rounded-[12px] border p-4 flex flex-col items-start gap-3"
+          data-purpose="today-featured-block"
+        >
+          <p className="font-sans text-[14px] leading-5 font-medium text-on-surface">
             {isTimerLive && activeTimer.taskTitle
               ? activeTimer.taskTitle
               : topPriorityTask
@@ -88,7 +87,7 @@ export function DaytimeState({
           </p>
 
           {isTimerLive ? (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-0.5">
+            <div className="flex w-full flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="flex items-center gap-2">
                 <span className="relative flex h-2 w-2 shrink-0">
                   {activeTimer.status === 'running' && (
@@ -100,7 +99,7 @@ export function DaytimeState({
                         ? 'bg-on-tertiary-container'
                         : activeTimer.status === 'break'
                         ? 'bg-secondary/60'
-                        : 'bg-secondary'
+                        : 'bg-primary'
                     }`}
                   />
                 </span>
@@ -111,7 +110,7 @@ export function DaytimeState({
                     ? 'Break · '
                     : 'Session in progress · '}
                   <strong
-                    className="font-mono font-semibold text-secondary"
+                    className="font-mono font-semibold text-primary"
                     style={LINING_NUMS_STYLE}
                   >
                     {activeTimer.remainingFormatted}
@@ -123,36 +122,39 @@ export function DaytimeState({
               <button
                 type="button"
                 onClick={onOpenFocusView}
-                className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-3 font-sans text-body-sm font-medium text-on-surface transition-colors hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+                className="inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-3 font-sans text-[12px] font-medium text-on-surface transition-colors hover:bg-background cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
               >
                 <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Open focus view</span>
               </button>
             </div>
           ) : (
-            <div className="relative inline-flex items-stretch rounded-xl bg-primary text-on-primary shadow-xs">
+            <div
+              className="relative inline-flex items-stretch rounded-full"
+              data-purpose="today-start-focus-btn"
+            >
               <button
                 type="button"
                 onClick={handleLaunchFocus}
-                className="flex h-9 items-center gap-1.5 rounded-l-xl px-3.5 font-sans text-body-sm font-medium transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+                className="flex h-8 items-center gap-2 rounded-l-full px-3 font-sans text-[12px] leading-4 font-medium transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
                 style={LINING_NUMS_STYLE}
               >
-                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <Play className="h-3 w-3 fill-current" aria-hidden="true" />
                 <span>Start Focus ({selectedMinutes}m)</span>
               </button>
-              <div className="w-px bg-on-primary/20" aria-hidden="true" />
+              <div className="w-px bg-current opacity-20 my-1.5" aria-hidden="true" />
               <button
                 type="button"
                 onClick={() => setIsDurationMenuOpen((prev) => !prev)}
                 aria-label="Select focus duration"
                 aria-expanded={isDurationMenuOpen}
-                className="flex items-center justify-center rounded-r-xl px-2.5 transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+                className="flex items-center justify-center rounded-r-full px-2.5 transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
               >
                 <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
 
               {isDurationMenuOpen && (
-                <div className="absolute left-0 top-full mt-1.5 z-30 w-44 rounded-xl border border-outline-variant/50 bg-surface-container-lowest p-1 shadow-ambient">
+                <div className="absolute left-0 top-full mt-1.5 z-30 w-44 rounded-xl border border-outline-variant bg-surface-container-lowest p-1 shadow-ambient">
                   {DURATION_PRESETS.map((preset) => (
                     <button
                       key={preset.minutes}
@@ -163,7 +165,7 @@ export function DaytimeState({
                       }}
                       className={`w-full rounded-lg px-2.5 py-1.5 text-left font-mono text-label-sm transition-colors cursor-pointer ${
                         selectedMinutes === preset.minutes
-                          ? 'bg-secondary/12 font-semibold text-secondary'
+                          ? 'bg-primary/10 font-semibold text-primary'
                           : 'text-on-surface hover:bg-surface-container'
                       }`}
                       style={LINING_NUMS_STYLE}
@@ -177,241 +179,67 @@ export function DaytimeState({
           )}
         </div>
 
-        {/* Daily Minimum Checklist (2 of 3 required) */}
-        <div>
-          <div className="mb-2 flex items-center justify-between">
-            <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
-              Daily minimum
-            </span>
-            <span
-              className={`font-mono text-label-sm font-medium ${
-                checklist.isQualified ? 'text-secondary' : 'text-on-surface-variant'
-              }`}
-              style={LINING_NUMS_STYLE}
-            >
-              {checklist.isQualified
-                ? `${checklist.completedCount}/3 · streak safe`
-                : `${checklist.completedCount}/${checklist.totalRequired} required for streak`}
-            </span>
+        {/* Task Rows */}
+        {tasks.length === 0 ? (
+          <EmptyState compact={true} title="Your focus queue is clear." />
+        ) : displayTasks.length === 0 ? (
+          <div className="rounded-[12px] border border-outline-variant bg-background px-4 py-2.5 text-center font-sans text-body-xs dash-text-muted">
+            No other tasks queued for today.
           </div>
-
-          <div className="space-y-1.5">
-            {/* 1. Focus Session */}
-            <div
-              className={`flex items-center justify-between rounded-lg border px-2.5 py-2 ${
-                checklist.hasFocusSession
-                  ? 'border-outline-variant/30 bg-surface-container-low/70'
-                  : 'border-dashed border-outline-variant/60 bg-surface-container-lowest'
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <span
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                    checklist.hasFocusSession
-                      ? 'bg-secondary text-on-secondary'
-                      : 'border border-outline-variant'
-                  }`}
-                >
-                  {checklist.hasFocusSession && (
-                    <Check className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" />
-                  )}
-                </span>
-                <span
-                  className={`font-sans text-body-sm ${
-                    checklist.hasFocusSession
-                      ? 'text-outline line-through'
-                      : 'font-medium text-on-surface'
-                  }`}
-                >
-                  1 focus session
-                </span>
-              </div>
-              <span
-                className={`font-mono text-label-sm ${
-                  checklist.hasFocusSession ? 'text-secondary' : 'text-outline'
-                }`}
+        ) : (
+          <div
+            className="flex flex-col gap-2"
+            data-purpose="today-focus-queue-list"
+          >
+            {displayTasks.map((task) => (
+              <div
+                key={task.id}
+                data-purpose="today-task-row"
+                className="flex min-h-[44px] items-center gap-3 rounded-[12px] border px-4 py-2.5 transition-opacity hover:opacity-95"
               >
-                {checklist.hasFocusSession ? 'Done' : 'Pending'}
-              </span>
-            </div>
-
-            {/* 2. Habit Done */}
-            <div
-              className={`flex items-center justify-between rounded-lg border px-2.5 py-2 ${
-                checklist.hasHabitCompleted
-                  ? 'border-outline-variant/30 bg-surface-container-low/70'
-                  : 'border-dashed border-outline-variant/60 bg-surface-container-lowest'
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <span
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                    checklist.hasHabitCompleted
-                      ? 'bg-secondary text-on-secondary'
-                      : 'border border-outline-variant'
-                  }`}
-                >
-                  {checklist.hasHabitCompleted && (
-                    <Check className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" />
-                  )}
-                </span>
-                <span
-                  className={`font-sans text-body-sm ${
-                    checklist.hasHabitCompleted
-                      ? 'text-outline line-through'
-                      : 'font-medium text-on-surface'
-                  }`}
-                >
-                  1 habit done
-                </span>
-              </div>
-              {checklist.hasHabitCompleted ? (
-                <span className="font-mono text-label-sm text-secondary">Done</span>
-              ) : (
-                <Link
-                  href="/habits"
-                  className="font-mono text-label-sm font-medium text-secondary hover:underline"
-                >
-                  Check off
-                </Link>
-              )}
-            </div>
-
-            {/* 3. Expense Logged */}
-            <div
-              className={`flex items-center justify-between rounded-lg border px-2.5 py-2 ${
-                checklist.hasExpenseLogged
-                  ? 'border-outline-variant/30 bg-surface-container-low/70'
-                  : 'border-dashed border-outline-variant/60 bg-surface-container-lowest'
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <span
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                    checklist.hasExpenseLogged
-                      ? 'bg-secondary text-on-secondary'
-                      : 'border border-outline-variant'
-                  }`}
-                >
-                  {checklist.hasExpenseLogged && (
-                    <Check className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" />
-                  )}
-                </span>
-                <span
-                  className={`font-sans text-body-sm ${
-                    checklist.hasExpenseLogged
-                      ? 'text-outline line-through'
-                      : 'font-medium text-on-surface'
-                  }`}
-                >
-                  1 expense logged
-                </span>
-              </div>
-              {checklist.hasExpenseLogged ? (
-                <span className="font-mono text-label-sm text-secondary">Done</span>
-              ) : (
                 <button
                   type="button"
-                  onClick={() => onOpenQuickCapture?.('Expense: ')}
-                  className="font-mono text-label-sm font-medium text-secondary hover:underline cursor-pointer"
+                  onClick={() => onToggleTask(task.id)}
+                  aria-label={`Mark ${task.title} as ${task.is_completed ? 'incomplete' : 'complete'}`}
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
+                    task.is_completed
+                      ? 'bg-primary text-on-primary'
+                      : 'border border-outline-variant bg-surface-container-lowest text-transparent hover:border-primary'
+                  }`}
                 >
-                  Log now
+                  {task.is_completed ? (
+                    <Check className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" />
+                  ) : null}
                 </button>
-              )}
-            </div>
+                <button
+                  type="button"
+                  onClick={() => onSelectTask(task.id)}
+                  className={`flex-1 min-w-0 text-left font-sans text-[14px] leading-5 break-words cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 rounded ${
+                    task.is_completed
+                      ? 'dash-text-muted line-through'
+                      : 'font-medium text-on-surface'
+                  }`}
+                >
+                  {task.title}
+                </button>
+              </div>
+            ))}
           </div>
-        </div>
-
-        {/* Focus Queue */}
-        <div>
-          <div className="mb-2 flex items-center justify-between">
-            <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
-              Focus Queue
-            </span>
-            <button
-              type="button"
-              onClick={() => onOpenQuickCapture?.('Task: ')}
-              className="flex items-center gap-1 font-mono text-label-sm font-medium text-on-surface-variant transition-colors hover:text-on-surface cursor-pointer"
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Add Task</span>
-            </button>
-          </div>
-
-          {displayTasks.length === 0 ? (
-            <EmptyState compact={true} title="Your focus queue is clear." />
-          ) : (
-            <div className="space-y-1.5">
-              {displayTasks.map((task, idx) => {
-                const isSelected = topPriorityTask?.id === task.id;
-                const sequence = String(idx + 1).padStart(2, '0');
-                return (
-                  <div
-                    key={task.id}
-                    onClick={() => onSelectTask(task.id)}
-                    className={`flex items-center justify-between gap-2.5 rounded-xl border p-2.5 transition-colors cursor-pointer ${
-                      isSelected && !task.is_completed
-                        ? 'border-secondary/35 bg-secondary/10'
-                        : 'border-outline-variant/40 bg-surface-container-low/70 hover:bg-surface-container-low'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onToggleTask(task.id);
-                        }}
-                        aria-label={`Mark ${task.title} as ${task.is_completed ? 'incomplete' : 'complete'}`}
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
-                          task.is_completed
-                            ? 'bg-secondary text-on-secondary'
-                            : isSelected
-                            ? 'bg-secondary/15 text-secondary'
-                            : 'border border-outline-variant text-transparent hover:border-secondary'
-                        }`}
-                      >
-                        {task.is_completed ? (
-                          <Check className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
-                        ) : isSelected ? (
-                          <Play className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
-                        ) : null}
-                      </button>
-                      <p
-                        className={`truncate font-sans text-body-sm ${
-                          task.is_completed
-                            ? 'text-outline line-through'
-                            : isSelected
-                            ? 'font-semibold text-on-surface'
-                            : 'font-medium text-on-surface'
-                        }`}
-                      >
-                        {task.title}
-                      </p>
-                    </div>
-                    <span
-                      className={`font-mono text-label-sm shrink-0 ${
-                        isSelected && !task.is_completed ? 'text-secondary font-semibold' : 'text-outline'
-                      }`}
-                      style={LINING_NUMS_STYLE}
-                    >
-                      {sequence}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        )}
       </div>
 
-      {/* Insight Footer */}
-      {focusInsight.hasEnoughData && focusInsight.insightText && (
-        <div className="flex shrink-0 items-center gap-2 border-t border-outline-variant/30 pt-3 text-on-surface-variant">
-          <Lightbulb className="h-4 w-4 shrink-0 text-on-tertiary-container" aria-hidden="true" />
-          <span className="font-sans text-body-sm">{focusInsight.insightText}</span>
-        </div>
-      )}
+      {/* Bottom-right Add Task Pill CTA */}
+      <div className="flex shrink-0 items-center justify-end pt-1">
+        <button
+          type="button"
+          onClick={() => onOpenSmartInput?.('Task: ')}
+          data-purpose="today-add-task-btn"
+          className="inline-flex items-center justify-center gap-1 rounded-full px-4 py-2 font-sans text-[12px] leading-4 font-medium transition-opacity hover:opacity-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+        >
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Add task</span>
+        </button>
+      </div>
     </div>
   );
 }

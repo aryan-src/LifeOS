@@ -1,33 +1,52 @@
 import type { ProjectStatus } from '@/types/database.types';
 import { getTodayDate } from '@/lib/utils/date';
 
+const SHORT_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
 export const PRIORITY_CONFIG: Record<
   number,
-  { label: string; shortLabel: string; badgeClass: string }
+  { label: string; shortLabel: string; badgeClass: string; pillClass: string }
 > = {
   4: {
     label: 'P1 Urgent',
     shortLabel: 'P1',
     badgeClass:
-      'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60 font-medium',
+      'bg-error-container text-on-error-container border border-error/30 font-medium',
+    pillClass: 'projects-badge-red',
   },
   3: {
     label: 'P2 High',
     shortLabel: 'P2',
     badgeClass:
-      'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60 font-medium',
+      'bg-tertiary-container/60 text-on-tertiary-container border border-tertiary/30 font-medium',
+    pillClass: 'projects-badge-peach',
   },
   2: {
     label: 'P3 Medium',
     shortLabel: 'P3',
     badgeClass:
-      'bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 border border-stone-200/60 dark:border-zinc-700/60 font-normal',
+      'bg-surface-container-high text-on-surface-variant border border-outline-variant/60 font-medium',
+    pillClass: 'projects-badge-peach',
   },
   1: {
     label: 'P4 Low',
     shortLabel: 'P4',
     badgeClass:
-      'bg-stone-50 dark:bg-zinc-800/40 text-stone-500 dark:text-zinc-400 border border-stone-200/40 dark:border-zinc-800/60 font-normal',
+      'bg-surface-container text-outline border border-outline-variant/40 font-normal',
+    pillClass: 'projects-badge-neutral',
   },
 };
 
@@ -37,27 +56,27 @@ export const STATUS_CONFIG: Record<
 > = {
   backlog: {
     title: 'Backlog',
-    dotClass: 'bg-stone-400 dark:bg-zinc-500',
+    dotClass: 'bg-outline',
     badgeClass:
-      'bg-stone-100 dark:bg-zinc-800/80 text-stone-600 dark:text-zinc-300 border border-stone-200/60 dark:border-zinc-700/60',
+      'bg-surface-container text-on-surface-variant border border-outline-variant/60',
   },
   active: {
     title: 'Active',
-    dotClass: 'bg-emerald-500 dark:bg-emerald-400',
+    dotClass: 'bg-secondary',
     badgeClass:
-      'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60 font-medium',
+      'bg-secondary-container text-on-secondary-container border border-secondary/25 font-medium',
   },
   paused: {
     title: 'Paused',
-    dotClass: 'bg-amber-500 dark:bg-amber-400',
+    dotClass: 'bg-tertiary',
     badgeClass:
-      'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60 font-medium',
+      'bg-tertiary-container/60 text-on-tertiary-container border border-tertiary/30 font-medium',
   },
   completed: {
     title: 'Completed',
-    dotClass: 'bg-emerald-600 dark:bg-emerald-400',
+    dotClass: 'bg-secondary',
     badgeClass:
-      'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60 font-medium',
+      'bg-secondary-container text-on-secondary-container border border-secondary/25 font-medium',
   },
 };
 
@@ -71,7 +90,7 @@ export function getDaysRemaining(targetDateStr: string | null): {
       days: null,
       label: 'No deadline',
       badgeClass:
-        'text-stone-400 dark:text-zinc-500 bg-stone-100/60 dark:bg-zinc-800/40 border border-stone-200/50 dark:border-zinc-700/40',
+        'text-outline bg-surface-container border border-outline-variant/50',
     };
   }
 
@@ -81,7 +100,7 @@ export function getDaysRemaining(targetDateStr: string | null): {
       days: 0,
       label: 'Due today',
       badgeClass:
-        'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200/60 dark:border-amber-800/60 font-semibold',
+        'text-on-tertiary-container bg-tertiary-container/60 border border-tertiary/30 font-semibold',
     };
   }
 
@@ -98,7 +117,7 @@ export function getDaysRemaining(targetDateStr: string | null): {
       days: diffDays,
       label: `Overdue by ${overdueDays}d`,
       badgeClass:
-        'text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-800/60 font-semibold',
+        'text-on-error-container bg-error-container border border-error/30 font-semibold',
     };
   }
 
@@ -106,6 +125,47 @@ export function getDaysRemaining(targetDateStr: string | null): {
     days: diffDays,
     label: `${diffDays}d left`,
     badgeClass:
-      'text-stone-700 dark:text-zinc-300 bg-stone-100/80 dark:bg-zinc-800/60 border border-stone-200/60 dark:border-zinc-700/60 font-medium',
+      'text-on-surface-variant bg-surface-container border border-outline-variant/60 font-medium',
+  };
+}
+
+export function getBoardDeadlineBadge(targetDateStr: string | null): {
+  label: string;
+  pillClass: string;
+} {
+  if (!targetDateStr) {
+    return {
+      label: 'No deadline',
+      pillClass: 'projects-badge-neutral',
+    };
+  }
+
+  const today = getTodayDate();
+  if (targetDateStr === today) {
+    return {
+      label: 'Due today',
+      pillClass: 'projects-badge-peach',
+    };
+  }
+
+  const [tY, tM, tD] = today.split('-').map(Number);
+  const [dY, dM, dD] = targetDateStr.split('-').map(Number);
+
+  const todayMs = Date.UTC(tY, tM - 1, tD);
+  const targetMs = Date.UTC(dY, dM - 1, dD);
+  const diffDays = Math.round((targetMs - todayMs) / (1000 * 60 * 60 * 24));
+
+  if (diffDays < 0) {
+    return {
+      label: `Overdue by ${Math.abs(diffDays)}d`,
+      pillClass: 'projects-badge-red',
+    };
+  }
+
+  const monthLabel = SHORT_MONTHS[(dM || 1) - 1] || '';
+  const yearSuffix = dY !== tY ? `, ${dY}` : '';
+  return {
+    label: `Due ${monthLabel} ${dD}${yearSuffix}`,
+    pillClass: 'projects-badge-teal',
   };
 }

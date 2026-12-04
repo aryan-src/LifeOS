@@ -114,6 +114,30 @@ describe('Zero-Limit State & Math Guards (Clean New User)', () => {
       expect(html).not.toContain('/day safe pace');
     });
 
+    it('renders PocketLedgerCard subtracting spent amount (₹4,400) from monthly allowance (₹15,000)', () => {
+      const html = renderToString(
+        <PocketLedgerCard
+          pocketLedger={{
+            spentAmount: 4400,
+            monthlyAllowance: 15000,
+            remainingAllowance: 10600,
+            allowancePercent: 29,
+            currentMonth: 'Nov',
+          }}
+          todayDateStr="2026-11-25"
+        />
+      );
+
+      expect(html).toContain('10,600');
+      expect(html).toContain('left of');
+      expect(html).toContain('15,000');
+      expect(html).toContain('1,766');
+      expect(html).toContain('/day safe pace');
+      expect(html).toContain('6');
+      expect(html).toContain('d left');
+      expect(html).not.toContain('19,400');
+    });
+
     it('renders ExpensesSummaryRow empty card when monthlyLimit is 0 and hides 75% notch', () => {
       const summary = computeExpensesSummary({
         totalSpent: 0,
@@ -154,12 +178,13 @@ describe('Zero-Limit State & Math Guards (Clean New User)', () => {
         <DashboardExpensesCard
           financialAnalytics={getFallbackFinancialAnalytics()}
           currentMonth="Nov"
-          onOpenQuickCapture={() => {}}
+          onOpenSmartInput={() => {}}
         />
       );
 
-      expect(html).toContain('No expenses recorded this month');
-      expect(html).toContain('Log first expense');
+      expect(html).toContain('No expenses yet. Tap + to add one.');
+      expect(html).toContain('data-purpose="expenses-ring-body"');
+      expect(html).not.toContain('role="slider"');
       expect(html).not.toContain('Books');
       expect(html).not.toContain('Cafe');
       expect(html).not.toContain('Transit');

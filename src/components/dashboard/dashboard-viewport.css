@@ -1,0 +1,238 @@
+/* Dashboard visual tokens & Stitch forest-header Bento styling across Light, Monsoon Garden, Dark, and Monsoon Night. */
+:is(:root, [data-theme]) [data-purpose="workspace-main"]:has([data-purpose="dashboard-stage"]),
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] {
+  --dash-canvas: #F4F2EC;
+  --dash-surface: #FAF9F5;
+  --dash-sage-panel: #E5E7DC;
+  --dash-border-sage: #D4D7CA;
+  --dash-task-row: #F1EFE7;
+  --dash-pill-bg: #EAE8DF;
+  --dash-track: #E5E3DA;
+  --dash-ink: #1C1F1D;
+  --dash-ink-muted: #5E635E;
+  --dash-ink-subtle: #656A64;
+  --dash-border: #DDDAD0;
+  --dash-primary: #1C5440;
+  --dash-on-primary: #FFFFFF;
+  --dash-accent-text: #1C5440;
+  --dash-header-forest: #1F5D4A;
+  --dash-on-header-forest: #FFFFFF;
+  --dash-dot-brand: #2A7B62;
+  --dash-dot-morning: #C85A32;
+  --dash-teal-text: #1C5440;
+  --dash-peach-text: #9A3412;
+}
+
+.dark [data-purpose="workspace-main"]:has([data-purpose="dashboard-stage"]),
+.dark [data-purpose="dashboard-stage"],
+[data-theme="dark"] [data-purpose="workspace-main"]:has([data-purpose="dashboard-stage"]),
+[data-theme="dark"] [data-purpose="dashboard-stage"] {
+  --dash-canvas: #141312;
+  --dash-surface: #1C1B1A;
+  --dash-sage-panel: #242321;
+  --dash-border-sage: #3C4947;
+  --dash-task-row: #252422;
+  --dash-pill-bg: #262523;
+  --dash-track: #2B2A28;
+  --dash-ink: #E6E1DF;
+  --dash-ink-muted: #BBCAC6;
+  --dash-ink-subtle: #859490;
+  --dash-border: #3C4947;
+  --dash-primary: #1C5440;
+  --dash-on-primary: #E8EDE4;
+  --dash-accent-text: #4FDBC8;
+  --dash-header-forest: #1F5D4A;
+  --dash-on-header-forest: #E8EDE4;
+  --dash-dot-brand: #4FDBC8;
+  --dash-dot-morning: #FB923C;
+  --dash-teal-text: #71F8E4;
+  --dash-peach-text: #FDBA74;
+}
+
+html[data-theme="monsoon-night"] [data-purpose="workspace-main"]:has([data-purpose="dashboard-stage"]),
+html[data-theme="monsoon-night"] [data-purpose="dashboard-stage"] {
+  --dash-canvas: #0E1511;
+  --dash-surface: #16211B;
+  --dash-sage-panel: #1C2A23;
+  --dash-border-sage: #2A3B32;
+  --dash-task-row: #1B2821;
+  --dash-pill-bg: #1C2A23;
+  --dash-track: #24332B;
+  --dash-ink: #E8EDE4;
+  --dash-ink-muted: #9DB0A3;
+  --dash-ink-subtle: #5E7569;
+  --dash-border: #2A3B32;
+  --dash-primary: #7FB896;
+  --dash-on-primary: #0E1511;
+  --dash-accent-text: #7FB896;
+  --dash-header-forest: #1C5440;
+  --dash-on-header-forest: #E8EDE4;
+  --dash-dot-brand: #7FB896;
+  --dash-dot-morning: #E09F7E;
+  --dash-teal-text: #7FB896;
+  --dash-peach-text: #F0B697;
+}
+
+/* Workspace canvas */
+:is(:root, [data-theme]) [data-purpose="workspace-main"]:has([data-purpose="dashboard-stage"]) {
+  background-color: var(--dash-canvas) !important;
+  color: var(--dash-ink) !important;
+}
+
+/* Greeting date subtle ink */
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="dashboard-greeting-header"] [class*="font-mono"] {
+  color: var(--dash-ink-muted) !important;
+}
+
+/* Card Shells */
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="life-score-card"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="time-focused-card"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="daily-streak-card"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="pocket-money-card"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-card"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="habits-card"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="submissions-card"],
+:is(:root, [data-purpose="dashboard-stage"]) [data-purpose="projects-card"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="projects-card"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="projects-ideas-card"] {
+  background-color: var(--dash-surface) !important;
+  border-color: var(--dash-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 2px 8px rgb(var(--color-surface-tint) / 0.035) !important;
+}
+
+/* Forest Green Card Headers */
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="dashboard-forest-header"],
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="bottom-card-header"] {
+  background-color: var(--dash-header-forest) !important;
+  color: var(--dash-on-header-forest) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="dashboard-forest-header-title"],
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="dashboard-forest-header-title"] a,
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="dashboard-forest-header-meta"],
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="dashboard-forest-header-icon"] {
+  color: var(--dash-on-header-forest) !important;
+}
+
+/* White / Surface "+" icon button inside forest headers */
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="dashboard-header-plus-btn"],
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="bottom-card-plus-btn"] {
+  background-color: var(--dash-surface) !important;
+  color: var(--dash-accent-text) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="dashboard-header-plus-btn"] svg,
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="bottom-card-plus-btn"] svg {
+  color: var(--dash-accent-text) !important;
+}
+
+/* Today card mode pill inside forest header */
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-mode-pill"] {
+  background-color: var(--dash-surface) !important;
+  border-color: transparent !important;
+  color: var(--dash-teal-text) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-mode-pill"][data-mode="daytime"] > span:first-child {
+  background-color: var(--dash-dot-brand) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-mode-pill"][data-mode="morning"] {
+  color: var(--dash-peach-text) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-mode-pill"][data-mode="morning"] > span:first-child {
+  background-color: var(--dash-dot-morning) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-mode-pill"][data-mode="evening"] {
+  color: var(--dash-ink-muted) !important;
+}
+
+/* Inner Sage Inset Panels & Featured Blocks */
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="bottom-body-zone"] {
+  background-color: var(--dash-surface) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="bottom-inset-panel"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-featured-block"] {
+  background-color: var(--dash-sage-panel) !important;
+  border-color: var(--dash-border-sage) !important;
+  border-radius: 12px !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-task-row"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="expense-category-pill"] {
+  background-color: var(--dash-task-row) !important;
+  border-color: var(--dash-border) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="dash-icon-badge"] {
+  background-color: var(--dash-surface) !important;
+  border-color: var(--dash-border) !important;
+  color: var(--dash-ink-muted) !important;
+}
+
+/* Capture input row in Ideas card */
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="ideas-capture-trigger"] {
+  background-color: var(--dash-surface) !important;
+  border-color: var(--dash-border) !important;
+  border-radius: 12px !important;
+  color: var(--dash-ink) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] input[data-purpose="ideas-capture-input"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  background-color: transparent !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--dash-ink) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] input[data-purpose="ideas-capture-input"]::placeholder {
+  color: var(--dash-ink-subtle) !important;
+  opacity: 0.9;
+}
+
+/* Primary Pill CTAs & Submit Button */
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-add-task-btn"],
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-start-focus-btn"],
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="ideas-capture-submit"],
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="dash-primary-cta"] {
+  background-color: var(--dash-primary) !important;
+  color: var(--dash-on-primary) !important;
+}
+
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-add-task-btn"] svg,
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="today-start-focus-btn"] svg,
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="ideas-capture-submit"] svg,
+html:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [data-purpose="dash-primary-cta"] svg {
+  color: var(--dash-on-primary) !important;
+}
+
+/* Tracks, dots & text links */
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [role="progressbar"],
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] .dash-track-bg {
+  background-color: var(--dash-track) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] [role="progressbar"] > div {
+  background-color: var(--dash-primary) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] .dash-dot-primary {
+  background-color: var(--dash-primary) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] .dash-dot-brand {
+  background-color: var(--dash-dot-brand) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] .dash-text-link {
+  color: var(--dash-accent-text) !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="dashboard-stage"] .dash-text-muted {
+  color: var(--dash-ink-muted) !important;
+}

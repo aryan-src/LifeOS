@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ProfileThemePreference } from '@/types/database.types';
 
 /**
  * Common format helper for Zod validation errors to ActionResponse string
@@ -310,23 +311,56 @@ export const quickCaptureSchema = z.object({
 // -------------------------------------------------------------
 // Profile Schemas
 // -------------------------------------------------------------
-export const themePreferenceEnum = z.enum([
-  'spatial-glass',
-  'risograph',
-  'nordic',
-  'tui',
-  'tactile',
-  'stone',
+export const ALLOWED_PROFILE_THEMES = [
   'light',
   'dark',
+  'system',
+  'default',
+  'stone',
+  'monsoon-garden',
+  'monsoon-night',
+  'monsoon',
   'crimson-cream',
   'crimson-dark',
   'crimson-light',
-  'monsoon-garden',
+  'spatial-glass',
+  'risograph',
+  'nordic',
+  'nordic-ceramic',
+  'tui',
+  'terminal',
+  'tactile',
+] as const satisfies readonly ProfileThemePreference[];
+
+export const themePreferenceEnum = z.enum(ALLOWED_PROFILE_THEMES);
+
+export const DARK_THEME_PREFERENCES = new Set<ProfileThemePreference>([
+  'dark',
+  'tui',
+  'terminal',
   'monsoon-night',
-  'default',
-  'system',
+  'crimson-dark',
+  'crimson-cream',
 ]);
+
+/**
+ * Normalizes and validates raw theme input against ALLOWED_PROFILE_THEMES
+ * so unexpected strings never violate Postgres profiles_theme_preference_check.
+ */
+export function sanitizeThemePreference(raw: unknown): ProfileThemePreference {
+  if (typeof raw !== 'string') return 'light';
+  const normalized = raw.trim().toLowerCase().replace(/\s+/g, '-');
+  if (!normalized) return 'light';
+
+  if ((ALLOWED_PROFILE_THEMES as readonly string[]).includes(normalized)) {
+    return normalized as ProfileThemePreference;
+  }
+
+  if (normalized.includes('night') || normalized.includes('dark') || normalized === 'noir') {
+    return 'dark';
+  }
+  return 'light';
+}
 
 export const updateProfileSchema = z.object({
   displayName: z
@@ -341,7 +375,7 @@ export const updateProfileSchema = z.object({
     .min(1, { message: 'Currency symbol cannot be empty.' })
     .max(5, { message: 'Currency symbol too long.' })
     .default('₹'),
-  themePreference: themePreferenceEnum.default('default'),
+  themePreference: themePreferenceEnum.default('light'),
   monthlyAllowanceTarget: z.coerce
     .number()
     .finite({ message: 'Allowance target must be a finite number.' })

@@ -16,11 +16,13 @@ interface PocketLedgerCardProps {
     currentMonth: string;
   };
   todayDateStr?: string;
+  variant?: 'card' | 'embedded';
 }
 
 export function PocketLedgerCard({
   pocketLedger,
   todayDateStr = '',
+  variant = 'card',
 }: PocketLedgerCardProps) {
   const { spentAmount, remainingAllowance, monthlyAllowance, currentMonth } = pocketLedger;
   const derived = computeBudgetUtilization(
@@ -30,6 +32,55 @@ export function PocketLedgerCard({
   );
 
   const isLimitSet = monthlyAllowance > 0;
+  const displayRemaining =
+    typeof derived.remainingAmount === 'number'
+      ? derived.remainingAmount
+      : remainingAllowance;
+
+  if (variant === 'embedded') {
+    return (
+      <div
+        className="border-t border-outline-variant/60 pt-1.5 shrink-0"
+        data-purpose="pocket-ledger-card"
+      >
+        <div className="flex items-center justify-between gap-2 text-[11px] leading-tight min-w-0">
+          <Link
+            href="/settings"
+            className="flex items-baseline gap-1.5 min-w-0 truncate rounded transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+            aria-label={isLimitSet ? 'Open Settings to manage Pocket money' : 'Set monthly limit in Settings'}
+          >
+            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-outline shrink-0">
+              Pocket money
+            </span>
+            {isLimitSet ? (
+              <span
+                className="font-mono text-[11px] text-on-surface truncate"
+                style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
+              >
+                <span className="font-semibold">
+                  ₹{Math.round(displayRemaining).toLocaleString('en-IN')}
+                </span>{' '}
+                <span className="text-outline">
+                  left of ₹{Math.round(monthlyAllowance).toLocaleString('en-IN')}
+                </span>
+              </span>
+            ) : (
+              <span className="font-sans text-[11px] font-medium text-primary truncate">
+                Set your monthly limit
+              </span>
+            )}
+          </Link>
+
+          <Link
+            href="/finances"
+            className="shrink-0 font-mono text-[11px] font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 rounded"
+          >
+            Expenses →
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <Link
@@ -58,7 +109,7 @@ export function PocketLedgerCard({
                 className="font-mono text-numeric-timer font-semibold tracking-tight text-on-surface truncate"
                 style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
               >
-                ₹{Math.round(remainingAllowance).toLocaleString('en-IN')}
+                ₹{Math.round(displayRemaining).toLocaleString('en-IN')}
               </span>
               <span
                 className="font-sans text-body-sm text-on-surface-variant shrink-0"

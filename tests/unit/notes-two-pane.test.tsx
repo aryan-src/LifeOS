@@ -15,15 +15,14 @@ const sampleNotes: NoteWithProject[] = [
   {
     id: 'note-1',
     user_id: 'user-1',
-    title: 'Discrete Mathematics: Graph Theory & Trees',
-    content:
-      'Formal axioms regarding acyclic connected subgraphs, spanning tree cardinality, Cayley formulation, and edge deletion properties in simple connected components.',
-    tags: ['academics', 'math'],
+    title: 'LifeOS Animation',
+    content: 'add things in bubble then add pop animation',
+    tags: ['general'],
     is_pinned: true,
     is_archived: false,
     project_id: null,
-    created_at: '2026-11-18T14:40:00Z',
-    updated_at: '2026-11-18T14:40:00Z',
+    created_at: '2026-12-02T14:40:00Z',
+    updated_at: '2026-12-02T14:40:00Z',
     project: null,
   },
   {
@@ -47,21 +46,31 @@ const sampleNotes: NoteWithProject[] = [
 ];
 
 describe('Notes Two-Pane Master-Detail View', () => {
-  it('renders two-pane layout with note stream and active note inspector', () => {
+  it('renders two-column Stitch split layout with active card, peach badge, action pill, and promote banner', () => {
     const html = renderToString(<NotesGrid initialNotes={sampleNotes} />).replace(
       /<!--.*?-->/g,
       ''
     );
 
-    // Left pane list
-    expect(html).toContain('Sorted by Modified');
-    expect(html).toContain('1 pinned / 1 stream');
-    expect(html).toContain('Discrete Mathematics: Graph Theory');
+    // Search sage bar + tag filter pills
+    expect(html).toContain('Search note content, titles, or tags...');
+    expect(html).toContain('⌘ /');
+    expect(html).toContain('All Notes (2)');
+    expect(html).toContain('#general (1)');
+    expect(html).toContain('#architecture (1)');
+
+    // Left sidebar (lg:col-span-4) containing search, filters, & selected peach badge
+    expect(html).toContain('lg:col-span-4');
+    expect(html).toContain('data-selected="true"');
+    expect(html).toContain('data-purpose="notes-peach-badge"');
+    expect(html).toContain('LifeOS Animation');
     expect(html).toContain('Tactile Architecture');
 
-    // Right pane detail inspector
-    expect(html).toContain('Formal axioms regarding acyclic connected subgraphs');
+    // Right column reader (lg:col-span-8) + action pill + promote CTA
+    expect(html).toContain('lg:col-span-8');
+    expect(html).toContain('data-purpose="notes-action-pill"');
     expect(html).toContain('Ready to start on this note?');
+    expect(html).toContain('Promote this idea directly to an active Project with auto-extracted tasks.');
   });
 
   it('renders linked project banner when note is promoted', () => {

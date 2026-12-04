@@ -21,7 +21,7 @@ describe('WhereDidMoneyGoCard Component', () => {
     expect(cleanHtml).not.toContain('italic');
   });
 
-  it('correctly maps real category breakdown and replaces banned hex colors with semantic tokens', () => {
+  it('correctly maps real category breakdown with semantic tokens and clean card layout', () => {
     const customBreakdown = [
       { name: 'Books & Supplies', value: 1200, percentage: 60, color: '#0f4c42' },
       { name: 'Meals', value: 800, percentage: 40, color: '#f59e0b' },
@@ -37,13 +37,14 @@ describe('WhereDidMoneyGoCard Component', () => {
     const cleanHtml = rawHtml.replace(/<!--.*?-->/g, '');
 
     expect(cleanHtml).toContain('Categories');
-    expect(cleanHtml).toContain('₹2,000.00 spent');
-    expect(cleanHtml).toContain('2 categories');
+    expect(cleanHtml).toContain('justify-start');
+    expect(cleanHtml).toContain('gap-4');
+    expect(cleanHtml).not.toContain('flex-1 flex-col justify-between');
     expect(cleanHtml).toContain('Books &amp; Supplies');
-    expect(cleanHtml).toContain('60%');
+    expect(cleanHtml).toContain('(60%)');
     expect(cleanHtml).toContain('₹1,200.00');
     expect(cleanHtml).toContain('Meals');
-    expect(cleanHtml).toContain('40%');
+    expect(cleanHtml).toContain('(40%)');
     expect(cleanHtml).toContain('₹800.00');
     expect(cleanHtml).not.toContain('#f59e0b');
     expect(cleanHtml).not.toContain('#0f4c42');

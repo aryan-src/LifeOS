@@ -45,20 +45,20 @@ export function TransactionCreateForm({
     <form
       ref={formRef}
       action={formAction}
-      className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 backdrop-blur shadow-xl space-y-4"
+      className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 space-y-4"
     >
-      <div className="flex items-center justify-between pb-2 border-b border-slate-800/60">
-        <h3 className="text-sm font-semibold text-white">Log Financial Transaction</h3>
+      <div className="flex items-center justify-between pb-3 border-b border-outline-variant/40">
+        <h3 className="font-sans text-sm font-semibold text-on-surface">Log Financial Transaction</h3>
 
         {/* Expense vs Income Type Toggle */}
-        <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 p-0.5">
+        <div className="flex items-center gap-1 rounded-lg border border-outline-variant bg-surface-container-low p-0.5">
           <button
             type="button"
             onClick={() => setType('expense')}
-            className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+            className={`flex items-center gap-1 rounded-md px-2.5 py-1 font-sans text-xs font-medium transition-colors cursor-pointer ${
               type === 'expense'
-                ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-error-container text-on-error-container border border-error/30'
+                : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
             <ArrowDownCircle size={13} />
@@ -67,10 +67,10 @@ export function TransactionCreateForm({
           <button
             type="button"
             onClick={() => setType('income')}
-            className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+            className={`flex items-center gap-1 rounded-md px-2.5 py-1 font-sans text-xs font-medium transition-colors cursor-pointer ${
               type === 'income'
-                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-secondary/10 text-secondary border border-secondary/30'
+                : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
             <ArrowUpCircle size={13} />
@@ -84,20 +84,20 @@ export function TransactionCreateForm({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {/* Description */}
         <div>
-          <label className="block text-xs font-medium text-slate-300">Description</label>
+          <label className="block font-sans text-xs font-medium text-on-surface-variant">Description</label>
           <input
             name="description"
             required
             placeholder="e.g. AWS Cloud NAT Gateway"
-            className="mt-1 w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 font-sans text-xs text-on-surface focus:border-secondary focus:bg-surface-container-lowest focus:outline-none"
           />
         </div>
 
         {/* Amount */}
         <div>
-          <label className="block text-xs font-medium text-slate-300">Amount (₹)</label>
+          <label className="block font-sans text-xs font-medium text-on-surface-variant">Amount (₹)</label>
           <div className="relative mt-1">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500 text-xs">
+            <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-outline text-xs font-mono">
               ₹
             </span>
             <input
@@ -106,7 +106,7 @@ export function TransactionCreateForm({
               step="0.01"
               required
               placeholder="0.00"
-              className="w-full rounded-lg border border-slate-800 bg-slate-950 pl-7 pr-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none font-mono"
+              className="w-full rounded-xl border border-outline-variant bg-surface-container-low pl-7 pr-3 py-2 text-xs text-on-surface focus:border-secondary focus:bg-surface-container-lowest focus:outline-none font-mono tabular-nums"
             />
           </div>
         </div>
@@ -115,25 +115,25 @@ export function TransactionCreateForm({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {/* Date (YYYY-MM-DD) */}
         <div>
-          <label className="block text-xs font-medium text-slate-300">Date</label>
+          <label className="block font-sans text-xs font-medium text-on-surface-variant">Date</label>
           <div className="relative mt-1">
             <input
               suppressHydrationWarning
               name="date"
               type="date"
               defaultValue={todayStr}
-              className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 [color-scheme:dark] focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 py-1.5 font-mono tabular-nums text-xs text-on-surface focus:border-secondary focus:bg-surface-container-lowest focus:outline-none"
             />
           </div>
         </div>
 
         {/* Category */}
         <div>
-          <label className="block text-xs font-medium text-slate-300">Category</label>
+          <label className="block font-sans text-xs font-medium text-on-surface-variant">Category</label>
           <select
             name="categoryId"
             defaultValue="none"
-            className="mt-1 w-full rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-outline-variant bg-surface-container-low px-2.5 py-1.5 font-sans text-xs text-on-surface focus:border-secondary focus:bg-surface-container-lowest focus:outline-none"
           >
             <option value="none">Uncategorized</option>
             {categories.map((c) => (
@@ -146,13 +146,13 @@ export function TransactionCreateForm({
 
         {/* Cross-Linking Foreign Key: Tag to Project */}
         <div>
-          <label className="block text-xs font-medium text-slate-300">
-            Tag to Project <span className="text-[10px] text-indigo-400">(Feeds Burn)</span>
+          <label className="block font-sans text-xs font-medium text-on-surface-variant">
+            Tag to Project <span className="text-[10px] text-secondary">(Feeds Burn)</span>
           </label>
           <select
             name="projectId"
             defaultValue="none"
-            className="mt-1 w-full rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-outline-variant bg-surface-container-low px-2.5 py-1.5 font-sans text-xs text-on-surface focus:border-secondary focus:bg-surface-container-lowest focus:outline-none"
           >
             <option value="none">No Project</option>
             {projects.map((p) => (
@@ -165,14 +165,14 @@ export function TransactionCreateForm({
       </div>
 
       {state.error && (
-        <p className="text-xs text-rose-400">{state.error}</p>
+        <p className="font-sans text-xs text-error">{state.error}</p>
       )}
 
       <div className="flex justify-end pt-1">
         <button
           type="submit"
           disabled={isPending}
-          className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-indigo-500/20 hover:bg-indigo-500 disabled:opacity-50 transition"
+          className="flex items-center gap-1.5 rounded-xl bg-secondary px-4 py-2 font-sans text-xs font-semibold text-on-secondary hover:opacity-95 disabled:opacity-50 transition-opacity cursor-pointer"
         >
           <Plus size={14} />
           {isPending ? 'Logging...' : 'Record Transaction'}

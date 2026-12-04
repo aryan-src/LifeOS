@@ -3,6 +3,7 @@ import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { LedgerTable, getCategoryBadge, getPaginationPages } from '@/components/finances/ledger-table';
 import { FinancesClientView } from '@/components/finances/finances-client-view';
+import { sortExpenseTransactions } from '@/lib/finances/derived';
 import type { TransactionWithRelations, FinancialAnalytics } from '@/lib/actions/finances';
 
 describe('LifeOSLedgerTable Component & Helpers', () => {
@@ -37,29 +38,29 @@ describe('LifeOSLedgerTable Component & Helpers', () => {
     },
   ];
 
-  it('correctly maps category styles and dots for Notion theme', () => {
+  it('correctly maps category styles and dots for Stitch semantic tokens', () => {
     const junkBadge = getCategoryBadge('Junk Food');
-    expect(junkBadge.pill).toContain('bg-rose-50');
-    expect(junkBadge.dot).toContain('bg-rose-500');
+    expect(junkBadge.pill).toContain('fin-badge-red');
+    expect(junkBadge.dot).toContain('fin-dot-red');
 
     const juiceBadge = getCategoryBadge('Juice');
-    expect(juiceBadge.pill).toContain('bg-amber-50');
-    expect(juiceBadge.dot).toContain('bg-amber-500');
+    expect(juiceBadge.pill).toContain('fin-badge-sage');
+    expect(juiceBadge.dot).toContain('fin-dot-muted');
 
     const vegBadge = getCategoryBadge('Vegetable');
-    expect(vegBadge.pill).toContain('bg-emerald-50');
-    expect(vegBadge.dot).toContain('bg-emerald-500');
+    expect(vegBadge.pill).toContain('fin-badge-teal');
+    expect(vegBadge.dot).toContain('fin-dot-brand');
 
     const grocBadge = getCategoryBadge('Grocery');
-    expect(grocBadge.pill).toContain('bg-teal-50');
-    expect(grocBadge.dot).toContain('bg-teal-500');
+    expect(grocBadge.pill).toContain('fin-badge-teal');
+    expect(grocBadge.dot).toContain('fin-dot-brand');
 
-    const commuteBadge = getCategoryBadge('Commute');
-    expect(commuteBadge.pill).toContain('bg-sky-50');
-    expect(commuteBadge.dot).toContain('bg-sky-500');
+    const foodBadge = getCategoryBadge('Food & Canteen');
+    expect(foodBadge.pill).toContain('fin-badge-sage');
+    expect(foodBadge.dot).toContain('fin-dot-muted');
   });
 
-  it('renders table headers and row items with decimal precision and tabular-nums', () => {
+  it('renders Stitch table headers and row items with decimal precision and tabular-nums', () => {
     const html = renderToString(
       <LedgerTable
         transactions={mockTransactions}
@@ -68,15 +69,14 @@ describe('LifeOSLedgerTable Component & Helpers', () => {
       />
     );
 
-    // Table headers
-    expect(html).toContain('Date');
-    expect(html).toContain('Description');
-    expect(html).toContain('Category');
-    expect(html).toContain('Project');
-    expect(html).toContain('Amount');
-    expect(html).toContain('Actions');
+    expect(html).toContain('DATE');
+    expect(html).toContain('ITEM');
+    expect(html).toContain('CATEGORY');
+    expect(html).toContain('PROJECT');
+    expect(html).toContain('AMOUNT');
+    expect(html).toContain('ACTIONS');
+    expect(html).toContain('Recent Expenses');
 
-    // Content & Decimal Precision
     expect(html).toContain('Noodles');
     expect(html).toContain('Junk Food');
     expect(html).toContain('-₹167.00');
@@ -84,8 +84,6 @@ describe('LifeOSLedgerTable Component & Helpers', () => {
     expect(html).toContain('Cold Coffee');
     expect(html).toContain('Juice');
     expect(html).toContain('-₹40.00');
-
-    // Tabular nums & font styling
     expect(html).toContain('tabular-nums');
   });
 
@@ -102,8 +100,6 @@ describe('LifeOSLedgerTable Component & Helpers', () => {
     expect(html).toContain('Daily Average');
     expect(html).toContain('Top Outlay Category');
     expect(html).toContain('Monthly Budget Cap');
-
-    // Sum of 167 + 40 = 207
     expect(html).toContain('-₹207.00');
     expect(html).toContain('Noodles');
   });
@@ -121,18 +117,38 @@ describe('LifeOSLedgerTable Component & Helpers', () => {
     expect(html).not.toContain('Total Spent');
   });
 
-  it('renders the search input and keyboard shortcut hint', () => {
+  it('renders the integrated header search, category, sort, and pagination controls', () => {
     const html = renderToString(
       <LedgerTable
         transactions={mockTransactions}
         onDelete={vi.fn().mockResolvedValue({ success: true })}
+        onViewModeChange={vi.fn()}
       />
-    );
+    ).replace(/<!--.*?-->/g, '');
 
+    expect(html).toContain('data-purpose="expenses-header-controls"');
     expect(html).toContain('table-search-input');
-    expect(html).toContain('Filter description, category...');
-    expect(html).toContain('⌘ + N');
-    expect(html).toContain('Auto-synced');
+    expect(html).toContain('Search expenses...');
+    expect(html).toContain('data-purpose="finances-category-select"');
+    expect(html).toContain('data-purpose="finances-sort-select"');
+    expect(html).toContain('Sort');
+    expect(html).toContain('data-purpose="finances-view-toggle"');
+    expect(html).toContain('Showing');
+    expect(html).toContain('1–2');
+  });
+
+  it('sorts expense rows cleanly by date and amount', () => {
+    const byAmountDesc = sortExpenseTransactions(mockTransactions, 'amount_desc');
+    expect(byAmountDesc.map((t) => t.id)).toEqual(['tx-1', 'tx-2']);
+
+    const byAmountAsc = sortExpenseTransactions(mockTransactions, 'amount_asc');
+    expect(byAmountAsc.map((t) => t.id)).toEqual(['tx-2', 'tx-1']);
+
+    const byDateAsc = sortExpenseTransactions(mockTransactions, 'date_asc');
+    expect(byDateAsc.map((t) => t.id)).toEqual(['tx-1', 'tx-2']);
+
+    const byDateDesc = sortExpenseTransactions(mockTransactions, 'date_desc');
+    expect(byDateDesc.map((t) => t.id)).toEqual(['tx-2', 'tx-1']);
   });
 
   it('renders the GlassPagination component with navigation controls', () => {
@@ -148,6 +164,7 @@ describe('LifeOSLedgerTable Component & Helpers', () => {
     expect(html).toContain('aria-label="Go to previous page"');
     expect(html).toContain('aria-label="Go to next page"');
     expect(html).toContain('aria-current="page"');
+    expect(html).toContain('data-purpose="finances-page-active"');
   });
 
   describe('getPaginationPages Logic', () => {
@@ -208,18 +225,15 @@ describe('LifeOSLedgerTable Component & Helpers', () => {
         />
       );
 
-      // Verify removed header controls
       expect(html).not.toContain('Next.js Code');
       expect(html).not.toContain('INR (₹)');
       expect(html).not.toContain('INR');
 
-      // Verify Stitch Expenses header elements
       expect(html).toContain('font-serif text-page-title');
       expect(html).toContain('Expenses');
       expect(html).toContain('Add expense');
       expect(html).toMatch(/hide charts/i);
 
-      // Verify main ledger table is rendered unconditionally
       expect(html).toContain('table-search-input');
       expect(html).toContain('Noodles');
     });
@@ -246,7 +260,6 @@ describe('LifeOSLedgerTable Component & Helpers', () => {
         />
       );
 
-      // Verify height reservation and overflow protection to prevent layout jitter on pagination
       expect(html).toContain('min-h-[420px]');
       expect(html).toContain('overflow-hidden');
       expect(html).toContain('overflow-y-hidden');
@@ -254,5 +267,3 @@ describe('LifeOSLedgerTable Component & Helpers', () => {
     });
   });
 });
-
-

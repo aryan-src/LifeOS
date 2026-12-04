@@ -18,7 +18,10 @@ import {
   flushQueuedCaptures,
   QUEUE_STORAGE_KEY,
 } from '@/lib/offline/capture-queue';
-import { parseQuickCapture } from '@/lib/parser/quick-capture';
+import {
+  sanitizeParsedIntents,
+  smartInputRequestSchema,
+} from '@/lib/smart-input/schema';
 
 describe('Phase 6: Data Export & Offline Queue Invariants', () => {
   describe('Obsidian-Friendly Markdown Exporter', () => {
@@ -229,18 +232,43 @@ describe('Phase 6: Data Export & Offline Queue Invariants', () => {
     });
   });
 
-  describe('Quick-Capture Parser Latency Benchmarking', () => {
-    it('executes complex input parsing in under 5ms', () => {
-      const complexInput = 'CS102: Distributed Systems Lab @2026-11-20 #assignment #computer-science';
+  describe('Smart Input Sanitizer Latency Benchmarking', () => {
+    it('executes smart intent validation and sanitization in under 5ms', () => {
+      const complexInput = 'CS102: Distributed Systems Lab @2026-11-20';
+      const parsedReq = smartInputRequestSchema.safeParse({ input: complexInput });
+      expect(parsedReq.success).toBe(true);
 
       const start = performance.now();
-      const res = parseQuickCapture(complexInput);
+      const intents = sanitizeParsedIntents(
+        {
+          intents: [
+            {
+              type: 'assignment',
+              confidence: 0.95,
+              fields: {
+                course: 'CS102',
+                title: 'Distributed Systems Lab',
+                dueDate: '2026-11-20',
+              },
+              missing: [],
+            },
+          ],
+        },
+        {
+          todayDate: '2026-11-18',
+          categories: [],
+          habits: [],
+          projects: [],
+          assignments: [],
+          tasks: [],
+        },
+        complexInput
+      );
       const duration = performance.now() - start;
 
-      expect(res.target).toBe('assignment');
-      expect(res.payload.subject).toBe('CS102');
-      expect(res.projectSlug).toBe('computer-science');
-      expect(duration).toBeLessThan(5); // Well within ultra-fast real-time boundary
+      expect(intents[0]?.type).toBe('assignment');
+      expect(intents[0]?.fields.course).toBe('CS102');
+      expect(duration).toBeLessThan(5);
     });
   });
 });

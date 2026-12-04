@@ -18,14 +18,12 @@ export default async function AssignmentsPage() {
   ]);
 
   return (
-    <main className="w-full px-4 sm:px-6 lg:px-8 py-6 max-w-[1720px] mx-auto">
-      <AssignmentsView
-        initialAssignments={assignments}
-        projects={projects}
-        initialError={error}
-        isSchemaMissing={isSchemaMissing}
-        userTimezone={profile?.timezone ?? undefined}
-      />
-    </main>
+    <AssignmentsView
+      initialAssignments={assignments}
+      projects={projects}
+      initialError={error}
+      isSchemaMissing={isSchemaMissing}
+      userTimezone={profile?.timezone ?? undefined}
+    />
   );
 }

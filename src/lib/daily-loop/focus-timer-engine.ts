@@ -644,11 +644,14 @@ export function markSessionSaveFailed(
   };
 }
 
+export const MANUAL_LOG_MAX_DURATION_SECONDS = 12 * 60 * 60; // 12 hours
+
 export interface FocusSessionValidationInput {
   clientSessionId: string;
   mode: string;
   durationSeconds: number;
   plannedDurationSeconds?: number;
+  isManualLog?: boolean;
   startedAt: string;
   endedAt: string;
 }
@@ -688,7 +691,9 @@ export function validateFocusSessionPayload(
     return { valid: false, error: 'Focus duration must be a positive integer in seconds.' };
   }
 
-  const modeMaxSeconds = MODE_MAX_DURATION_SECONDS[input.mode];
+  const modeMaxSeconds = input.isManualLog
+    ? MANUAL_LOG_MAX_DURATION_SECONDS
+    : MODE_MAX_DURATION_SECONDS[input.mode];
   if (input.durationSeconds > modeMaxSeconds) {
     return {
       valid: false,

@@ -26,13 +26,9 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
   const projects = await getProjectsWithMetrics();
 
   return (
-    <div className="flex flex-col w-full">
-      <div className="w-full">
-        <KanbanBoardWrapper
-          initialProjects={projects}
-          initialView={initialView}
-        />
-      </div>
-    </div>
+    <KanbanBoardWrapper
+      initialProjects={projects}
+      initialView={initialView}
+    />
   );
 }

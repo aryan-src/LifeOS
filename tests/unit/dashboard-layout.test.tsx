@@ -228,9 +228,9 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
 
     // 1. Master frame container & responsive shell padding
     expect(html).toContain('data-purpose="dashboard-stage"');
-    expect(html).toContain('min-h-[100dvh]');
+    expect(html).toContain('flex-col justify-start');
     expect(html).toContain('data-purpose="dashboard-viewport-container"');
-    expect(html).toContain('p-2.5 md:p-3.5 lg:p-4');
+    expect(html).toContain('px-4 py-4 sm:px-6');
 
     // 2. Side navigation rail is removed; workspace occupies full width
     expect(html).not.toContain('data-purpose="nav-rail"');
@@ -238,16 +238,17 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
     expect(html).toContain('pb-0');
     expect(html).toContain('min-w-0');
 
-    // 3. Wide focus ribbon & 2x2 bento matrix
-    expect(html).toContain('data-purpose="wide-focus-ribbon"');
-    expect(html).toContain('data-purpose="2x2-bento-matrix"');
-    expect(html).toContain('gap-6 items-start min-h-0');
+    // 3. Left telemetry stack, upper 2-column grid, and bottom 4-card band
+    expect(html).toContain('data-purpose="left-telemetry-stack"');
+    expect(html).toContain('data-purpose="dashboard-upper-grid"');
+    expect(html).toContain('data-purpose="dashboard-bottom-band"');
+    expect(html).toContain('items-stretch');
 
     // 4. Daily Loop Stats Row and Today Card (placeholder removed)
     expect(html).toContain('Life Score');
     expect(html).toContain('Daily Streak');
     expect(html).toContain('Time Focused');
-    expect(html).toContain('Pocket money');
+    expect(html).not.toContain('Pocket money');
     expect(html).toContain('data-purpose="today-card"');
     expect(html).toContain('Today');
     expect(html).not.toContain('Today Card Slot');
@@ -347,9 +348,10 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
     expect(html).toContain('title="W (2026-11-18): Upcoming"');
     expect(html).not.toContain('title="W (2026-11-18): Completed"');
 
-    // 3. Dynamic Daily Streak pill (0 of 2 today, never hardcoded 2 of 3 today)
-    expect(html).toContain('0 of 2 today');
+    // 3. Minimal Daily Streak header without extra badge pills or milestones CTA
+    expect(html).not.toContain('0 of 2 today');
     expect(html).not.toContain('2 of 3 today');
+    expect(html).not.toContain('Milestones');
 
     // 4. Zero italics on the dashboard
     expect(html).not.toContain('italic');
@@ -358,11 +360,10 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
     expect(html).toContain('font-serif text-page-title');
     expect(html).toMatch(/font-sans[^>]*>Expenses<\/h2>/);
 
-    // 7. Pocket Ledger clearly labeled with "left"
-    expect(html).toContain('left of ₹');
-    expect(html).toContain('15,000');
+    // 7. Embedded Pocket Ledger omitted on strict Figma dashboard
+    expect(html).not.toContain('left of ₹');
 
-    // 8. "vs yesterday" pill hidden when deltaVsYesterday is 0
+    // 8. "vs yesterday" pill hidden on dashboard Life Score card
     expect(html).not.toContain('vs yesterday');
   });
 
@@ -451,8 +452,9 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
     expect(daytimeHtml).toContain('data-today-mode="daytime"');
     expect(daytimeHtml).toContain('Daytime');
     expect(daytimeHtml).toContain('Start Focus (');
-    expect(daytimeHtml).toContain('Daily minimum');
-    expect(daytimeHtml).toContain('Focus Queue');
+    expect(daytimeHtml).not.toContain('Daily minimum');
+    expect(daytimeHtml).not.toContain('Focus Queue');
+    expect(daytimeHtml).not.toContain('Top Priority');
     expect(daytimeHtml).not.toContain('italic');
 
     const eveningHtml = renderToString(
@@ -478,5 +480,47 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
     expect(eveningHtml).toContain('Wrapped up Phase 2 cleanly.');
     expect(eveningHtml).toContain('Day closed ✓');
     expect(eveningHtml).not.toContain('italic');
+  });
+
+  it('matches Figma frame structural updates on dashboard greeting, Daily Streak dot/bar, and Expenses header total', () => {
+    const html = renderToString(
+      <Variant3DashboardView
+        displayName="Aryan"
+        greetingTime="Good afternoon"
+        dayName="Tuesday"
+        dateFormatted="1 Dec"
+        initialHabits={[]}
+        initialProjects={[]}
+        initialNotes={[]}
+        initialAssignments={[]}
+        financialAnalytics={null}
+        todayTasks={[]}
+      />
+    ).replace(/<!--.*?-->/g, '');
+
+    // Dashboard greeting removes bottom hairline on dashboard only
+    expect(html).toContain('!border-b-0');
+
+    // Daily Streak renders forest header with day count and 10px primary green today dot
+    expect(html).toContain('data-purpose="dashboard-forest-header-meta"');
+    expect(html).toContain('0 days');
+    expect(html).toContain('h-2.5 w-2.5');
+    expect(html).not.toContain('bg-on-tertiary-container ring-2 ring-tertiary-fixed/60');
+
+    // Expenses header always displays monthly total beside "+" button even when ₹0
+    expect(html).toMatch(
+      /<h2[^>]*>Expenses<\/h2>[\s\S]*?data-purpose="expenses-header-total"[^>]*>₹0<[\s\S]*?aria-label="Log quick expense"/
+    );
+    expect(html).not.toContain('data-purpose="expenses-ring-total"');
+
+    // Removed old-dashboard clutter and 100dvh clamping on dashboard
+    expect(html).not.toContain('Pocket money');
+    expect(html).not.toContain('Milestones');
+    expect(html).not.toContain('0 of 2 today');
+    expect(html).not.toContain('Daily minimum');
+    expect(html).not.toContain('Top Priority');
+    expect(html).not.toContain('Focus Queue');
+    expect(html).not.toContain('Add Task');
+    expect(html).not.toContain('vs yesterday');
   });
 });

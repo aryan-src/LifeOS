@@ -19,6 +19,7 @@ export function getFallbackFinancialAnalytics(): FinancialAnalytics {
     weekSpent: 0,
     weeklyDays: getTrailingDays(7).map((d) => ({ ...d, spent: 0 })),
     categoryBreakdown: [],
+    monthlyCategoryBreakdown: [],
     projectSpendTotal: 0,
     totalInflow: 0,
     totalOutflow: 0,

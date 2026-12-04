@@ -131,7 +131,16 @@ describe('Habits Module — Architecture & Consistency', () => {
 
       expect(html).toContain('font-serif text-page-title');
       expect(html).toContain('data-purpose="habits-summary-row"');
+      expect(html).toContain('data-purpose="habits-forest-header"');
+      expect(html).toContain('ACTIVE HABITS');
+      expect(html).toContain('TODAY');
+      expect(html).toContain('BEST STREAK');
+      expect(html).toContain('WEEKLY PACE');
+      expect(html).toContain('<progress');
       expect(html).toContain('No habits configured yet.');
+      expect(html).toContain('Add your first habit');
+      expect(html).toContain('35 days');
+      expect(html).toContain('No active streaks yet. Complete habits daily to build streaks.');
       expect(html).not.toContain('#0F4C42');
       expect(html).not.toContain('#F59E0B');
       expect(html).not.toContain('italic');

@@ -11,18 +11,21 @@ vi.mock('@/lib/actions/notes', () => ({
 }));
 
 describe('Stitch NotesGrid Screen', () => {
-  it('renders Playfair Display title, calm empty state, and omits fake tag distribution percentages when empty', () => {
-    const html = renderToString(<NotesGrid initialNotes={[]} />);
+  it('renders Playfair Display title, pill actions, sage search bar, and calm empty state', () => {
+    const html = renderToString(<NotesGrid initialNotes={[]} />).replace(/<!--.*?-->/g, '');
 
     expect(html).toContain('font-serif text-page-title');
     expect(html).toContain('Notes');
+    expect(html).toContain('Quick notes');
+    expect(html).toContain('New note');
+    expect(html).toContain('All Notes (0)');
     expect(html).toContain('No ideas captured yet.');
-    expect(html).not.toContain('width:40%');
+    expect(html).not.toContain('Create New Note');
     expect(html).not.toContain('material-symbols-outlined');
-    expect(html).not.toContain('italic');
+    expect(html).not.toContain('Topics:');
   });
 
-  it('computes real tag distribution when notes are present', () => {
+  it('renders derived tag filter pills and selected note inspector when notes are present', () => {
     const html = renderToString(
       <NotesGrid
         initialNotes={[
@@ -41,10 +44,12 @@ describe('Stitch NotesGrid Screen', () => {
           },
         ]}
       />
-    );
+    ).replace(/<!--.*?-->/g, '');
 
-    expect(html).toContain('Pinned Notes');
+    expect(html).toContain('All Notes (1)');
+    expect(html).toContain('#engineering (1)');
     expect(html).toContain('Caching strategy');
-    expect(html).toContain('#engineering: 100%');
+    expect(html).toContain('Use stale-while-revalidate');
+    expect(html).toContain('aria-label="Pinned note"');
   });
 });

@@ -1,48 +1,59 @@
-import React from 'react';
+import '@/components/finances/finances-viewport.css';
 
 export default function FinancesLoading() {
   return (
-    <div className="flex flex-col w-full animate-pulse">
-      <div className="w-full max-w-7xl mx-auto px-space-md sm:px-space-lg lg:px-margin py-space-xl flex flex-col gap-space-xl">
-        {/* Header Skeleton */}
-        <div className="flex flex-col gap-2 max-w-xl">
-          <div className="h-4 w-48 bg-surface-container-high rounded" />
-          <div className="h-8 w-64 bg-surface-container-high rounded-lg" />
-          <div className="h-4 w-96 max-w-full bg-surface-container-high rounded" />
-        </div>
-
-        {/* Hero Card Skeleton */}
-        <div className="bg-surface-container-lowest rounded-xl p-space-lg border border-outline-variant/30 flex flex-col gap-space-lg">
-          <div className="flex justify-between items-center">
-            <div className="flex flex-col gap-2">
-              <div className="h-3 w-36 bg-surface-container-high rounded" />
-              <div className="h-10 w-48 bg-surface-container-high rounded-lg" />
+    <div
+      data-purpose="finances-stage"
+      className="mx-auto flex w-full max-w-[1440px] flex-col justify-start font-sans antialiased"
+    >
+      <div
+        data-purpose="finances-viewport-container"
+        className="flex w-full flex-col px-4 py-4 sm:px-6 lg:py-4 transition-colors"
+      >
+        <div
+          data-purpose="finances-workspace"
+          className="flex w-full flex-col gap-5 min-w-0 animate-pulse"
+        >
+          {/* Header Skeleton */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="h-9 w-36 rounded-xl bg-surface-container" />
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="h-9 w-36 rounded-full bg-surface-container" />
+              <div className="h-9 w-28 rounded-full bg-surface-container" />
+              <div className="h-9 w-28 rounded-full bg-surface-container" />
+              <div className="h-9 w-9 rounded-full bg-surface-container" />
             </div>
-            <div className="h-8 w-36 bg-surface-container-high rounded-full" />
           </div>
-          <div className="h-3 w-full bg-surface-container-high rounded-full" />
-        </div>
 
-        {/* 3 Metrics Tiles Skeleton */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-space-md">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-surface-container-lowest rounded-xl p-space-md h-28 border border-outline-variant/30 flex flex-col justify-between">
-              <div className="h-3 w-28 bg-surface-container-high rounded" />
-              <div className="h-7 w-32 bg-surface-container-high rounded" />
+          {/* 3-Column Bento Analytics Skeleton (3 / 5 / 4 cols with Forest Header) */}
+          <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-12">
+            <div
+              data-purpose="expenses-summary-section"
+              className="h-72 rounded-2xl border overflow-hidden lg:col-span-3"
+            >
+              <div data-purpose="expenses-forest-header" className="h-9 w-full" />
             </div>
-          ))}
-        </div>
+            <div
+              data-purpose="expenses-pace-chart"
+              className="h-72 rounded-2xl border overflow-hidden lg:col-span-5"
+            >
+              <div data-purpose="expenses-forest-header" className="h-9 w-full" />
+            </div>
+            <div
+              data-purpose="category-breakdown-card"
+              className="h-72 rounded-2xl border overflow-hidden lg:col-span-4"
+            >
+              <div data-purpose="expenses-forest-header" className="h-9 w-full" />
+            </div>
+          </div>
 
-        {/* Ledger Table Skeleton */}
-        <div className="bg-surface-container-lowest rounded-xl border border-outline-variant/30 p-space-md min-h-[300px] flex flex-col gap-3">
-          <div className="h-10 bg-surface-container-low rounded-lg" />
-          {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-12 bg-surface-container-low/40 rounded-lg flex items-center justify-between px-4">
-              <div className="h-4 w-24 bg-surface-container-high rounded" />
-              <div className="h-4 w-48 bg-surface-container-high rounded" />
-              <div className="h-4 w-20 bg-surface-container-high rounded" />
-            </div>
-          ))}
+          {/* Recent Expenses Table Card Skeleton */}
+          <div
+            data-purpose="ledger-table-wrapper"
+            className="h-96 w-full rounded-2xl border overflow-hidden"
+          >
+            <div data-purpose="expenses-forest-header" className="h-10 w-full" />
+          </div>
         </div>
       </div>
     </div>

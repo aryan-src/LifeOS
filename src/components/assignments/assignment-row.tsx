@@ -13,7 +13,6 @@ import {
   Clock,
   AlertTriangle,
 } from 'lucide-react';
-
 import { getSubjectBadgeStyle } from './assignment-helpers';
 
 interface AssignmentRowProps {
@@ -25,6 +24,10 @@ interface AssignmentRowProps {
   timeZone?: string;
 }
 
+const LINING_NUMS_STYLE: React.CSSProperties = {
+  fontVariantNumeric: 'lining-nums tabular-nums',
+};
+
 export function AssignmentRow({
   assignment,
   onStatusChange,
@@ -33,7 +36,10 @@ export function AssignmentRow({
   onDeleteClick,
   timeZone,
 }: AssignmentRowProps) {
-  const tz = timeZone || (typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : APP_TIMEZONE) || APP_TIMEZONE;
+  const tz =
+    timeZone ||
+    (typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : APP_TIMEZONE) ||
+    APP_TIMEZONE;
   const today = dueDateToCalendarDate(new Date().toISOString(), tz);
   const calendarDueDate = assignment.due_date ? dueDateToCalendarDate(assignment.due_date, tz) : null;
 
@@ -54,7 +60,7 @@ export function AssignmentRow({
       : null;
 
   return (
-    <tr className="border-b border-stone-200/60 dark:border-stone-800/80 hover:bg-stone-50/60 dark:hover:bg-stone-900/40 transition-colors group">
+    <tr className="border-b border-outline-variant/40 last:border-b-0 hover:bg-surface-container-low/60 transition-colors group">
       {/* Subject */}
       <td className="py-3 px-3 sm:px-4 whitespace-nowrap">
         <span
@@ -69,11 +75,11 @@ export function AssignmentRow({
       {/* Title & Project */}
       <td className="py-3 px-3 sm:px-4">
         <div className="flex flex-col min-w-0 max-w-xs sm:max-w-md">
-          <span className="text-sm font-medium text-stone-900 dark:text-stone-100 truncate">
+          <span className="font-sans text-sm font-medium text-on-surface truncate">
             {assignment.title}
           </span>
           {assignment.project && (
-            <span className="text-[11px] font-mono text-stone-500 dark:text-stone-400 truncate">
+            <span className="text-[11px] font-mono text-on-surface-variant truncate">
               #{assignment.project.slug} • {assignment.project.title}
             </span>
           )}
@@ -85,20 +91,21 @@ export function AssignmentRow({
         {calendarDueDate ? (
           <div className="flex items-center gap-1.5 text-xs">
             {isOverdue ? (
-              <AlertTriangle size={13} className="text-rose-500 shrink-0" />
+              <AlertTriangle size={13} className="text-error shrink-0" />
             ) : isDueToday ? (
-              <Clock size={13} className="text-amber-500 shrink-0" />
+              <Clock size={13} className="text-on-tertiary-container shrink-0" />
             ) : (
-              <Calendar size={13} className="text-stone-400 shrink-0" />
+              <Calendar size={13} className="text-outline shrink-0" />
             )}
             <span
               suppressHydrationWarning
+              style={LINING_NUMS_STYLE}
               className={`font-mono text-xs ${
                 isOverdue
-                  ? 'text-rose-600 dark:text-rose-400 font-medium'
+                  ? 'text-error font-medium'
                   : isDueToday
-                  ? 'text-amber-600 dark:text-amber-400 font-medium'
-                  : 'text-stone-600 dark:text-stone-400'
+                  ? 'text-on-tertiary-container font-medium'
+                  : 'text-on-surface-variant'
               }`}
             >
               {formatCalendarDate(calendarDueDate, 'short')}
@@ -107,23 +114,24 @@ export function AssignmentRow({
             </span>
           </div>
         ) : (
-          <span className="text-xs text-stone-400">No date</span>
+          <span className="font-mono text-xs text-outline">No date</span>
         )}
       </td>
 
       {/* Status */}
       <td className="py-3 px-3 sm:px-4 whitespace-nowrap">
         <select
+          aria-label={`Status for ${assignment.title}`}
           value={assignment.status}
           onChange={(e) => onStatusChange(assignment.id, e.target.value as AssignmentStatus)}
-          className={`text-xs font-medium px-2.5 py-1 rounded-lg border focus:outline-none cursor-pointer transition-colors ${
+          className={`font-mono text-xs font-medium px-2.5 py-1 rounded-lg border focus:outline-none cursor-pointer transition-colors ${
             isPendingSubmission
-              ? 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800'
+              ? 'bg-tertiary-container/60 text-on-tertiary-container border-tertiary/30'
               : assignment.status === 'submitted' || assignment.status === 'graded'
-              ? 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
+              ? 'bg-secondary-container text-on-secondary-container border-secondary/25'
               : assignment.status === 'in_progress'
-              ? 'bg-sky-100 text-sky-900 border-sky-300 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800'
-              : 'bg-stone-100 text-stone-700 border-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:border-stone-700'
+              ? 'bg-surface-container-high text-on-surface border-outline-variant'
+              : 'bg-surface-container text-on-surface-variant border-outline-variant/60'
           }`}
         >
           <option value="not_started">Not Started</option>
@@ -137,12 +145,15 @@ export function AssignmentRow({
       {/* Grade / Marks */}
       <td className="py-3 px-3 sm:px-4 whitespace-nowrap">
         {assignment.status === 'graded' && percentage !== null ? (
-          <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-200/60 dark:border-emerald-800/40">
+          <span
+            className="inline-flex items-center gap-1 font-mono text-xs font-medium text-on-secondary-container bg-secondary-container px-2 py-0.5 rounded border border-secondary/25"
+            style={LINING_NUMS_STYLE}
+          >
             <Award size={12} />
             {assignment.marks_achieved}/{assignment.total_marks} ({percentage}%)
           </span>
         ) : (
-          <span className="text-xs text-stone-400">—</span>
+          <span className="font-mono text-xs text-outline">—</span>
         )}
       </td>
 
@@ -153,7 +164,7 @@ export function AssignmentRow({
             <button
               type="button"
               onClick={() => onStatusChange(assignment.id, 'submitted')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 px-2 py-1 rounded-md transition-colors"
+              className="inline-flex items-center gap-1 font-sans text-xs font-medium text-secondary hover:bg-secondary/10 px-2 py-1 rounded-md transition-colors cursor-pointer"
               title="Mark as Submitted"
             >
               <CheckCircle2 size={13} />
@@ -163,7 +174,7 @@ export function AssignmentRow({
             <button
               type="button"
               onClick={() => onGradeClick(assignment)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 px-2 py-1 rounded-md transition-colors"
+              className="inline-flex items-center gap-1 font-sans text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-2 py-1 rounded-md transition-colors cursor-pointer"
               title="Record / Edit Grade"
             >
               <Award size={13} />
@@ -174,8 +185,9 @@ export function AssignmentRow({
           <button
             type="button"
             onClick={() => onEditClick(assignment)}
-            className="p-1 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 rounded transition-colors"
+            className="p-1 text-outline hover:text-on-surface hover:bg-surface-container rounded transition-colors cursor-pointer"
             title="Edit"
+            aria-label={`Edit ${assignment.title}`}
           >
             <Edit size={13} />
           </button>
@@ -183,8 +195,9 @@ export function AssignmentRow({
           <button
             type="button"
             onClick={() => onDeleteClick(assignment.id)}
-            className="p-1 text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded transition-colors"
+            className="p-1 text-outline hover:text-error hover:bg-error-container/60 rounded transition-colors cursor-pointer"
             title="Delete"
+            aria-label={`Delete ${assignment.title}`}
           >
             <Trash2 size={13} />
           </button>

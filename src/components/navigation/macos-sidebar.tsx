@@ -61,7 +61,7 @@ export function MacOSSidebar({
   const {
     isSidebarCollapsed,
     toggleSidebar,
-    openQuickCapture,
+    openSmartInput,
     isMobileMenuOpen,
     closeMobileMenu,
   } = useUIStore();
@@ -153,10 +153,10 @@ export function MacOSSidebar({
                     type="button"
                     onClick={() => {
                       closeMobileMenu();
-                      openQuickCapture();
+                      openSmartInput();
                     }}
-                    title={`Quick Capture (${isMac ? '⌘K' : 'Ctrl+K'})`}
-                    aria-label={`Quick Capture (${isMac ? '⌘K' : 'Ctrl+K'})`}
+                    title={`Smart Input (${isMac ? '⌘K' : 'Ctrl+K'})`}
+                    aria-label={`Smart Input (${isMac ? '⌘K' : 'Ctrl+K'})`}
                     className="p-1 rounded-md text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 hover:bg-amber-900/5 dark:hover:bg-white/5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400"
                   >
                     <Plus className="size-5" />
@@ -189,10 +189,10 @@ export function MacOSSidebar({
                   type="button"
                   onClick={() => {
                     closeMobileMenu();
-                    openQuickCapture();
+                    openSmartInput();
                   }}
-                  title={`Quick Capture (${isMac ? '⌘K' : 'Ctrl+K'})`}
-                  aria-label={`Quick Capture (${isMac ? '⌘K' : 'Ctrl+K'})`}
+                  title={`Smart Input (${isMac ? '⌘K' : 'Ctrl+K'})`}
+                  aria-label={`Smart Input (${isMac ? '⌘K' : 'Ctrl+K'})`}
                   className="p-1.5 rounded-lg text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 hover:bg-amber-900/5 dark:hover:bg-white/5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400"
                 >
                   <Plus className="size-5" />

@@ -32,6 +32,8 @@ export interface LogFocusSessionParams {
   endedAt?: string;
   /** Backwards-compatible alias for endedAt */
   completedAt?: string;
+  /** Allows retrospective manual logs up to 12 hours (e.g. from Smart Input) */
+  isManualLog?: boolean;
 }
 
 export interface FocusSessionResult {
@@ -127,6 +129,7 @@ export async function logFocusSession(
         mode: normalizedMode,
         durationSeconds,
         plannedDurationSeconds: params.plannedDurationSeconds,
+        isManualLog: params.isManualLog,
         startedAt,
         endedAt,
       },
@@ -218,6 +221,7 @@ export async function logFocusSession(
     }
 
     revalidatePath('/tasks');
+    revalidatePath('/focus');
     revalidatePath('/dashboard');
     revalidatePath('/');
 
@@ -345,5 +349,43 @@ export async function getRecentFocusSessions(days = 30): Promise<FocusSessionRow
   } catch (err) {
     console.error('[FocusSession] Unhandled getRecentFocusSessions error:', err);
     return [];
+  }
+}
+
+/**
+ * Deletes a logged focus session by client_session_id for Undo flows,
+ * strictly enforcing authenticated user ownership.
+ */
+export async function deleteFocusSession(
+  clientSessionId: string
+): Promise<ActionResponse> {
+  if (!isValidUuid(clientSessionId)) {
+    return { success: false, error: 'Invalid focus session ID.' };
+  }
+
+  try {
+    const supabase = await createClient();
+    const { user, isBypass } = await getAuthenticatedUser(supabase);
+    if (isBypass || !user) {
+      return { success: false, error: DEV_BYPASS_MUTATION_ERROR };
+    }
+
+    const { error } = await supabase
+      .from('focus_sessions')
+      .delete()
+      .eq('client_session_id', clientSessionId)
+      .eq('user_id', user.id);
+
+    if (error) {
+      return { success: false, error: formatErrorMessage(error) };
+    }
+
+    revalidatePath('/focus');
+    revalidatePath('/tasks');
+    revalidatePath('/dashboard');
+    revalidatePath('/');
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: formatErrorMessage(err) };
   }
 }

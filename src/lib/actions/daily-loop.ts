@@ -371,15 +371,20 @@ export async function getDailyLoopDashboardData(): Promise<DailyLoopDashboardDat
 
     for (const tx of expenseTransactions) {
       if (tx.date) {
-        const rec = getOrCreateRecord(tx.date);
+        const txDate = typeof tx.date === 'string' ? tx.date.split('T')[0] : '';
+        if (!txDate) continue;
+        const rawAmt = typeof tx.amount === 'number' ? tx.amount : parseFloat(String(tx.amount));
+        const amt = Math.abs(isNaN(rawAmt) ? 0 : rawAmt);
+        const rec = getOrCreateRecord(txDate);
         rec.expensesLogged += 1;
-        rec.dailyExpenseAmount = (rec.dailyExpenseAmount ?? 0) + Number(tx.amount || 0);
+        rec.dailyExpenseAmount = (rec.dailyExpenseAmount ?? 0) + amt;
 
-        if (tx.date.startsWith(nowYearMonth)) {
-          currentMonthSpend += Number(tx.amount || 0);
+        if (txDate.startsWith(nowYearMonth)) {
+          currentMonthSpend += amt;
         }
       }
     }
+    currentMonthSpend = Number(currentMonthSpend.toFixed(2));
 
     // 4. Process Tasks completed today
     for (const t of completedTasks) {
@@ -414,7 +419,10 @@ export async function getDailyLoopDashboardData(): Promise<DailyLoopDashboardDat
         : `${todayFocusMinutes}m`;
 
     const monthlyAllowance = profile.monthly_allowance_target || 0;
-    const remainingAllowance = monthlyAllowance > 0 ? Math.max(0, monthlyAllowance - currentMonthSpend) : 0;
+    const remainingAllowance =
+      monthlyAllowance > 0
+        ? Math.max(0, Number((monthlyAllowance - currentMonthSpend).toFixed(2)))
+        : 0;
     const allowancePercent = Math.min(
       100,
       monthlyAllowance > 0 ? Math.round((currentMonthSpend / monthlyAllowance) * 100) : 0

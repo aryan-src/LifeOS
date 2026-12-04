@@ -6,7 +6,6 @@ import type { TodayMode } from '@/lib/daily-loop/types';
 import { LifeScoreCard } from './life-score-card';
 import { DailyStreakCard } from './daily-streak-card';
 import { TimeFocusedCard } from './time-focused-card';
-import { PocketLedgerCard } from './pocket-ledger-card';
 
 export function buildDevMockDailyLoopData(
   data: DailyLoopDashboardData
@@ -80,15 +79,16 @@ export function buildDevMockDailyLoopData(
 
 interface StatsRowProps {
   data: DailyLoopDashboardData;
-  onOpenQuickCapture?: (prefix: string) => void;
+  onOpenSmartInput?: (prefix: string) => void;
   onOpenMilestones?: () => void;
   isDevMockActive?: boolean;
   onToggleDevMock?: () => void;
   devForcedTodayMode?: TodayMode | null;
   onChangeDevTodayMode?: (mode: TodayMode | null) => void;
+  hideDevControls?: boolean;
 }
 
-const DEV_MODE_OPTIONS: Array<{ value: TodayMode | null; label: string }> = [
+export const DEV_MODE_OPTIONS: Array<{ value: TodayMode | null; label: string }> = [
   { value: null, label: 'Auto' },
   { value: 'morning', label: 'Morning' },
   { value: 'daytime', label: 'Daytime' },
@@ -97,12 +97,13 @@ const DEV_MODE_OPTIONS: Array<{ value: TodayMode | null; label: string }> = [
 
 export function StatsRow({
   data,
-  onOpenQuickCapture,
+  onOpenSmartInput,
   onOpenMilestones,
   isDevMockActive: controlledDevMock,
   onToggleDevMock,
   devForcedTodayMode = null,
   onChangeDevTodayMode,
+  hideDevControls = true,
 }: StatsRowProps) {
   const isDev = process.env.NODE_ENV !== 'production';
   const [internalDevMock, setInternalDevMock] = useState(false);
@@ -123,10 +124,10 @@ export function StatsRow({
     isDev && isDevMockActive ? buildDevMockDailyLoopData(data) : data;
 
   return (
-    <section className="relative my-1 sm:my-2 shrink-0" data-purpose="wide-focus-ribbon">
+    <section className="relative flex flex-col gap-3 shrink-0 min-w-0" data-purpose="left-telemetry-stack">
       {/* Dev-only Visual Check Controls (strictly disabled in production) */}
-      {isDev && (
-        <div className="flex flex-wrap items-center justify-end gap-1.5 mb-2">
+      {isDev && !hideDevControls && (
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
           {onChangeDevTodayMode && (
             <div className="inline-flex items-center rounded-lg border border-dashed border-outline-variant p-0.5 text-[10px] font-mono">
               <span className="px-1.5 text-outline">Today:</span>
@@ -158,27 +159,19 @@ export function StatsRow({
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {/* Card 1: Life Score */}
+      {/* Row 1: Life Score & Time Focused side by side */}
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 items-stretch">
         <LifeScoreCard lifeScore={activeData.lifeScore} />
-
-        {/* Card 2: Daily Streak */}
-        <DailyStreakCard
-          streakState={activeData.streakState}
-          weekStrip={activeData.weekStrip}
-          onOpenQuickCapture={onOpenQuickCapture}
-          onOpenMilestones={onOpenMilestones}
-        />
-
-        {/* Card 3: Time Focused */}
         <TimeFocusedCard timeFocused={activeData.timeFocused} />
-
-        {/* Card 4: Pocket Ledger */}
-        <PocketLedgerCard
-          pocketLedger={activeData.pocketLedger}
-          todayDateStr={activeData.todayDateStr}
-        />
       </div>
+
+      {/* Row 2: Daily Streak spanning same width as row above */}
+      <DailyStreakCard
+        streakState={activeData.streakState}
+        weekStrip={activeData.weekStrip}
+        onOpenSmartInput={onOpenSmartInput}
+        onOpenMilestones={onOpenMilestones}
+      />
     </section>
   );
 }

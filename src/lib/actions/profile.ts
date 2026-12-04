@@ -8,10 +8,15 @@ import {
 } from '@/lib/supabase/dev-auth';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import type { Profile, UpdateProfile } from '@/types/database.types';
+import type { Profile, ProfileThemePreference, UpdateProfile } from '@/types/database.types';
 import type { ActionResponse } from '@/types/action.types';
 import { formatErrorMessage } from '@/lib/utils/errors';
-import { updateProfileSchema, formatZodError } from '@/lib/validations';
+import {
+  updateProfileSchema,
+  formatZodError,
+  sanitizeThemePreference,
+  DARK_THEME_PREFERENCES,
+} from '@/lib/validations';
 import { cache } from 'react';
 
 /**
@@ -92,7 +97,7 @@ export const getUserProfile = cache(async (): Promise<Profile> => {
             id: user.id,
             display_name: resolvedDisplayName,
             avatar_url: resolvedAvatarUrl,
-            theme_preference: 'monsoon-garden',
+            theme_preference: 'light',
             currency_symbol: '₹',
             monthly_allowance_target: 0.0,
           },
@@ -106,7 +111,7 @@ export const getUserProfile = cache(async (): Promise<Profile> => {
             {
               id: user.id,
               display_name: resolvedDisplayName,
-              theme_preference: 'monsoon-garden',
+              theme_preference: 'light',
               currency_symbol: '₹',
               monthly_allowance_target: 0.0,
             },
@@ -156,10 +161,13 @@ export async function updateProfile(
       ? 0
       : rawAllowance;
 
+  const rawTheme = formData.get('themePreference') ?? formData.get('theme_preference');
+  const sanitizedTheme = sanitizeThemePreference(rawTheme);
+
   const parsed = updateProfileSchema.safeParse({
-    displayName: formData.get('displayName'),
-    currencySymbol: formData.get('currencySymbol'),
-    themePreference: formData.get('themePreference'),
+    displayName: formData.get('displayName') ?? undefined,
+    currencySymbol: formData.get('currencySymbol') ?? undefined,
+    themePreference: sanitizedTheme,
     monthlyAllowanceTarget: normalizedAllowance,
     dailyFocusGoalMinutes: rawGoal ? Number(rawGoal) : undefined,
   });
@@ -170,8 +178,9 @@ export async function updateProfile(
 
   const supabase = await createClient();
   const { user, isBypass } = await getAuthenticatedUser(supabase);
-  const themePreference: UpdateProfile['theme_preference'] =
-    (parsed.data.themePreference as UpdateProfile['theme_preference']) || 'monsoon-garden';
+  const themePreference: ProfileThemePreference = sanitizeThemePreference(
+    parsed.data.themePreference
+  );
 
   if (isBypass || !user) {
     return {
@@ -228,24 +237,22 @@ export async function updateProfile(
     }
   }
 
-  if (
-    error &&
-    (themePreference === 'spatial-glass' ||
-      themePreference === 'risograph' ||
-      themePreference === 'nordic' ||
-      themePreference === 'tui' ||
-      themePreference === 'tactile' ||
-      themePreference === 'crimson-dark' ||
-      themePreference === 'crimson-light' ||
-      themePreference === 'crimson-cream' ||
-      themePreference === 'default' ||
-      themePreference === 'system')
-  ) {
-    // If the remote check constraint has not been updated yet, store standard DB fallback
-    const fallbackTheme =
-      themePreference === 'tui' || themePreference === 'crimson-dark' || themePreference === 'crimson-cream'
-        ? 'dark'
-        : 'stone';
+  const errCode = (error as { code?: string } | null)?.code;
+  const errMsg = (error as { message?: string } | null)?.message || '';
+  const isThemeConstraintViolation =
+    Boolean(error) &&
+    themePreference !== 'light' &&
+    themePreference !== 'dark' &&
+    (errCode === '23514' || errMsg.includes('profiles_theme_preference_check'));
+
+  if (isThemeConstraintViolation) {
+    // If a remote database check constraint has not yet received the latest migration,
+    // gracefully fall back to universally supported 'dark' / 'light' before returning.
+    const fallbackTheme: ProfileThemePreference = DARK_THEME_PREFERENCES.has(
+      themePreference
+    )
+      ? 'dark'
+      : 'light';
     const fallbackRes = await supabase
       .from('profiles')
       .upsert({

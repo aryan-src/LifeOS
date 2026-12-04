@@ -5,13 +5,18 @@ import { motion, AnimatePresence } from 'motion/react';
 import type { TransactionWithRelations, FinancialAnalytics } from '@/lib/actions/finances';
 import type { Category } from '@/types/database.types';
 import type { ProjectOption } from '@/lib/actions/projects-options';
+import {
+  formatLedgerDate,
+  extractExpenseCategories,
+  filterTransactionsBySearchAndCategory,
+  sortExpenseTransactions,
+  type ExpenseSortOrder,
+} from '@/lib/finances/derived';
+import { RecentExpensesControls } from './recent-expenses-controls';
 import { TransactionEditModal } from './transaction-edit-modal';
 import {
-  Search,
   Pencil,
   Trash2,
-  Table as TableIcon,
-  LayoutGrid,
   Plus,
   AlertTriangle,
 } from 'lucide-react';
@@ -42,6 +47,8 @@ export interface LedgerTableProps {
   onRecordExpense?: () => void;
   analytics?: FinancialAnalytics;
   showKpiStrip?: boolean;
+  selectedCategory?: string;
+  onCategoryChange?: (category: string) => void;
 }
 
 type OptimisticAction =
@@ -57,8 +64,27 @@ export function getCategoryBadge(name?: string | null) {
     norm.includes('noodles')
   ) {
     return {
-      pill: 'bg-rose-50 text-rose-700 border-rose-200/60 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900/60',
-      dot: 'bg-rose-500',
+      pill: 'fin-badge-red',
+      dot: 'fin-dot-red',
+    };
+  }
+  if (
+    norm.includes('veg') ||
+    norm.includes('fruit') ||
+    norm.includes('groc') ||
+    norm.includes('supermarket') ||
+    norm.includes('provision') ||
+    norm.includes('academic') ||
+    norm.includes('book') ||
+    norm.includes('tech') ||
+    norm.includes('allowance') ||
+    norm.includes('pocket money') ||
+    norm.includes('salary') ||
+    norm.includes('income')
+  ) {
+    return {
+      pill: 'fin-badge-teal',
+      dot: 'fin-dot-brand',
     };
   }
   if (
@@ -66,56 +92,18 @@ export function getCategoryBadge(name?: string | null) {
     norm.includes('drink') ||
     norm.includes('tea') ||
     norm.includes('chai') ||
-    norm.includes('coffee')
+    norm.includes('coffee') ||
+    norm.includes('food') ||
+    norm.includes('canteen')
   ) {
     return {
-      pill: 'bg-amber-50 text-amber-700 border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/60',
-      dot: 'bg-amber-500',
-    };
-  }
-  if (norm.includes('veg') || norm.includes('fruit')) {
-    return {
-      pill: 'bg-emerald-50 text-emerald-700 border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900/60',
-      dot: 'bg-emerald-500',
-    };
-  }
-  if (
-    norm.includes('groc') ||
-    norm.includes('supermarket') ||
-    norm.includes('provision')
-  ) {
-    return {
-      pill: 'bg-teal-50 text-teal-700 border-teal-200/60 dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-900/60',
-      dot: 'bg-teal-500',
-    };
-  }
-  if (
-    norm.includes('commute') ||
-    norm.includes('metro') ||
-    norm.includes('bus') ||
-    norm.includes('travel') ||
-    norm.includes('auto') ||
-    norm.includes('cab')
-  ) {
-    return {
-      pill: 'bg-sky-50 text-sky-700 border-sky-200/60 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-900/60',
-      dot: 'bg-sky-500',
-    };
-  }
-  if (
-    norm.includes('allowance') ||
-    norm.includes('pocket money') ||
-    norm.includes('salary') ||
-    norm.includes('income')
-  ) {
-    return {
-      pill: 'bg-emerald-50 text-emerald-700 border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900/60',
-      dot: 'bg-emerald-500',
+      pill: 'fin-badge-sage',
+      dot: 'fin-dot-muted',
     };
   }
   return {
-    pill: 'bg-purple-50 text-purple-700 border-purple-200/60 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-900/60',
-    dot: 'bg-purple-500',
+    pill: 'fin-badge-sage',
+    dot: 'fin-dot-muted',
   };
 }
 
@@ -147,22 +135,36 @@ export function LedgerTable({
   onOptimisticUpdate,
   currencySymbol = '₹',
   activeTab,
-  onTabChange,
   activeTimeframe,
-  onTimeframeChange,
   viewMode = 'table',
   onViewModeChange,
   onRecordExpense,
   analytics,
   showKpiStrip = true,
+  selectedCategory: controlledCategory,
+  onCategoryChange,
 }: LedgerTableProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<ExpenseSortOrder>('date_desc');
+  const [internalCategory, setInternalCategory] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [internalEditingTx, setInternalEditingTx] =
     useState<TransactionWithRelations | null>(null);
   const itemsPerPage = 10;
   const [, startTransition] = useTransition();
+
+  const selectedCategory =
+    controlledCategory !== undefined ? controlledCategory : internalCategory;
+
+  const handleCategorySelect = (value: string) => {
+    setCurrentPage(1);
+    if (onCategoryChange) {
+      onCategoryChange(value);
+    } else {
+      setInternalCategory(value);
+    }
+  };
 
   const currentTab: 'today' | 'this_week' | 'monthly' | 'all' =
     activeTab ||
@@ -174,24 +176,6 @@ export function LedgerTable({
       ? 'monthly'
       : 'all');
 
-  const handleTabClick = (tab: 'today' | 'this_week' | 'monthly' | 'all') => {
-    setCurrentPage(1);
-    if (onTabChange) {
-      onTabChange(tab);
-    } else if (onTimeframeChange) {
-      onTimeframeChange(
-        tab === 'today'
-          ? 'daily'
-          : tab === 'this_week'
-          ? 'weekly'
-          : tab === 'monthly'
-          ? 'monthly'
-          : 'all'
-      );
-    }
-  };
-
-  // React 19 native useOptimistic: zero-latency row removal from DOM
   const [optimisticTransactions, setOptimisticTransactions] = useOptimistic(
     initialTransactions,
     (state, action: OptimisticAction) => {
@@ -233,7 +217,6 @@ export function LedgerTable({
     onOptimisticUpdate?.(updatedTx);
   };
 
-  // Keyboard shortcut listener for Cmd+N / Ctrl+N to open Record Expense Modal
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'n') {
@@ -245,39 +228,38 @@ export function LedgerTable({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onRecordExpense]);
 
-  // Client-side search filtering over description and category
+  const categoryOptions = useMemo(
+    () => extractExpenseCategories(categories, optimisticTransactions),
+    [categories, optimisticTransactions]
+  );
+
   const filteredItems = useMemo(() => {
-    if (!searchQuery.trim()) return optimisticTransactions;
-    const query = searchQuery.toLowerCase();
-    return optimisticTransactions.filter((tx) => {
-      const matchDesc = (tx.description || '').toLowerCase().includes(query);
-      const matchCat = (tx.category?.name || '').toLowerCase().includes(query);
-      const matchProject = (tx.project?.slug || '').toLowerCase().includes(query);
-      const matchPayee = (tx.payee_or_source || '').toLowerCase().includes(query);
-      return matchDesc || matchCat || matchProject || matchPayee;
-    });
-  }, [optimisticTransactions, searchQuery]);
+    const filtered = filterTransactionsBySearchAndCategory(
+      optimisticTransactions,
+      searchQuery,
+      selectedCategory
+    );
+    return sortExpenseTransactions(filtered, sortBy);
+  }, [optimisticTransactions, searchQuery, selectedCategory, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / itemsPerPage));
-  const startIndex = (currentPage - 1) * itemsPerPage;
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const startIndex = (safeCurrentPage - 1) * itemsPerPage;
   const paginatedTransactions = filteredItems.slice(
     startIndex,
     startIndex + itemsPerPage
   );
   const paginationPages = useMemo(
-    () => getPaginationPages(currentPage, totalPages),
-    [currentPage, totalPages]
+    () => getPaginationPages(safeCurrentPage, totalPages),
+    [safeCurrentPage, totalPages]
   );
 
-  // Dynamic titles and labels
   const timeframeTitle =
     currentTab === 'today'
-      ? "Today's Spending"
+      ? "Today’s Expenses"
       : currentTab === 'this_week'
-      ? "This Week's Spending"
-      : currentTab === 'monthly'
-      ? "This Month's Spending"
-      : 'All Transactions';
+      ? "This Week’s Expenses"
+      : 'Recent Expenses';
 
   const timeframePillLabel =
     currentTab === 'today'
@@ -285,10 +267,9 @@ export function LedgerTable({
       : currentTab === 'this_week'
       ? 'This Week'
       : currentTab === 'monthly'
-      ? 'October'
-      : 'All Time';
+      ? 'Monthly'
+      : 'All';
 
-  // KPI Strip Metrics Calculation
   const totalSpent = useMemo(() => {
     return optimisticTransactions
       .filter((t) => t.type === 'expense' || (t.type !== 'income' && t.amount < 0))
@@ -312,22 +293,23 @@ export function LedgerTable({
     return { name: entries[0][0], amount: entries[0][1] };
   }, [optimisticTransactions]);
 
-  const monthlyCap = analytics?.monthlyAllowance && analytics.monthlyAllowance > 0
-    ? analytics.monthlyAllowance
-    : 5000;
+  const monthlyCap =
+    analytics?.monthlyAllowance && analytics.monthlyAllowance > 0
+      ? analytics.monthlyAllowance
+      : 5000;
   const budgetUsagePercent = Math.min(100, (totalSpent / monthlyCap) * 100);
-
   const topCategoryBadge = getCategoryBadge(topCategoryData.name);
 
   return (
-    <div className="flex flex-col gap-6 w-full">
+    <div className="flex w-full flex-col gap-4">
       {errorMessage && (
-        <div className="flex items-center justify-between rounded-xl border border-rose-200/60 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/30 p-3 text-xs text-rose-700 dark:text-rose-400">
+        <div className="flex items-center justify-between rounded-xl border border-error/30 bg-error-container p-3 text-xs text-on-error-container">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{errorMessage}</span>
           </div>
           <button
+            type="button"
             onClick={() => setErrorMessage(null)}
             className="text-xs hover:underline cursor-pointer"
           >
@@ -336,114 +318,7 @@ export function LedgerTable({
         </div>
       )}
 
-      {/* BEGIN: PageTitleAndActions */}
-      <div
-        className="flex flex-col md:flex-row md:items-end justify-between gap-6"
-        data-purpose="page-title-banner"
-      >
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-textMain dark:text-zinc-100 font-serif">
-              {timeframeTitle}
-            </h1>
-            <span
-              id="record-counter-badge"
-              className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-ivory dark:bg-zinc-800 text-textMuted dark:text-zinc-300 border border-borderWarm dark:border-zinc-700/60"
-            >
-              {filteredItems.length} records
-            </span>
-          </div>
-          <p className="mt-1.5 text-sm text-textMuted dark:text-zinc-400 tracking-normal font-normal">
-            Student pocket money outlays, allowance records, and daily expense flow.
-          </p>
-        </div>
-
-        {/* Actions Toolbar (Filters, Views, New Expense) */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Filter Tabs (Segmented Control) */}
-          <div
-            className="inline-flex p-1 bg-[#F5F3EC] dark:bg-zinc-800/60 rounded-xl border border-borderWarm dark:border-zinc-700/60"
-            role="tablist"
-          >
-            {[
-              { id: 'today', label: 'Today' },
-              { id: 'this_week', label: 'This Week' },
-              { id: 'monthly', label: 'Monthly' },
-              { id: 'all', label: 'All Feed' },
-            ].map((tab) => {
-              const isActive = currentTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  id={`table-tab-${tab.id}`}
-                  aria-selected={isActive}
-                  aria-controls="finances-ledger-table"
-                  tabIndex={isActive ? 0 : -1}
-                  onClick={() =>
-                    handleTabClick(
-                      tab.id as 'today' | 'this_week' | 'monthly' | 'all'
-                    )
-                  }
-                  className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all cursor-pointer ${
-                    isActive
-                      ? 'bg-ivory dark:bg-zinc-900 text-textMain dark:text-zinc-100 shadow-2xs font-semibold'
-                      : 'text-textMuted dark:text-zinc-400 hover:text-textMain dark:hover:text-zinc-200'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* View Switcher (Table / Grid) */}
-          {onViewModeChange && (
-            <div className="inline-flex p-1 bg-ivory dark:bg-zinc-900 border border-borderWarm dark:border-zinc-800 rounded-xl shadow-2xs">
-              <button
-                type="button"
-                onClick={() => onViewModeChange('table')}
-                title="Table View"
-                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                  viewMode === 'table'
-                    ? 'bg-[#F5F3EC] dark:bg-zinc-800 text-textMain dark:text-zinc-100'
-                    : 'text-textSubtle dark:text-zinc-500 hover:text-textMain dark:hover:text-zinc-300'
-                }`}
-              >
-                <TableIcon className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onViewModeChange('cards')}
-                title="Grid Cards View"
-                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                  viewMode === 'cards'
-                    ? 'bg-[#F5F3EC] dark:bg-zinc-800 text-textMain dark:text-zinc-100'
-                    : 'text-textSubtle dark:text-zinc-500 hover:text-textMain dark:hover:text-zinc-300'
-                }`}
-              >
-                <LayoutGrid className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-
-          {/* Notion-style Record Expense CTA */}
-          {onRecordExpense && (
-            <button
-              type="button"
-              onClick={onRecordExpense}
-              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-white bg-textMain hover:bg-stone-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 active:scale-98 rounded-xl shadow-xs transition-all focus:outline-hidden focus:ring-2 focus:ring-sage focus:ring-offset-2 cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Record Expense</span>
-            </button>
-          )}
-        </div>
-      </div>
-      {/* END: PageTitleAndActions */}
-
-      {/* BEGIN: KPI Strip (Subtle Notion Metadata Style) */}
+      {/* Optional standalone KPI Strip (shown only when showKpiStrip={true}) */}
       <AnimatePresence initial={false}>
         {showKpiStrip && (
           <motion.div
@@ -457,51 +332,48 @@ export function LedgerTable({
               className="grid grid-cols-2 sm:grid-cols-4 gap-3"
               data-purpose="quick-metrics"
             >
-              {/* Card 1: Total Spent */}
-              <div className="bg-ivory dark:bg-zinc-900/80 border border-borderWarm dark:border-zinc-800/70 rounded-xl p-3.5 shadow-xs">
-                <span className="text-[11px] uppercase tracking-wider font-semibold text-textMuted dark:text-zinc-500">
+              <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
+                <span className="font-sans text-[11px] uppercase tracking-wider font-semibold text-on-surface-variant">
                   Total Spent
                 </span>
                 <div className="mt-1 flex items-baseline gap-1.5">
                   <span
                     id="kpi-total"
-                    className="text-base font-semibold font-mono text-textMain dark:text-zinc-100 tabular-nums"
+                    className="text-base font-semibold font-mono text-on-surface tabular-nums"
                   >
                     {`-${currencySymbol}${totalSpent.toFixed(2)}`}
                   </span>
-                  <span className="text-[11px] text-rose-500 font-medium">
+                  <span className="font-mono text-[11px] text-error font-medium">
                     {timeframePillLabel}
                   </span>
                 </div>
               </div>
 
-              {/* Card 2: Daily Average */}
-              <div className="bg-ivory dark:bg-zinc-900/80 border border-borderWarm dark:border-zinc-800/70 rounded-xl p-3.5 shadow-xs">
-                <span className="text-[11px] uppercase tracking-wider font-semibold text-textMuted dark:text-zinc-500">
+              <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
+                <span className="font-sans text-[11px] uppercase tracking-wider font-semibold text-on-surface-variant">
                   Daily Average
                 </span>
                 <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="text-base font-semibold font-mono text-textMain dark:text-zinc-100 tabular-nums">
+                  <span className="text-base font-semibold font-mono text-on-surface tabular-nums">
                     {`${currencySymbol}${dailyAverage.toFixed(2)}`}
                   </span>
-                  <span className="text-[11px] text-textSubtle dark:text-zinc-500">
+                  <span className="text-[11px] text-on-surface-variant">
                     / day
                   </span>
                 </div>
               </div>
 
-              {/* Card 3: Top Outlay Category */}
-              <div className="bg-ivory dark:bg-zinc-900/80 border border-borderWarm dark:border-zinc-800/70 rounded-xl p-3.5 shadow-xs">
-                <span className="text-[11px] uppercase tracking-wider font-semibold text-textMuted dark:text-zinc-500">
+              <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
+                <span className="font-sans text-[11px] uppercase tracking-wider font-semibold text-on-surface-variant">
                   Top Outlay Category
                 </span>
                 <div className="mt-1 flex items-center gap-1.5">
                   <span
-                    className={`w-2 h-2 rounded-full shrink-0 ${topCategoryBadge.dot}`}
+                    className={`h-2 w-2 rounded-full shrink-0 ${topCategoryBadge.dot}`}
                   />
-                  <span className="text-sm font-medium text-textMain dark:text-zinc-200 truncate">
+                  <span className="text-sm font-medium text-on-surface truncate">
                     {topCategoryData.name}{' '}
-                    <span className="font-mono text-xs text-textMuted dark:text-zinc-400">
+                    <span className="font-mono text-xs text-on-surface-variant tabular-nums">
                       ({currencySymbol}
                       {topCategoryData.amount.toFixed(0)})
                     </span>
@@ -509,16 +381,15 @@ export function LedgerTable({
                 </div>
               </div>
 
-              {/* Card 4: Monthly Budget Cap */}
-              <div className="bg-ivory dark:bg-zinc-900/80 border border-borderWarm dark:border-zinc-800/70 rounded-xl p-3.5 shadow-xs">
-                <span className="text-[11px] uppercase tracking-wider font-semibold text-textMuted dark:text-zinc-500">
+              <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
+                <span className="font-sans text-[11px] uppercase tracking-wider font-semibold text-on-surface-variant">
                   Monthly Budget Cap
                 </span>
                 <div className="mt-1 flex items-baseline justify-between">
-                  <span className="text-sm font-semibold font-mono text-textMain dark:text-zinc-200 tabular-nums">
+                  <span className="text-sm font-semibold font-mono text-on-surface tabular-nums">
                     {budgetUsagePercent.toFixed(1)}%
                   </span>
-                  <span className="text-[11px] text-sage dark:text-emerald-400 font-medium font-mono">
+                  <span className="text-[11px] text-secondary font-medium font-mono tabular-nums">
                     {currencySymbol}
                     {monthlyCap.toLocaleString()} max
                   </span>
@@ -528,80 +399,95 @@ export function LedgerTable({
           </motion.div>
         )}
       </AnimatePresence>
-      {/* END: KPI Strip */}
 
-      {/* BEGIN: Search & Filter Inline Toolbar */}
-      <div className="flex items-center justify-between gap-4 px-1">
-        <div className="relative w-full max-w-xs">
-          <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-textSubtle dark:text-zinc-500">
-            <Search className="w-3.5 h-3.5" />
-          </span>
-          <input
-            id="table-search-input"
-            type="text"
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setCurrentPage(1);
-            }}
-            placeholder="Filter description, category..."
-            className="w-full pl-8 pr-3 py-1.5 bg-ivory dark:bg-zinc-900/80 border border-borderWarm dark:border-zinc-800 rounded-lg text-xs placeholder:text-textSubtle dark:placeholder:text-zinc-500 focus:outline-hidden focus:ring-1 focus:ring-sage focus:border-sage text-textMain dark:text-zinc-100 transition-all shadow-xs"
-          />
-        </div>
-
-        {/* Quick inline pill status */}
-        <div className="hidden sm:flex items-center gap-2 text-xs text-textMuted dark:text-zinc-500">
-          <span className="inline-block w-1.5 h-1.5 rounded-full bg-sage" />
-          <span>Auto-synced</span>
-        </div>
-      </div>
-      {/* END: Search & Filter Inline Toolbar */}
-
-      {/* BEGIN: LedgerDataTableCard */}
-      <div
-        className="bg-ivory dark:bg-zinc-900/90 backdrop-blur-xs border border-borderWarm dark:border-zinc-800/80 rounded-2xl shadow-xs overflow-hidden transition-all duration-300 ease-out"
+      {/* Bottom Full-Width Table Card: Recent Expenses */}
+      <section
+        className="border rounded-2xl shadow-sm overflow-hidden flex flex-col"
         data-purpose="ledger-table-wrapper"
       >
-        <div className="overflow-x-auto overflow-y-hidden min-h-[420px]">
+        {/* Forest Green Header Bar with Integrated Filter & View Controls */}
+        <div
+          data-purpose="expenses-forest-header"
+          className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0"
+        >
+          <h2 className="font-sans text-[15px] leading-5 tracking-[-0.1px] font-semibold">
+            {timeframeTitle}
+          </h2>
+
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+            {onRecordExpense && showKpiStrip && (
+              <button
+                type="button"
+                onClick={onRecordExpense}
+                style={{ color: 'var(--fin-on-header-forest)' }}
+                className="inline-flex items-center gap-1 rounded-full border border-white/40 px-3 py-1 font-sans text-[12px] leading-4 font-medium hover:opacity-90 cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Add expense</span>
+              </button>
+            )}
+
+            <RecentExpensesControls
+              searchQuery={searchQuery}
+              onSearchChange={(val) => {
+                setSearchQuery(val);
+                setCurrentPage(1);
+              }}
+              selectedCategory={selectedCategory}
+              onCategoryChange={handleCategorySelect}
+              categoryOptions={categoryOptions}
+              sortBy={sortBy}
+              onSortChange={(val) => {
+                setSortBy(val);
+                setCurrentPage(1);
+              }}
+              viewMode={viewMode}
+              onViewModeChange={onViewModeChange}
+            />
+          </div>
+        </div>
+
+        {/* Expense Records Table */}
+        <div
+          className="min-h-[420px] overflow-x-auto overflow-y-hidden"
+          tabIndex={0}
+          role="region"
+          aria-label="Recent expenses table"
+        >
           <table
             className="w-full text-left border-collapse"
             id="spending-ledger-table"
           >
-            {/* Table Header */}
             <thead>
-              <tr className="border-b border-borderWarm dark:border-zinc-800/70 bg-[#FAF9F5] dark:bg-zinc-800/40 text-[11px] font-semibold uppercase tracking-wider text-textMuted dark:text-zinc-500 select-none">
-                <th className="py-3 px-4 sm:px-6 w-[130px]" scope="col">
-                  Date
+              <tr
+                data-purpose="finances-table-head-row"
+                className="select-none border-y font-sans text-[12px] leading-4 uppercase tracking-wider font-medium"
+              >
+                <th className="w-[140px] px-4 py-2 font-medium" scope="col">
+                  DATE
                 </th>
-                <th className="py-3 px-4 sm:px-6 min-w-[200px]" scope="col">
-                  Description
+                <th className="min-w-[220px] px-4 py-2 font-medium" scope="col">
+                  ITEM
                 </th>
-                <th className="py-3 px-4 sm:px-6 w-[160px]" scope="col">
-                  Category
+                <th className="w-[170px] px-4 py-2 font-medium" scope="col">
+                  CATEGORY
                 </th>
-                <th className="py-3 px-4 sm:px-6 w-[120px]" scope="col">
-                  Project
+                <th className="w-[140px] px-4 py-2 font-medium" scope="col">
+                  PROJECT
                 </th>
-                <th
-                  className="py-3 px-4 sm:px-6 text-right w-[140px]"
-                  scope="col"
-                >
-                  Amount
+                <th className="w-[140px] px-4 py-2 font-medium text-right" scope="col">
+                  AMOUNT
                 </th>
-                <th
-                  className="py-3 px-4 sm:px-6 text-right w-[90px] pr-6"
-                  scope="col"
-                >
-                  Actions
+                <th className="w-[90px] px-4 py-2 font-medium text-right" scope="col">
+                  ACTIONS
                 </th>
               </tr>
             </thead>
 
-            {/* Table Body with Dynamic Content & Framer Motion Physics */}
             <AnimatePresence mode="wait" initial={false}>
               <motion.tbody
-                key={currentPage}
-                className="divide-y divide-stone-100/90 dark:divide-zinc-800/60 text-sm"
+                key={safeCurrentPage}
+                className="divide-y divide-outline-variant/40 font-sans text-[13px] leading-[18px] text-on-surface"
                 id="ledger-table-body"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -615,15 +501,15 @@ export function LedgerTable({
                   <tr>
                     <td
                       colSpan={6}
-                      className="py-24 text-center text-stone-400 dark:text-zinc-500"
+                      className="py-24 text-center text-on-surface-variant"
                     >
-                      <p className="font-medium text-sm text-stone-600 dark:text-zinc-300">
+                      <p className="font-sans text-[14px] leading-5 font-medium text-on-surface">
                         No transactions found
                       </p>
-                      <p className="text-xs text-stone-400 dark:text-zinc-500 mt-1">
-                        {searchQuery
-                          ? 'Try adjusting your search filter'
-                          : 'Record a new student expense to start tracking'}
+                      <p className="mt-1 font-sans text-[13px] leading-[18px] text-on-surface-variant">
+                        {searchQuery || selectedCategory !== 'all'
+                          ? 'Try adjusting your search or category filter'
+                          : 'Record a new expense to start tracking'}
                       </p>
                     </td>
                   </tr>
@@ -652,134 +538,125 @@ export function LedgerTable({
                             damping: 25,
                             delay: Math.min(index * 0.02, 0.2),
                           }}
-                          className="group transition-colors duration-150 hover:bg-[#FAF9F5] dark:hover:bg-zinc-800/40"
+                          className="group transition-colors"
                         >
-                        {/* Date */}
-                        <td className="py-3 px-4 sm:px-6 font-mono text-xs text-textMuted dark:text-zinc-400 whitespace-nowrap">
-                          {row.date}
-                        </td>
+                          {/* Date */}
+                          <td className="px-4 py-3 font-mono text-[11px] leading-4 text-on-surface-variant whitespace-nowrap tabular-nums">
+                            {formatLedgerDate(row.date)}
+                          </td>
 
-                        {/* Description */}
-                        <td className="py-3 px-4 sm:px-6 font-medium text-textMain dark:text-zinc-100 whitespace-nowrap">
-                          <div className="flex flex-col">
-                            <span>{row.description}</span>
-                            {row.payee_or_source && (
-                              <span className="text-[11px] text-textMuted dark:text-zinc-500 font-normal">
-                                {row.payee_or_source}
-                              </span>
-                            )}
-                          </div>
-                        </td>
+                          {/* Item */}
+                          <td className="px-4 py-3 font-sans text-[14px] leading-5 font-medium text-on-surface whitespace-nowrap">
+                            <div className="flex flex-col">
+                              <span>{row.description}</span>
+                              {row.payee_or_source && (
+                                <span className="text-[11px] font-normal text-on-surface-variant">
+                                  {row.payee_or_source}
+                                </span>
+                              )}
+                            </div>
+                          </td>
 
-                        {/* Category */}
-                        <td className="py-3 px-4 sm:px-6 whitespace-nowrap">
-                          {row.category ? (
-                            <span
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium border ${badge.pill}`}
-                            >
+                          {/* Category */}
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            {row.category ? (
                               <span
-                                className={`w-1.5 h-1.5 rounded-full ${badge.dot}`}
-                              />
-                              <span>{row.category.name}</span>
-                            </span>
-                          ) : (
-                            <span className="text-textSubtle dark:text-zinc-600 font-light">
-                              —
-                            </span>
-                          )}
-                        </td>
+                                className={`border rounded-full px-2 py-0.5 inline-flex items-center gap-1 font-mono text-[11px] leading-4 font-medium ${badge.pill}`}
+                              >
+                                <span
+                                  className={`w-1.5 h-1.5 rounded-full ${badge.dot}`}
+                                  aria-hidden="true"
+                                />
+                                <span>{row.category.name}</span>
+                              </span>
+                            ) : (
+                              <span className="text-on-surface-variant">—</span>
+                            )}
+                          </td>
 
-                        {/* Project */}
-                        <td className="py-3 px-4 sm:px-6 text-textSubtle dark:text-zinc-600 font-light whitespace-nowrap">
-                          {row.project ? (
-                            <span className="font-mono text-xs text-textMuted dark:text-zinc-400">
-                              #{row.project.slug}
-                            </span>
-                          ) : (
-                            '—'
-                          )}
-                        </td>
+                          {/* Project */}
+                          <td className="px-4 py-3 text-on-surface-variant whitespace-nowrap">
+                            {row.project ? (
+                              <span className="font-mono text-[11px] text-on-surface-variant">
+                                #{row.project.slug}
+                              </span>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
 
-                        {/* Amount */}
-                        <td
-                          className={`py-3 px-4 sm:px-6 text-right font-mono font-medium tabular-nums whitespace-nowrap ${
-                            isIncome
-                              ? 'text-sage dark:text-emerald-400'
-                              : 'text-rose-600/90 dark:text-rose-400'
-                          }`}
-                        >
-                          {`${isIncome ? '+' : '-'}${currencySymbol}${parsedAmount.toFixed(2)}`}
-                        </td>
+                          {/* Amount */}
+                          <td
+                            className={`px-4 py-3 text-right font-mono text-[13px] leading-[18px] font-medium tabular-nums whitespace-nowrap ${
+                              isIncome ? 'fin-text-primary' : 'text-on-surface'
+                            }`}
+                          >
+                            {`${isIncome ? '+' : '-'}${currencySymbol}${parsedAmount.toFixed(2)}`}
+                          </td>
 
-                        {/* Actions (Trash & Edit) */}
-                        <td className="py-3 px-4 sm:px-6 text-right whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-                            <button
-                              type="button"
-                              onClick={() => handleEditClick(row)}
-                              title="Edit entry"
-                              className="p-1 rounded-md text-textSubtle dark:text-zinc-500 hover:text-textMain dark:hover:text-zinc-200 hover:bg-[#FAF9F5] dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                            >
-                              <Pencil className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteClick(row.id)}
-                              title="Delete entry"
-                              className="p-1 rounded-md text-textSubtle dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </td>
-                      </motion.tr>
-                    );
-                  })}
-                </AnimatePresence>
-              )}
-            </motion.tbody>
-          </AnimatePresence>
+                          {/* Actions */}
+                          <td className="px-4 py-3 text-right whitespace-nowrap">
+                            <div className="flex items-center justify-end gap-1 opacity-75 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                              <button
+                                type="button"
+                                onClick={() => handleEditClick(row)}
+                                title="Edit entry"
+                                aria-label={`Edit ${row.description}`}
+                                className="rounded-md p-1.5 text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface cursor-pointer"
+                              >
+                                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteClick(row.id)}
+                                title="Delete entry"
+                                aria-label={`Delete ${row.description}`}
+                                className="rounded-md p-1.5 text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                            </div>
+                          </td>
+                        </motion.tr>
+                      );
+                    })}
+                  </AnimatePresence>
+                )}
+              </motion.tbody>
+            </AnimatePresence>
           </table>
         </div>
 
-        {/* BEGIN: TableFooterPagination */}
+        {/* Pagination Footer */}
         <div
-          className="px-4 sm:px-6 py-4 border-t border-borderWarm dark:border-zinc-800/60 bg-[#FAF9F5]/40 dark:bg-zinc-900/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs"
+          className="border-t fin-hairline px-4 py-3 flex flex-wrap items-center justify-between gap-3"
           data-purpose="table-pagination"
         >
-          <p
-            className="text-textMuted dark:text-zinc-400 font-mono"
+          <span
+            className="font-mono text-[11px] leading-4 text-on-surface-variant tabular-nums"
             id="pagination-status"
           >
             Showing{' '}
-            <span className="font-semibold text-textMain dark:text-zinc-200">
+            <strong className="text-on-surface font-semibold">
               {filteredItems.length === 0 ? 0 : startIndex + 1}
-            </span>
-            –
-            <span
-              className="font-semibold text-textMain dark:text-zinc-200"
-              id="current-visible-count"
-            >
+              –
               {Math.min(startIndex + itemsPerPage, filteredItems.length)}
-            </span>{' '}
+            </strong>{' '}
             of{' '}
-            <span
-              className="font-semibold text-textMain dark:text-zinc-200"
-              id="total-count-label"
-            >
+            <strong className="text-on-surface font-semibold" id="total-count-label">
               {filteredItems.length}
-            </span>{' '}
-            entries
-          </p>
+            </strong>
+          </span>
 
-          <GlassPagination className="w-auto mx-0 justify-center sm:justify-end">
+          <GlassPagination className="mx-0 w-auto justify-center sm:justify-end">
             <GlassPaginationContent>
               <GlassPaginationItem>
                 <GlassPaginationPrevious
-                  disabled={currentPage <= 1}
+                  className="size-7 text-[11px]"
+                  disabled={safeCurrentPage <= 1}
                   onClick={(e) => {
                     e.preventDefault();
-                    if (currentPage > 1) setCurrentPage((p) => p - 1);
+                    if (safeCurrentPage > 1) setCurrentPage((p) => p - 1);
                   }}
                 />
               </GlassPaginationItem>
@@ -788,15 +665,19 @@ export function LedgerTable({
                 if (typeof page === 'string') {
                   return (
                     <GlassPaginationItem key={`ellipsis-${index}`}>
-                      <GlassPaginationEllipsis />
+                      <GlassPaginationEllipsis className="size-7" />
                     </GlassPaginationItem>
                   );
                 }
 
+                const isActivePage = safeCurrentPage === page;
+
                 return (
                   <GlassPaginationItem key={page}>
                     <GlassPaginationLink
-                      isActive={currentPage === page}
+                      className="size-7 text-[11px] font-mono"
+                      data-purpose={isActivePage ? 'finances-page-active' : undefined}
+                      isActive={isActivePage}
                       onClick={(e) => {
                         e.preventDefault();
                         setCurrentPage(page);
@@ -810,30 +691,18 @@ export function LedgerTable({
 
               <GlassPaginationItem>
                 <GlassPaginationNext
-                  disabled={currentPage >= totalPages}
+                  className="size-7 text-[11px]"
+                  disabled={safeCurrentPage >= totalPages}
                   onClick={(e) => {
                     e.preventDefault();
-                    if (currentPage < totalPages) setCurrentPage((p) => p + 1);
+                    if (safeCurrentPage < totalPages) setCurrentPage((p) => p + 1);
                   }}
                 />
               </GlassPaginationItem>
             </GlassPaginationContent>
           </GlassPagination>
         </div>
-        {/* END: TableFooterPagination */}
-      </div>
-      {/* END: LedgerDataTableCard */}
-
-      {/* Micro-hint banner */}
-      <div className="flex items-center justify-between text-[11px] text-stone-400 dark:text-zinc-500 px-2">
-        <div className="flex items-center gap-2">
-          <kbd className="px-1.5 py-0.5 rounded border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 font-mono text-[10px] text-stone-500 dark:text-zinc-400">
-            ⌘ + N
-          </kbd>
-          <span>to quickly log an expense</span>
-        </div>
-        <span>All edits synced locally</span>
-      </div>
+      </section>
 
       {/* Standalone edit modal if mounted directly without external handler */}
       {internalEditingTx && (

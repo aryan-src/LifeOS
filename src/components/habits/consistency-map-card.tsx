@@ -13,11 +13,9 @@ const LINING_NUMS_STYLE: React.CSSProperties = {
 };
 
 /**
- * 35-day (5 weeks x 7 days) calendar consistency heatmap.
- * Uses real habit completion history across all protocols with the semantic `secondary` token.
+ * 35-day (5 weeks x 7 days) calendar consistency heatmap with Stitch forest-green header bar.
  */
 export function ConsistencyMapCard({ habits, todayStr }: ConsistencyMapCardProps) {
-  // Generate 35 trailing days aligned to Mon-Sun
   const days = useMemo(() => {
     const result: Array<{
       dateStr: string;
@@ -30,9 +28,7 @@ export function ConsistencyMapCard({ habits, todayStr }: ConsistencyMapCardProps
     }> = [];
 
     const today = new Date(todayStr + 'T00:00:00Z');
-    // Find current week Monday
     const dayOfWeek = (today.getUTCDay() + 6) % 7; // 0=Mon, 6=Sun
-    // Start from 4 weeks prior to current week Monday (total 5 weeks = 35 days)
     const startDate = new Date(today);
     startDate.setUTCDate(today.getUTCDate() - dayOfWeek - 28);
 
@@ -72,86 +68,91 @@ export function ConsistencyMapCard({ habits, todayStr }: ConsistencyMapCardProps
     return result;
   }, [habits, todayStr]);
 
-  const activeMonthName = useMemo(() => {
-    const today = new Date(todayStr + 'T00:00:00Z');
-    return today.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  }, [todayStr]);
-
   return (
-    <div
-      className="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-5 shadow-xs space-y-4"
+    <article
+      className="w-full border rounded-2xl shadow-sm flex flex-col overflow-hidden"
       data-purpose="consistency-map-card"
     >
-      <div className="flex items-center justify-between">
-        <h2 className="font-serif text-headline-sm font-semibold tracking-tight text-on-surface">
+      <div
+        data-purpose="habits-forest-header"
+        className="px-4 py-3 flex items-center justify-between gap-2 shrink-0"
+      >
+        <h2 className="font-sans text-[15px] leading-5 tracking-[-0.1px] font-semibold">
           Activity
         </h2>
         <span
-          className="rounded-md border border-outline-variant/40 bg-surface-container px-2 py-0.5 font-mono text-label-sm text-on-surface-variant"
+          data-purpose="habits-header-badge"
+          className="border rounded-[8px] px-2 py-0.5 font-mono text-[11px] leading-4 font-medium tabular-nums"
           style={LINING_NUMS_STYLE}
         >
           35 days
         </span>
       </div>
 
-      {/* M-S Day Header */}
-      <div className="grid grid-cols-7 gap-1.5 text-center pt-1" aria-hidden="true">
-        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, idx) => (
-          <span
-            key={`${day}-${idx}`}
-            className="font-mono text-[11px] font-medium text-on-surface-variant"
+      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+        <div className="flex flex-col gap-2">
+          {/* Weekday Headers */}
+          <div
+            className="grid grid-cols-7 gap-1 text-center font-mono text-[11px] leading-4 text-on-surface-variant"
+            aria-hidden="true"
           >
-            {day}
-          </span>
-        ))}
-      </div>
+            {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, idx) => (
+              <span key={`${day}-${idx}`}>{day}</span>
+            ))}
+          </div>
 
-      {/* 35-Day Grid (5 rows of 7) */}
-      <div
-        className="grid grid-cols-7 gap-1.5"
-        role="grid"
-        aria-label="35-day habit completion heatmap"
-      >
-        {days.map((d) => {
-          let bgClass = 'bg-surface-container-high/60';
-          if (d.isFuture) {
-            bgClass = 'bg-surface-container-low/40 opacity-40';
-          } else if (d.totalCount === 0 || d.completedCount === 0) {
-            bgClass = 'bg-surface-container-high/60';
-          } else if (d.ratio <= 0.4) {
-            bgClass = 'bg-secondary/30';
-          } else if (d.ratio <= 0.8) {
-            bgClass = 'bg-secondary/70';
-          } else {
-            bgClass = 'bg-secondary text-on-secondary';
-          }
+          {/* 5x7 Activity Grid */}
+          <div
+            className="grid grid-cols-7 gap-1"
+            role="grid"
+            aria-label="35-day habit completion heatmap"
+          >
+            {days.map((d) => {
+              let toneClass = 'habits-cell-empty';
+              if (d.isFuture) {
+                toneClass = 'habits-cell-future';
+              } else if (d.totalCount === 0 || d.completedCount === 0) {
+                toneClass = 'habits-cell-empty';
+              } else if (d.ratio <= 0.4) {
+                toneClass = 'habits-cell-low';
+              } else if (d.ratio <= 0.8) {
+                toneClass = 'habits-cell-mid';
+              } else {
+                toneClass = 'habits-cell-high';
+              }
 
-          const ringClass = d.isToday ? 'ring-2 ring-secondary ring-offset-1 ring-offset-surface' : '';
+              const todayClass = d.isToday ? 'habits-cell-today' : '';
 
-          return (
-            <div
-              key={d.dateStr}
-              role="gridcell"
-              tabIndex={0}
-              className={`aspect-square rounded-[4px] transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 cursor-default ${bgClass} ${ringClass}`}
-              title={`${d.label}: ${d.completedCount}/${d.totalCount} completed`}
-              aria-label={`${d.label}: ${d.completedCount} of ${d.totalCount} habits completed`}
-            />
-          );
-        })}
-      </div>
-
-      {/* Heatmap Legend */}
-      <div className="flex items-center justify-between pt-1 border-t border-outline-variant/30 text-body-sm text-on-surface-variant">
-        <span className="font-mono text-label-sm text-outline">Less</span>
-        <div className="flex items-center gap-1" aria-hidden="true">
-          <div className="h-2.5 w-2.5 rounded-[2px] bg-surface-container-high/60" />
-          <div className="h-2.5 w-2.5 rounded-[2px] bg-secondary/30" />
-          <div className="h-2.5 w-2.5 rounded-[2px] bg-secondary/70" />
-          <div className="h-2.5 w-2.5 rounded-[2px] bg-secondary" />
+              return (
+                <div
+                  key={d.dateStr}
+                  role="gridcell"
+                  tabIndex={0}
+                  className={`aspect-square rounded-[8px] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-default ${toneClass} ${todayClass}`}
+                  title={`${d.label}: ${d.completedCount}/${d.totalCount} completed`}
+                  aria-label={`${d.label}: ${d.completedCount} of ${d.totalCount} habits completed`}
+                />
+              );
+            })}
+          </div>
         </div>
-        <span className="font-mono text-label-sm text-outline">More</span>
+
+        {/* Heatmap Legend */}
+        <div className="flex items-center justify-between pt-1">
+          <span className="font-mono text-[11px] leading-4 text-on-surface-variant">
+            Less
+          </span>
+          <div className="flex items-center gap-1" aria-hidden="true">
+            <span className="w-2.5 h-2.5 rounded-[4px] habits-cell-empty" />
+            <span className="w-2.5 h-2.5 rounded-[4px] habits-cell-low" />
+            <span className="w-2.5 h-2.5 rounded-[4px] habits-cell-mid" />
+            <span className="w-2.5 h-2.5 rounded-[4px] habits-cell-high" />
+          </div>
+          <span className="font-mono text-[11px] leading-4 text-on-surface-variant">
+            More
+          </span>
+        </div>
       </div>
-    </div>
+    </article>
   );
 }

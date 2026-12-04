@@ -4,7 +4,6 @@ import React, { useState, useEffect, useTransition } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { updateProfile, updateUserProfile } from '@/lib/actions/profile';
 import { saveTheme, applyThemeToDOM } from '@/lib/theme/use-theme';
-import { useRadialThemeTransition } from '@/hooks/use-radial-theme-transition';
 import type { Profile } from '@/types/database.types';
 
 export interface ThemeOption {
@@ -210,7 +209,6 @@ export function WorkspaceAtmosphereSelector({
   const [activeTheme, setActiveTheme] = useState<ThemeOption['id']>(() => normalizeTheme(initialTheme));
   const [isPending, startTransition] = useTransition();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const { triggerThemeTransition } = useRadialThemeTransition();
 
   // Sync client state on mount
   useEffect(() => {
@@ -234,21 +232,11 @@ export function WorkspaceAtmosphereSelector({
     }, 2800);
   };
 
-  const handleSelectTheme = (
-    themeId: ThemeOption['id'],
-    event?: React.MouseEvent | React.KeyboardEvent | null
-  ) => {
-    // 1. Radial View Transition with synchronous DOM attributes & state update
-    triggerThemeTransition(
-      event || null,
-      themeId,
-      (newTheme) => {
-        setActiveTheme(newTheme as ThemeOption['id']);
-        applyThemeToDOM(newTheme);
-        saveTheme(newTheme);
-        onThemeChanged?.(newTheme);
-      }
-    );
+  const handleSelectTheme = (themeId: ThemeOption['id']) => {
+    setActiveTheme(themeId);
+    applyThemeToDOM(themeId);
+    saveTheme(themeId);
+    onThemeChanged?.(themeId);
 
     const themeObj = WORKSPACE_THEMES.find((t) => t.id === themeId);
     showToast(`Atmosphere switched to: ${themeObj?.title || themeId}`);
@@ -311,11 +299,11 @@ export function WorkspaceAtmosphereSelector({
               role="radio"
               tabIndex={0}
               aria-checked={isSelected}
-              onClick={(e) => handleSelectTheme(theme.id, e)}
+              onClick={() => handleSelectTheme(theme.id)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  handleSelectTheme(theme.id, e);
+                  handleSelectTheme(theme.id);
                 }
               }}
               whileHover={{ scale: 1.025, y: -2 }}

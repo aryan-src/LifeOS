@@ -213,23 +213,23 @@ export function AllowanceHeroCard({
          ========================================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-space-md items-stretch">
         {/* Left 2/3 Column: Monthly Budget Tracker Card */}
-        <div className="lg:col-span-2 bg-surface-container-lowest dark:bg-zinc-900/50 rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md border border-outline-variant/30 dark:border-zinc-800/60 h-full">
+        <div className="lg:col-span-2 bg-surface-container-lowest rounded-2xl p-space-lg flex flex-col justify-between gap-space-md border border-outline-variant h-full">
           {/* Card Header & Month Switcher */}
           <div className="flex items-center justify-between pb-space-xs">
             <div className="flex items-center gap-space-sm">
-              <div className="w-2 h-2 rounded-full bg-secondary dark:bg-emerald-400" />
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-outline dark:text-zinc-400 font-medium">
+              <div className="w-2 h-2 rounded-full bg-secondary" />
+              <span className="font-sans text-label-sm uppercase tracking-wider text-on-surface-variant font-medium">
                 {trackerTitle}
               </span>
             </div>
             <button
               type="button"
               onClick={onEditAllowance}
-              className="flex items-center gap-1.5 px-space-sm py-1 rounded-lg bg-surface-container-low hover:bg-surface-container dark:bg-zinc-800/50 dark:hover:bg-zinc-800 border border-outline-variant/40 dark:border-zinc-700/60 text-on-surface dark:text-zinc-200 font-label-md text-label-md transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-space-sm py-1 rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface font-sans text-label-md transition-colors cursor-pointer"
               title="Change monthly allowance or view details"
             >
               <span>{formattedMonthYear}</span>
-              <span className="material-symbols-outlined text-[16px] text-outline dark:text-zinc-400">
+              <span className="material-symbols-outlined text-[16px] text-outline">
                 keyboard_arrow_down
               </span>
             </button>
@@ -240,20 +240,20 @@ export function AllowanceHeroCard({
             <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-1">
               <div className="flex items-baseline gap-space-sm">
                 <span
-                  className={`font-display text-display font-bold tracking-tight ${
-                    displayRemaining < 0 ? 'text-error dark:text-rose-400' : 'text-on-surface dark:text-zinc-100'
+                  className={`font-mono tabular-nums text-display font-bold tracking-tight ${
+                    displayRemaining < 0 ? 'text-error' : 'text-on-surface'
                   }`}
                 >
                   {displayRemaining < 0 ? '-' : ''}
                   {currencySymbol}
                   {formatNumber(Math.abs(Math.round(displayRemaining)))}
                 </span>
-                <span className="font-label-md text-label-md text-outline dark:text-zinc-400 font-medium">
+                <span className="font-sans text-label-md text-on-surface-variant font-medium">
                   remaining balance
                 </span>
               </div>
-              <div className="flex items-center gap-space-xs text-outline dark:text-zinc-400 font-label-sm text-label-sm">
-                <span className="material-symbols-outlined text-secondary dark:text-emerald-400 text-[16px]">
+              <div className="flex items-center gap-space-xs text-on-surface-variant font-mono tabular-nums text-label-sm">
+                <span className="material-symbols-outlined text-secondary text-[16px]">
                   schedule
                 </span>
                 <span>{cycleCountdownLabel}</span>
@@ -262,15 +262,15 @@ export function AllowanceHeroCard({
 
             {/* Main Spent Progress Bar */}
             <div className="flex flex-col gap-1.5 pt-space-xs">
-              <div className="w-full h-3 bg-surface-container-high dark:bg-zinc-800 rounded-full overflow-hidden flex">
+              <div className="w-full h-3 bg-surface-container-high rounded-full overflow-hidden flex">
                 <div
-                  className="h-full bg-on-surface dark:bg-zinc-100 rounded-full transition-all duration-700 ease-out"
+                  className="h-full bg-on-surface rounded-full transition-all duration-700 ease-out"
                   style={{ width: `${Math.min(displayPercent, 100)}%` }}
                 />
               </div>
-              <div className="flex items-center justify-between text-outline dark:text-zinc-400 font-label-sm text-label-sm pt-0.5">
+              <div className="flex items-center justify-between text-on-surface-variant font-mono tabular-nums text-label-sm pt-0.5">
                 <span>{displayPercent}% of {scopeLabel} cap utilized</span>
-                <span className="text-secondary dark:text-emerald-400 font-medium">
+                <span className="text-secondary font-medium">
                   {safeBufferPercent}% safe buffer remaining
                 </span>
               </div>
@@ -280,51 +280,51 @@ export function AllowanceHeroCard({
           {/* Two Columns: Spent vs Limit */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
             {/* Spent */}
-            <div className="p-space-md rounded-lg bg-surface-container-low dark:bg-zinc-800/40 border border-outline-variant/20 dark:border-zinc-800/60 flex flex-col gap-1">
+            <div className="p-space-md rounded-xl bg-surface-container-low border border-outline-variant flex flex-col gap-1">
               <div className="flex items-center justify-between">
-                <span className="font-label-sm text-label-sm text-outline dark:text-zinc-400 uppercase tracking-wider">
+                <span className="font-sans text-label-sm text-on-surface-variant uppercase tracking-wider">
                   Spent
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-surface-container-high dark:bg-zinc-800 text-on-surface dark:text-zinc-200 font-label-sm text-label-sm font-semibold">
+                <span className="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface font-mono tabular-nums text-label-sm font-semibold">
                   {displayPercent}%
                 </span>
               </div>
-              <span className="font-headline-lg text-headline-lg text-on-surface dark:text-zinc-100 font-bold font-mono">
+              <span className="font-mono tabular-nums text-headline-lg text-on-surface font-bold">
                 {currencySymbol}
                 {formatNumber(Math.round(displaySpent))}
               </span>
-              <span className="font-label-sm text-label-sm text-outline dark:text-zinc-400">
+              <span className="font-sans text-label-sm text-on-surface-variant">
                 {spentRunwayText}
               </span>
             </div>
 
             {/* Limit (Secondary Card: Right Side) */}
-            <div className="p-space-md rounded-lg bg-surface-container-low dark:bg-zinc-800/40 border border-outline-variant/20 dark:border-zinc-800/60 flex flex-col gap-1">
+            <div className="p-space-md rounded-xl bg-surface-container-low border border-outline-variant flex flex-col gap-1">
               <div className="flex items-center justify-between">
-                <span className="font-label-sm text-label-sm text-outline dark:text-zinc-400 uppercase tracking-wider">
+                <span className="font-sans text-label-sm text-on-surface-variant uppercase tracking-wider">
                   {limitCardHeader}
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-secondary-container dark:bg-emerald-950/40 text-on-secondary-container dark:text-emerald-300 font-label-sm text-label-sm font-semibold">
+                <span className="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-mono tabular-nums text-label-sm font-semibold">
                   {safeBufferPercent}%
                 </span>
               </div>
-              <span className="font-headline-lg text-headline-lg text-on-surface dark:text-zinc-100 font-bold font-mono">
+              <span className="font-mono tabular-nums text-headline-lg text-on-surface font-bold">
                 {currencySymbol}
                 {formatNumber(Math.round(displayLimit))}
               </span>
-              <span className="font-label-sm text-label-sm text-secondary dark:text-emerald-400 font-medium">
+              <span className="font-sans text-label-sm text-secondary font-medium">
                 {limitSubtitle}
               </span>
             </div>
           </div>
 
           {/* Spending Breakdown with Segmented Bar */}
-          <div className="flex flex-col gap-space-sm pt-space-xs border-t border-outline-variant/40 dark:border-zinc-800/60">
+          <div className="flex flex-col gap-space-sm pt-space-xs border-t border-outline-variant/40">
             <div className="flex items-center justify-between">
-              <span className="font-label-md text-label-md text-on-surface dark:text-zinc-100 font-semibold uppercase tracking-wider">
+              <span className="font-sans text-label-md text-on-surface font-semibold uppercase tracking-wider">
                 Spending Breakdown
               </span>
-              <span className="font-label-sm text-label-sm text-outline dark:text-zinc-400 font-mono">
+              <span className="font-mono tabular-nums text-label-sm text-on-surface-variant">
                 {activeCategories.length} {activeCategories.length === 1 ? 'category' : 'categories'} active
               </span>
             </div>
@@ -332,7 +332,7 @@ export function AllowanceHeroCard({
             {hasExpensesInPeriod ? (
               <>
                 {/* Segmented bar */}
-                <div className="w-full h-2.5 bg-surface-container-high dark:bg-zinc-800 rounded-full overflow-hidden flex gap-0.5">
+                <div className="w-full h-2.5 bg-surface-container-high rounded-full overflow-hidden flex gap-0.5">
                   {activeCategories.map((cat, idx) => (
                     <div
                       key={idx}
@@ -351,7 +351,7 @@ export function AllowanceHeroCard({
                   {activeCategories.slice(0, 3).map((cat, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-low dark:bg-zinc-800/40 border border-outline-variant/20 dark:border-zinc-800/60"
+                      className="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-low border border-outline-variant"
                     >
                       <div className="flex items-center gap-space-xs min-w-0">
                         <span
@@ -360,11 +360,11 @@ export function AllowanceHeroCard({
                             backgroundColor: cat.color || defaultColors[idx % defaultColors.length],
                           }}
                         />
-                        <span className="font-body-sm text-body-sm text-on-surface dark:text-zinc-200 font-medium truncate">
+                        <span className="font-sans text-body-sm text-on-surface font-medium truncate">
                           {cat.name}
                         </span>
                       </div>
-                      <span className="font-label-md text-label-md font-mono text-on-surface dark:text-zinc-100 font-bold shrink-0 ml-1">
+                      <span className="font-mono tabular-nums text-label-md text-on-surface font-bold shrink-0 ml-1">
                         {currencySymbol}
                         {formatNumber(Math.round(cat.value))}
                       </span>
@@ -373,7 +373,7 @@ export function AllowanceHeroCard({
                 </div>
               </>
             ) : (
-              <div className="py-2.5 px-3 rounded-lg bg-surface-container-low dark:bg-zinc-800/40 text-center text-outline dark:text-zinc-500 text-label-sm border border-outline-variant/20 dark:border-zinc-800/60">
+              <div className="py-2.5 px-3 rounded-lg bg-surface-container-low text-center text-on-surface-variant font-sans text-label-sm border border-outline-variant">
                 No expenses recorded for this period
               </div>
             )}
@@ -383,10 +383,10 @@ export function AllowanceHeroCard({
           <button
             type="button"
             onClick={onEditAllowance}
-            className="w-full flex items-center justify-center gap-space-xs py-2 px-space-md rounded-lg bg-surface-container-low hover:bg-surface-container dark:bg-zinc-800/50 dark:hover:bg-zinc-800 border border-outline-variant/40 dark:border-zinc-700/60 text-on-surface dark:text-zinc-200 font-label-md text-label-md font-medium transition-colors cursor-pointer"
+            className="w-full flex items-center justify-center gap-space-xs py-2 px-space-md rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface font-sans text-label-md font-medium transition-colors cursor-pointer"
           >
             <span>View Details</span>
-            <span className="material-symbols-outlined text-[16px] text-outline dark:text-zinc-400">
+            <span className="material-symbols-outlined text-[16px] text-outline">
               arrow_forward
             </span>
           </button>
@@ -395,86 +395,94 @@ export function AllowanceHeroCard({
         {/* Right 1/3 Column: Stacked Metric Tiles */}
         <div className="lg:col-span-1 flex flex-col justify-between gap-space-md h-full">
           {/* Tile 1: Today's Spending */}
-          <div className="flex-1 bg-surface-container-lowest dark:bg-zinc-900/50 rounded-xl p-space-md shadow-sm flex flex-col justify-between border border-outline-variant/30 dark:border-zinc-800/60">
+          <div className="flex-1 bg-surface-container-lowest rounded-2xl p-space-md flex flex-col justify-between border border-outline-variant">
             <div className="flex items-center justify-between pb-space-xs">
-              <span className="font-label-md text-label-md text-outline dark:text-zinc-400 uppercase tracking-wider">
+              <span className="font-sans text-label-md text-on-surface-variant uppercase tracking-wider">
                 Today&apos;s Spending
               </span>
-              <span className="material-symbols-outlined text-outline dark:text-zinc-400 text-[18px]">
+              <span className="material-symbols-outlined text-outline text-[18px]">
                 wb_sunny
               </span>
             </div>
             <div className="flex flex-col gap-0.5">
               <div className="flex items-center gap-space-sm">
-                <span className="font-headline-lg text-headline-lg text-on-surface dark:text-zinc-100 font-semibold">
+                <span className="font-mono tabular-nums text-headline-lg text-on-surface font-semibold">
                   {currencySymbol}
                   {formatCurrency(todaySpent)}
                 </span>
                 <span
-                  className={`px-2 py-0.5 rounded font-label-sm text-label-sm font-medium ${
+                  className={`px-2 py-0.5 rounded font-mono text-label-sm font-medium ${
                     isTodayOverTarget
-                      ? 'bg-error-container text-on-error-container dark:bg-rose-950/40 dark:text-rose-400'
-                      : 'bg-secondary-container text-on-secondary-container dark:bg-emerald-950/40 dark:text-emerald-300'
+                      ? 'bg-error-container text-on-error-container'
+                      : 'bg-secondary-container text-on-secondary-container'
                   }`}
                 >
                   {isTodayOverTarget ? 'Limit reached' : 'Safe pace'}
                 </span>
               </div>
-              <span className="font-label-sm text-label-sm text-outline dark:text-zinc-400">
-                Target budget: ~{currencySymbol}
-                {formatCurrency(safeDailyBudget > 0 ? safeDailyBudget : 190.38)} / day
+              <span className="font-sans text-label-sm text-on-surface-variant">
+                Target budget: ~
+                <span className="font-mono tabular-nums">
+                  {currencySymbol}
+                  {formatCurrency(safeDailyBudget > 0 ? safeDailyBudget : 190.38)}
+                </span>{' '}
+                / day
               </span>
             </div>
           </div>
 
           {/* Tile 2: 7-Day Outlays */}
-          <div className="flex-1 bg-surface-container-lowest dark:bg-zinc-900/50 rounded-xl p-space-md shadow-sm flex flex-col justify-between border border-outline-variant/30 dark:border-zinc-800/60">
+          <div className="flex-1 bg-surface-container-lowest rounded-2xl p-space-md flex flex-col justify-between border border-outline-variant">
             <div className="flex items-center justify-between pb-space-xs">
-              <span className="font-label-md text-label-md text-outline dark:text-zinc-400 uppercase tracking-wider">
+              <span className="font-sans text-label-md text-on-surface-variant uppercase tracking-wider">
                 7-Day Outlays
               </span>
-              <span className="material-symbols-outlined text-outline dark:text-zinc-400 text-[18px]">
+              <span className="material-symbols-outlined text-outline text-[18px]">
                 monitoring
               </span>
             </div>
             <div className="flex flex-col gap-0.5">
               <div className="flex items-center gap-space-sm">
-                <span className="font-headline-lg text-headline-lg text-on-surface dark:text-zinc-100 font-semibold">
+                <span className="font-mono tabular-nums text-headline-lg text-on-surface font-semibold">
                   {currencySymbol}
                   {formatCurrency(weekSpent)}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-surface-container-high dark:bg-zinc-800 text-on-surface-variant dark:text-zinc-300 font-label-sm text-label-sm font-medium">
+                <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-mono tabular-nums text-label-sm font-medium">
                   {activeDaysCount === 1 ? '1 transaction' : `${activeDaysCount} active days`}
                 </span>
               </div>
-              <span className="font-label-sm text-label-sm text-outline dark:text-zinc-400">
-                Avg: {currencySymbol}
-                {formatCurrency(weekSpent / 7)} / day this week
+              <span className="font-sans text-label-sm text-on-surface-variant">
+                Avg:{' '}
+                <span className="font-mono tabular-nums">
+                  {currencySymbol}
+                  {formatCurrency(weekSpent / 7)}
+                </span>{' '}
+                / day this week
               </span>
             </div>
           </div>
 
           {/* Tile 3: Projects & Study Work */}
-          <div className="flex-1 bg-surface-container-lowest dark:bg-zinc-900/50 rounded-xl p-space-md shadow-sm flex flex-col justify-between border border-outline-variant/30 dark:border-zinc-800/60">
+          <div className="flex-1 bg-surface-container-lowest rounded-2xl p-space-md flex flex-col justify-between border border-outline-variant">
             <div className="flex items-center justify-between pb-space-xs">
-              <span className="font-label-md text-label-md text-outline dark:text-zinc-400 uppercase tracking-wider">
+              <span className="font-sans text-label-md text-on-surface-variant uppercase tracking-wider">
                 Projects &amp; Study Work
               </span>
-              <span className="material-symbols-outlined text-outline dark:text-zinc-400 text-[18px]">
+              <span className="material-symbols-outlined text-outline text-[18px]">
                 school
               </span>
             </div>
             <div className="flex flex-col gap-0.5">
               <div className="flex items-center gap-space-sm">
-                <span className="font-headline-lg text-headline-lg text-on-surface dark:text-zinc-100 font-semibold">
+                <span className="font-mono tabular-nums text-headline-lg text-on-surface font-semibold">
                   {currencySymbol}
                   {formatCurrency(projectSpendTotal)}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-surface-container dark:bg-zinc-800 text-outline dark:text-zinc-400 font-label-sm text-label-sm">
+                <span className="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-mono text-label-sm">
                   {projectSpendTotal > 0 ? 'Active budget' : 'Idle buffer'}
                 </span>
               </div>
-              <span className="font-label-sm text-label-sm text-outline dark:text-zinc-400">
+              <span className="font-sans text-label-sm text-on-surface-variant">
                 Dedicated book &amp; print reserve
               </span>
             </div>

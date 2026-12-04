@@ -12,7 +12,6 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
-  Award,
   Trash2,
   Edit,
   ArrowRight,
@@ -27,6 +26,10 @@ interface AssignmentCardProps {
   timeZone?: string;
 }
 
+const LINING_NUMS_STYLE: React.CSSProperties = {
+  fontVariantNumeric: 'lining-nums tabular-nums',
+};
+
 export function AssignmentCard({
   assignment,
   onStatusChange,
@@ -35,7 +38,10 @@ export function AssignmentCard({
   onDeleteClick,
   timeZone,
 }: AssignmentCardProps) {
-  const tz = timeZone || (typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : APP_TIMEZONE) || APP_TIMEZONE;
+  const tz =
+    timeZone ||
+    (typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : APP_TIMEZONE) ||
+    APP_TIMEZONE;
   const today = dueDateToCalendarDate(new Date().toISOString(), tz);
   const calendarDueDate = assignment.due_date ? dueDateToCalendarDate(assignment.due_date, tz) : null;
 
@@ -59,16 +65,17 @@ export function AssignmentCard({
       ? Math.round((assignment.marks_achieved / assignment.total_marks) * 100)
       : null;
 
-  // Card border styling
   const cardBorderClass = isPendingSubmission
-    ? 'border-amber-300 dark:border-amber-700/70 ring-1 ring-amber-200/60 dark:ring-amber-900/40 bg-white dark:bg-stone-900'
-    : 'border-[#EAE6DF] dark:border-stone-800 bg-white dark:bg-stone-900';
+    ? 'border-tertiary/55 ring-1 ring-tertiary/20 bg-surface-container-lowest'
+    : 'border-outline-variant bg-surface-container-lowest';
 
   return (
     <article
       data-subject={assignment.subject}
       data-priority={priority}
-      className={`rounded-xl p-5 border ${cardBorderClass} shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-150 flex flex-col justify-between gap-3 group`}
+      data-pending={isPendingSubmission ? 'true' : undefined}
+      data-purpose="assignment-card"
+      className={`rounded-xl p-5 border ${cardBorderClass} transition-colors duration-150 flex flex-col justify-between gap-3 group hover:border-outline`}
     >
       <div className="flex flex-col gap-2.5 min-w-0">
         {/* Top Header: Subject Badge & Status/Priority Tag & Action Icons */}
@@ -84,43 +91,45 @@ export function AssignmentCard({
           <div className="flex items-center gap-1.5 shrink-0">
             {/* Status / Priority Badges */}
             {isPendingSubmission ? (
-              <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800">
+              <span className="font-mono text-[10px] font-semibold bg-tertiary-container/60 text-on-tertiary-container border border-tertiary/30 px-2 py-0.5 rounded-md">
                 Action Needed
               </span>
             ) : isGraded && percentage !== null ? (
-              <div className="flex items-center space-x-1 px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono font-bold text-xs dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800">
+              <div
+                className="flex items-center space-x-1 px-2.5 py-0.5 rounded-md bg-secondary-container border border-secondary/25 text-on-secondary-container font-mono font-semibold text-xs"
+                style={LINING_NUMS_STYLE}
+              >
                 <span>
                   {assignment.marks_achieved}/{assignment.total_marks}
                 </span>
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400">
-                  ({percentage}%)
-                </span>
+                <span className="text-[10px] text-secondary">({percentage}%)</span>
               </div>
             ) : isSubmitted ? (
-              <span className="text-[10px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800">
+              <span className="font-mono text-[10px] font-medium bg-secondary-container text-on-secondary-container border border-secondary/25 px-2 py-0.5 rounded-md">
                 Awaiting Review
               </span>
             ) : priority === 'HIGH' ? (
-              <span className="text-[10px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800">
+              <span className="font-mono text-[10px] font-semibold bg-error-container text-on-error-container border border-error/30 px-2 py-0.5 rounded-md">
                 P1 High
               </span>
             ) : priority === 'MED' ? (
-              <span className="text-[10px] font-semibold text-stone-500 bg-stone-100 px-2 py-0.5 rounded dark:bg-stone-800 dark:text-stone-300">
+              <span className="font-mono text-[10px] font-semibold bg-surface-container text-on-surface-variant border border-outline-variant/60 px-2 py-0.5 rounded-md">
                 P2 Medium
               </span>
             ) : (
-              <span className="text-[10px] font-semibold text-stone-400 bg-stone-100 px-2 py-0.5 rounded dark:bg-stone-800 dark:text-stone-400">
+              <span className="font-mono text-[10px] font-semibold bg-surface-container text-outline border border-outline-variant/40 px-2 py-0.5 rounded-md">
                 P3 Low
               </span>
             )}
 
             {/* Quick Edit/Delete Hover Icons */}
-            <div className="flex items-center gap-0.5 opacity-60 group-hover:opacity-100 transition-opacity pl-1 border-l border-stone-200 dark:border-stone-800">
+            <div className="flex items-center gap-0.5 opacity-60 group-hover:opacity-100 transition-opacity pl-1 border-l border-outline-variant/40">
               <button
                 type="button"
                 onClick={() => onEditClick(assignment)}
                 title="Edit assignment"
-                className="p-1 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 transition-colors cursor-pointer"
+                aria-label={`Edit ${assignment.title}`}
+                className="p-1 text-outline hover:text-on-surface transition-colors cursor-pointer"
               >
                 <Edit size={12} />
               </button>
@@ -128,7 +137,8 @@ export function AssignmentCard({
                 type="button"
                 onClick={() => onDeleteClick(assignment.id)}
                 title="Delete assignment"
-                className="p-1 text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+                aria-label={`Delete ${assignment.title}`}
+                className="p-1 text-outline hover:text-error transition-colors cursor-pointer"
               >
                 <Trash2 size={12} />
               </button>
@@ -137,25 +147,26 @@ export function AssignmentCard({
         </div>
 
         {/* Title */}
-        <h3 className="text-sm font-bold text-[#1A1A1A] dark:text-stone-100 leading-snug line-clamp-2">
+        <h3 className="font-sans text-sm font-semibold text-on-surface leading-snug line-clamp-2">
           {assignment.title}
         </h3>
 
         {/* Project Tag */}
         {assignment.project && (
-          <span className="text-[11px] font-mono text-stone-500 dark:text-stone-400 truncate">
+          <span className="text-[11px] font-mono text-on-surface-variant truncate">
             #{assignment.project.slug} • {assignment.project.title}
           </span>
         )}
 
         {/* Submission Pending Inline Action Box */}
         {isPendingSubmission && (
-          <div className="mt-2.5 p-3 bg-amber-50/70 dark:bg-amber-950/30 rounded-xl border border-amber-200/60 dark:border-amber-800/60 flex items-center justify-between gap-3 flex-wrap">
+          <div className="mt-1 p-3 bg-tertiary-container/30 rounded-xl border border-tertiary/30 flex items-center justify-between gap-3 flex-wrap">
             <span
-              className="text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-1.5"
+              className="font-mono text-xs font-semibold text-on-tertiary-container flex items-center gap-1.5"
+              style={LINING_NUMS_STYLE}
               suppressHydrationWarning
             >
-              <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+              <Clock className="w-3.5 h-3.5 text-on-tertiary-container" />
               {calendarDueDate ? (
                 isDueToday ? (
                   'Due Tonight 11:59 PM'
@@ -171,21 +182,22 @@ export function AssignmentCard({
             <button
               type="button"
               onClick={() => onStatusChange(assignment.id, 'submitted')}
-              className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-medium rounded-lg text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 bg-primary hover:opacity-90 text-on-primary font-sans font-medium rounded-lg text-xs transition-opacity flex items-center gap-1.5 cursor-pointer"
             >
               <span>Turn In</span>
-              <ArrowRight className="w-3 h-3 text-white" />
+              <ArrowRight className="w-3 h-3" />
             </button>
           </div>
         )}
       </div>
 
       {/* Card Footer / Contextual Metadata & Actions */}
-      <div className="mt-2 pt-3 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between text-xs text-stone-500 flex-wrap gap-2">
+      <div className="mt-1 pt-3 border-t border-outline-variant/40 flex items-center justify-between text-xs text-on-surface-variant flex-wrap gap-2">
         {isSubmitted ? (
           <>
             <span
-              className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium"
+              className="inline-flex items-center gap-1.5 font-mono text-secondary font-medium"
+              style={LINING_NUMS_STYLE}
               suppressHydrationWarning
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -196,14 +208,14 @@ export function AssignmentCard({
             <button
               type="button"
               onClick={() => onGradeClick(assignment)}
-              className="text-xs font-medium text-stone-600 hover:text-[#1A1A1A] dark:text-stone-300 dark:hover:text-white underline cursor-pointer"
+              className="font-sans text-xs font-medium text-on-surface-variant hover:text-on-surface underline cursor-pointer"
             >
               Grade
             </button>
           </>
         ) : isGraded ? (
           <>
-            <span suppressHydrationWarning>
+            <span className="font-mono" style={LINING_NUMS_STYLE} suppressHydrationWarning>
               {calendarDueDate
                 ? `${formatCalendarDate(calendarDueDate, 'short')} evaluation`
                 : 'Evaluated'}
@@ -211,7 +223,7 @@ export function AssignmentCard({
             <button
               type="button"
               onClick={() => onGradeClick(assignment)}
-              className="text-xs font-medium text-stone-600 hover:text-[#1A1A1A] dark:text-stone-300 dark:hover:text-white underline cursor-pointer"
+              className="font-sans text-xs font-medium text-on-surface-variant hover:text-on-surface underline cursor-pointer"
             >
               Edit Grade
             </button>
@@ -219,18 +231,19 @@ export function AssignmentCard({
         ) : (
           <>
             <div
-              className="flex items-center space-x-1.5 text-stone-500 dark:text-stone-400"
+              className="flex items-center space-x-1.5 text-on-surface-variant"
               suppressHydrationWarning
             >
-              <Calendar className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+              <Calendar className="w-3.5 h-3.5 text-outline shrink-0" />
               <span
-                className={
+                style={LINING_NUMS_STYLE}
+                className={`font-mono ${
                   isOverdue
-                    ? 'text-rose-600 dark:text-rose-400 font-medium'
+                    ? 'text-error font-medium'
                     : isDueToday
-                    ? 'text-amber-600 dark:text-amber-400 font-medium'
-                    : ''
-                }
+                    ? 'text-on-tertiary-container font-medium'
+                    : 'text-on-surface-variant'
+                }`}
               >
                 {calendarDueDate
                   ? formatCalendarDate(calendarDueDate, 'short')
@@ -241,11 +254,12 @@ export function AssignmentCard({
             </div>
 
             <select
+              aria-label={`Status for ${assignment.title}`}
               value={assignment.status}
               onChange={(e) =>
                 onStatusChange(assignment.id, e.target.value as AssignmentStatus)
               }
-              className="text-[11px] font-medium px-2 py-0.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300 cursor-pointer focus:outline-none"
+              className="font-mono text-[11px] font-medium px-2 py-0.5 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface cursor-pointer focus:outline-none focus:border-secondary"
             >
               <option value="not_started">Not Started</option>
               <option value="in_progress">In Progress</option>

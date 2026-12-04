@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Check, Clock, CheckCircle2, Play, Maximize2, Lightbulb } from 'lucide-react';
+import { Check, Play, Maximize2, Plus } from 'lucide-react';
 import type { FocusInsight } from '@/lib/daily-loop/types';
 import type { ActiveTimerSnapshot } from './daytime-state';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -33,9 +33,6 @@ const LINING_NUMS_STYLE: React.CSSProperties = {
 export function MorningState({
   tasks,
   selectedTaskId,
-  deadlines48hCount,
-  pendingHabitsCount,
-  focusInsight,
   activeTimer = null,
   onSelectTask,
   onToggleTask,
@@ -49,7 +46,10 @@ export function MorningState({
     incompleteTasks[0] ||
     null;
 
-  const displayTasks = tasks.slice(0, 4);
+  const remainingTasks = topPriorityTask
+    ? tasks.filter((t) => t.id !== topPriorityTask.id)
+    : tasks;
+  const displayTasks = remainingTasks;
   const isTimerLive =
     activeTimer !== null &&
     (activeTimer.status === 'running' ||
@@ -57,25 +57,19 @@ export function MorningState({
       activeTimer.status === 'break');
 
   return (
-    <div className="flex-1 flex flex-col justify-between gap-4">
-      <div className="flex flex-col gap-4">
-        {/* Top Priority Panel */}
-        <div className="rounded-xl border border-outline-variant/40 bg-surface-container-low p-4">
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-tertiary-container">
-              Top Priority
-            </span>
-            <span className="font-sans text-body-sm text-on-surface-variant">
-              Ready for today?
-            </span>
-          </div>
-
-          <p className="font-sans text-headline-sm font-semibold text-on-surface tracking-tight mb-3 leading-snug">
+    <div className="flex flex-1 flex-col justify-between gap-3">
+      <div className="flex flex-col gap-3">
+        {/* Featured Morning Task Panel */}
+        <div
+          className="shrink-0 rounded-[12px] border p-4 flex flex-col items-start gap-3"
+          data-purpose="today-featured-block"
+        >
+          <p className="font-sans text-[14px] leading-5 font-medium text-on-surface">
             {topPriorityTask ? topPriorityTask.title : 'Set your top priority for today'}
           </p>
 
           {isTimerLive ? (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-0.5">
+            <div className="flex w-full flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="flex items-center gap-2">
                 <span className="relative flex h-2 w-2 shrink-0">
                   {activeTimer.status === 'running' && (
@@ -87,7 +81,7 @@ export function MorningState({
                         ? 'bg-on-tertiary-container'
                         : activeTimer.status === 'break'
                         ? 'bg-secondary/60'
-                        : 'bg-secondary'
+                        : 'bg-primary'
                     }`}
                   />
                 </span>
@@ -98,7 +92,7 @@ export function MorningState({
                     ? 'Break · '
                     : 'Session in progress · '}
                   <strong
-                    className="font-mono font-semibold text-secondary"
+                    className="font-mono font-semibold text-primary"
                     style={LINING_NUMS_STYLE}
                   >
                     {activeTimer.remainingFormatted}
@@ -110,143 +104,86 @@ export function MorningState({
               <button
                 type="button"
                 onClick={onOpenFocusView}
-                className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-3 font-sans text-body-sm font-medium text-on-surface transition-colors hover:bg-surface-container cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+                className="inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-3 font-sans text-[12px] font-medium text-on-surface transition-colors hover:bg-background cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
               >
                 <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Open focus view</span>
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={topPriorityTask ? onStartDay : onAddTask}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-primary px-4 font-sans text-body-sm font-medium text-on-primary shadow-xs transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-              >
-                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                <span>{topPriorityTask ? 'Start my day' : 'Add top priority'}</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={topPriorityTask ? onStartDay : onAddTask}
+              data-purpose="today-start-focus-btn"
+              className="inline-flex h-8 items-center gap-2 rounded-full px-3 font-sans text-[12px] leading-4 font-medium transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+            >
+              <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+              <span>{topPriorityTask ? 'Start my day' : 'Add top priority'}</span>
+            </button>
           )}
         </div>
 
-        {/* Context Pills */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant/40 bg-surface-container-low px-2.5 py-1 text-on-surface">
-            <Clock className="h-3.5 w-3.5 shrink-0 text-error" aria-hidden="true" />
-            <span className="font-mono text-label-sm" style={LINING_NUMS_STYLE}>
-              {deadlines48hCount} {deadlines48hCount === 1 ? 'deadline' : 'deadlines'} in 48h
-            </span>
+        {/* Task Rows */}
+        {tasks.length === 0 ? (
+          <EmptyState compact={true} title="No tasks scheduled for today yet." />
+        ) : displayTasks.length === 0 ? (
+          <div className="rounded-[12px] border border-outline-variant bg-background px-4 py-2.5 text-center font-sans text-body-xs dash-text-muted">
+            No other tasks scheduled for today.
           </div>
-
-          <div className="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant/40 bg-surface-container-low px-2.5 py-1 text-on-surface">
-            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-secondary" aria-hidden="true" />
-            <span className="font-mono text-label-sm" style={LINING_NUMS_STYLE}>
-              {pendingHabitsCount} {pendingHabitsCount === 1 ? 'habit' : 'habits'} pending
-            </span>
-          </div>
-        </div>
-
-        {/* Today's Plan Task List */}
-        <div>
-          <div className="flex items-center justify-between mb-2">
-            <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
-              Today&apos;s plan
-            </span>
-            <div className="flex items-center gap-2">
-              <span
-                className="font-mono text-label-sm text-outline"
-                style={LINING_NUMS_STYLE}
+        ) : (
+          <div
+            className="flex flex-col gap-2"
+            data-purpose="today-morning-plan-list"
+          >
+            {displayTasks.map((task) => (
+              <div
+                key={task.id}
+                data-purpose="today-task-row"
+                className="flex min-h-[44px] items-center gap-3 rounded-[12px] border px-4 py-2.5 transition-opacity hover:opacity-95"
               >
-                {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'} scheduled
-              </span>
-              <button
-                type="button"
-                onClick={onAddTask}
-                className="font-mono text-label-sm font-medium text-secondary hover:underline cursor-pointer"
-              >
-                + Add
-              </button>
-            </div>
-          </div>
-
-          {displayTasks.length === 0 ? (
-            <EmptyState
-              compact={true}
-              title="No tasks scheduled for today yet."
-              action={
                 <button
                   type="button"
-                  onClick={onAddTask}
-                  className="font-mono text-label-sm font-medium text-secondary hover:underline cursor-pointer"
+                  onClick={() => onToggleTask(task.id)}
+                  aria-label={`Mark ${task.title} as ${task.is_completed ? 'incomplete' : 'complete'}`}
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
+                    task.is_completed
+                      ? 'bg-primary text-on-primary'
+                      : 'border border-outline-variant bg-surface-container-lowest text-transparent hover:border-primary'
+                  }`}
                 >
-                  Add your first task
+                  {task.is_completed ? (
+                    <Check className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" />
+                  ) : null}
                 </button>
-              }
-            />
-          ) : (
-            <div className="space-y-1.5">
-              {displayTasks.map((task) => {
-                const isSelected = topPriorityTask?.id === task.id;
-                return (
-                  <div
-                    key={task.id}
-                    onClick={() => onSelectTask(task.id)}
-                    className={`flex items-center justify-between gap-2.5 rounded-xl border p-2.5 transition-colors cursor-pointer ${
-                      isSelected && !task.is_completed
-                        ? 'border-secondary/35 bg-secondary/10'
-                        : 'border-outline-variant/40 bg-surface-container-low/70 hover:bg-surface-container-low'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onToggleTask(task.id);
-                        }}
-                        aria-label={`Mark ${task.title} as ${task.is_completed ? 'incomplete' : 'complete'}`}
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
-                          task.is_completed
-                            ? 'bg-secondary text-on-secondary'
-                            : isSelected
-                            ? 'bg-secondary/15 text-secondary'
-                            : 'border border-outline-variant text-transparent hover:border-secondary'
-                        }`}
-                      >
-                        {task.is_completed ? (
-                          <Check className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
-                        ) : isSelected ? (
-                          <Play className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
-                        ) : null}
-                      </button>
-                      <p
-                        className={`truncate font-sans text-body-sm ${
-                          task.is_completed
-                            ? 'text-outline line-through'
-                            : isSelected
-                            ? 'font-semibold text-on-surface'
-                            : 'font-medium text-on-surface'
-                        }`}
-                      >
-                        {task.title}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+                <button
+                  type="button"
+                  onClick={() => onSelectTask(task.id)}
+                  className={`flex-1 min-w-0 text-left font-sans text-[14px] leading-5 break-words cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 rounded ${
+                    task.is_completed
+                      ? 'dash-text-muted line-through'
+                      : 'font-medium text-on-surface'
+                  }`}
+                >
+                  {task.title}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Insight Footer (only shown when >= 14 days of focus data exist) */}
-      {focusInsight.hasEnoughData && focusInsight.insightText && (
-        <div className="flex shrink-0 items-center gap-2 border-t border-outline-variant/30 pt-3 text-on-surface-variant">
-          <Lightbulb className="h-4 w-4 shrink-0 text-on-tertiary-container" aria-hidden="true" />
-          <span className="font-sans text-body-sm">{focusInsight.insightText}</span>
-        </div>
-      )}
+      {/* Bottom-right Add Task Pill CTA */}
+      <div className="flex shrink-0 items-center justify-end pt-1">
+        <button
+          type="button"
+          onClick={onAddTask}
+          data-purpose="today-add-task-btn"
+          className="inline-flex items-center justify-center gap-1 rounded-full px-4 py-2 font-sans text-[12px] leading-4 font-medium transition-opacity hover:opacity-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+        >
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Add task</span>
+        </button>
+      </div>
     </div>
   );
 }

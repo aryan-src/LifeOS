@@ -2,171 +2,231 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Wallet, PiggyBank, Gauge } from 'lucide-react';
 import type { ExpensesDerivedSummary } from '@/lib/finances/derived';
 import { formatCurrency } from '@/lib/utils/format';
-import { Card } from '@/components/ui/card';
-import { StatCard } from '@/components/ui/stat-card';
 
 interface ExpensesSummaryRowProps {
   summary: ExpensesDerivedSummary;
   currencySymbol: string;
+  overviewTitle?: string;
 }
 
-const LINING_NUMS_STYLE: React.CSSProperties = {
-  fontVariantNumeric: 'lining-nums tabular-nums',
+const TABULAR_NUMS_STYLE: React.CSSProperties = {
+  fontVariantNumeric: 'tabular-nums',
 };
 
 export function ExpensesSummaryRow({
   summary,
   currencySymbol,
+  overviewTitle = 'Monthly Summary',
 }: ExpensesSummaryRowProps) {
-  const fillClass =
+  const hasLimit = summary.monthlyLimit > 0;
+
+  const statusToneClass =
+    summary.barTone === 'error'
+      ? 'fin-status-red'
+      : summary.barTone === 'tertiary'
+      ? 'fin-status-peach'
+      : 'fin-status-teal';
+
+  const dotToneClass =
+    summary.barTone === 'error'
+      ? 'fin-dot-red'
+      : summary.barTone === 'tertiary'
+      ? 'fin-dot-morning'
+      : 'fin-dot-brand';
+
+  const fillToneClass =
     summary.barTone === 'error'
       ? 'bg-error'
       : summary.barTone === 'tertiary'
       ? 'bg-on-tertiary-container'
-      : 'bg-secondary';
+      : 'fin-fill-primary';
+
+  const paceBadgeLabel =
+    summary.barTone === 'error'
+      ? 'Over limit'
+      : summary.barTone === 'tertiary'
+      ? 'Watch pace'
+      : 'Good';
 
   return (
-    <div className="space-y-4" data-purpose="expenses-summary-section">
-      {/* 3 Metric Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <StatCard
-          label="Spent"
-          value={`${currencySymbol}${formatCurrency(summary.totalSpent)}`}
-          badge={{
-            text: `${summary.percentUtilized}% utilized`,
-            tone: summary.barTone,
-          }}
-          icon={<Wallet className="h-4 w-4" />}
-          sublabel={
-            <span className="font-mono text-label-sm" style={LINING_NUMS_STYLE}>
-              Limit: {currencySymbol}
-              {formatCurrency(summary.monthlyLimit)}
-            </span>
-          }
-        />
-
-        <StatCard
-          label="Left"
-          value={`${currencySymbol}${formatCurrency(summary.remainingBalance)}`}
-          badge={{
-            text: `${summary.daysLeft} ${summary.daysLeft === 1 ? 'day' : 'days'} left`,
-            tone: 'secondary',
-          }}
-          icon={<PiggyBank className="h-4 w-4 text-secondary" />}
-          sublabel="Remaining this month"
-        />
-
-        <StatCard
-          label="Safe pace"
-          value={`${currencySymbol}${summary.safeDailyPace.toLocaleString('en-IN')}`}
-          unit="/day"
-          icon={<Gauge className="h-4 w-4 text-on-tertiary-container" />}
-          sublabel={
-            <span className="font-mono text-label-sm" style={LINING_NUMS_STYLE}>
-              {currencySymbol}
-              {Math.round(summary.remainingBalance).toLocaleString('en-IN')} ÷ {summary.daysLeft}d
-            </span>
-          }
-        />
+    <article
+      className="h-full border rounded-2xl shadow-sm flex flex-col overflow-hidden"
+      data-purpose="expenses-summary-section"
+    >
+      {/* Forest Green Card Header */}
+      <div
+        data-purpose="expenses-forest-header"
+        className="px-4 py-2 flex items-center justify-between gap-2 shrink-0"
+      >
+        <h2 className="font-sans text-[15px] leading-5 tracking-[-0.1px] font-semibold">
+          {overviewTitle}
+        </h2>
       </div>
 
-      {/* Monthly Limit Progress Card with 75% Advisory Notch */}
-      {summary.monthlyLimit > 0 ? (
-        <Card padding="md" surface="lowest" className="space-y-4">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-2">
-              <h2 className="font-sans text-headline-sm font-semibold text-on-surface">
-                Monthly limit
-              </h2>
+      {hasLimit ? (
+        <div className="px-4 py-3 flex-1 flex flex-col justify-between gap-2.5">
+          {/* 1. SPENT */}
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] leading-4 text-on-surface-variant uppercase tracking-wide font-medium">
+                SPENT
+              </span>
               <span
-                className="font-mono text-label-sm text-on-surface-variant"
-                style={LINING_NUMS_STYLE}
+                data-purpose="expenses-summary-status"
+                className={`${statusToneClass} inline-flex items-center gap-1 font-mono text-[11px] leading-4 font-medium tabular-nums`}
+                style={TABULAR_NUMS_STYLE}
               >
-                {currencySymbol}
-                {formatCurrency(summary.monthlyLimit)} total
+                <span className={`w-1.5 h-1.5 rounded-full ${dotToneClass}`} aria-hidden="true" />
+                <span>{`${summary.percentUtilized}% used`}</span>
               </span>
             </div>
 
-            <div
-              className="flex flex-wrap items-center gap-4 font-mono text-label-sm text-on-surface-variant"
-              style={LINING_NUMS_STYLE}
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <span className={`h-2.5 w-2.5 rounded-full ${fillClass}`} aria-hidden="true" />
-                Spent ({currencySymbol}
-                {formatCurrency(summary.totalSpent)})
+            <div className="flex flex-wrap items-baseline gap-1">
+              <span
+                className="font-mono text-[18px] leading-6 tracking-[-0.3px] font-bold text-on-surface tabular-nums"
+                style={TABULAR_NUMS_STYLE}
+              >
+                {`${currencySymbol}${formatCurrency(summary.totalSpent)}`}
               </span>
-              <span className="inline-flex items-center gap-1.5">
+              <span
+                className="font-mono text-[11px] leading-4 text-on-surface-variant tabular-nums"
+                style={TABULAR_NUMS_STYLE}
+              >
+                {`/ ${currencySymbol}${formatCurrency(summary.monthlyLimit)}`}
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-1 pt-0.5">
+              <div className="relative w-full h-4">
                 <span
-                  className="h-2.5 w-2.5 rounded-full bg-surface-container-highest"
-                  aria-hidden="true"
-                />
-                Left ({currencySymbol}
-                {formatCurrency(summary.remainingBalance)})
-              </span>
-            </div>
-          </div>
-
-          <div className="relative pt-5">
-            <div
-              role="progressbar"
-              aria-label="Monthly budget utilized"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(summary.percentUtilized)}
-              className="relative h-3 w-full rounded-full bg-surface-container"
-            >
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${fillClass}`}
-                style={{ width: `${Math.min(100, summary.percentUtilized)}%` }}
-              />
-              <div
-                className="absolute -bottom-1.5 -top-1.5 z-10 w-0.5 bg-on-tertiary-container"
-                style={{ left: '75%' }}
-                title="75% advisory threshold"
-              >
-                <span className="absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] font-semibold uppercase tracking-wider text-on-tertiary-container">
-                  75% Limit
+                  className="absolute bottom-0 -translate-x-1/2 font-mono text-[11px] leading-4 fin-text-peach uppercase font-medium tabular-nums"
+                  style={{ ...TABULAR_NUMS_STYLE, left: '75%' }}
+                >
+                  75%
                 </span>
               </div>
+              <div
+                role="progressbar"
+                aria-label="Monthly budget utilized"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(summary.percentUtilized)}
+                className="relative w-full h-1.5 fin-track-bg rounded-full overflow-visible"
+              >
+                <div
+                  className={`h-full rounded-full transition-all duration-300 ${fillToneClass}`}
+                  style={{ width: `${Math.min(100, summary.percentUtilized)}%` }}
+                />
+                <span
+                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-0.5 h-2.5 fin-dot-morning"
+                  style={{ left: '75%' }}
+                  aria-hidden="true"
+                />
+              </div>
             </div>
+          </div>
 
-            <div
-              className="mt-2.5 flex items-center justify-between font-mono text-label-sm text-on-surface-variant"
-              style={LINING_NUMS_STYLE}
-            >
-              <span>{currencySymbol}0</span>
-              <span className="font-semibold text-on-surface">
-                {summary.percentUtilized}% utilized
+          <hr className="border-t fin-hairline" />
+
+          {/* 2. LEFT */}
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] leading-4 text-on-surface-variant uppercase tracking-wide font-medium">
+                LEFT
               </span>
-              <span>
-                {currencySymbol}
-                {formatCurrency(summary.monthlyLimit)}
+              <span
+                data-purpose="expenses-summary-status"
+                className={`${
+                  summary.remainingBalance > 0 ? 'fin-status-teal' : 'fin-status-red'
+                } inline-flex items-center gap-1 font-mono text-[11px] leading-4 font-medium tabular-nums`}
+                style={TABULAR_NUMS_STYLE}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    summary.remainingBalance > 0 ? 'fin-dot-brand' : 'fin-dot-red'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>{`${summary.daysLeft} ${summary.daysLeft === 1 ? 'day' : 'days'} left`}</span>
+              </span>
+            </div>
+            <span
+              className={`font-mono text-[18px] leading-6 tracking-[-0.3px] font-bold tabular-nums ${
+                summary.remainingBalance > 0 ? 'fin-text-primary' : 'text-error'
+              }`}
+              style={TABULAR_NUMS_STYLE}
+            >
+              {`${currencySymbol}${formatCurrency(summary.remainingBalance)}`}
+            </span>
+          </div>
+
+          <hr className="border-t fin-hairline" />
+
+          {/* 3. DAILY LIMIT */}
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] leading-4 text-on-surface-variant uppercase tracking-wide font-medium">
+                DAILY LIMIT
+              </span>
+              <span
+                data-purpose="expenses-summary-status"
+                className={`${statusToneClass} inline-flex items-center gap-1 font-mono text-[11px] leading-4 font-medium`}
+                style={TABULAR_NUMS_STYLE}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${dotToneClass}`} aria-hidden="true" />
+                <span>{paceBadgeLabel}</span>
+              </span>
+            </div>
+            <div className="flex items-baseline gap-1">
+              <span
+                className="font-mono text-[18px] leading-6 tracking-[-0.3px] font-bold text-on-surface tabular-nums"
+                style={TABULAR_NUMS_STYLE}
+              >
+                {`${currencySymbol}${summary.safeDailyPace.toLocaleString('en-IN')}`}
+              </span>
+              <span className="font-sans text-[13px] leading-[18px] text-on-surface-variant">
+                / day
               </span>
             </div>
           </div>
-        </Card>
+        </div>
       ) : (
-        <Card padding="md" surface="lowest" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h2 className="font-sans text-headline-sm font-semibold text-on-surface">
-              No monthly limit set
-            </h2>
-            <p className="font-sans text-body-sm text-on-surface-variant">
-              Establish a monthly allowance or spending cap to activate safe daily pace telemetry.
-            </p>
+        <div className="px-4 py-3 flex-1 flex flex-col justify-between gap-3">
+          <div className="flex flex-col gap-1 py-1">
+            <span className="font-mono text-[11px] leading-4 text-on-surface-variant uppercase tracking-wide font-medium">
+              SPENT
+            </span>
+            <div
+              className="font-mono text-[18px] leading-6 font-bold text-on-surface tabular-nums"
+              style={TABULAR_NUMS_STYLE}
+            >
+              {`${currencySymbol}${formatCurrency(summary.totalSpent)}`}
+            </div>
           </div>
-          <Link
-            href="/settings"
-            className="inline-flex items-center justify-center shrink-0 rounded-xl bg-secondary px-4 py-2 font-sans text-body-sm font-medium text-on-secondary transition-opacity hover:opacity-95"
-          >
-            Set your monthly limit
-          </Link>
-        </Card>
+
+          <hr className="border-t fin-hairline" />
+
+          <div className="flex flex-1 flex-col justify-between gap-3 pt-1">
+            <div className="space-y-1">
+              <h3 className="font-sans text-[14px] leading-5 font-semibold text-on-surface">
+                No monthly limit set
+              </h3>
+              <p className="font-sans text-[13px] leading-[18px] text-on-surface-variant">
+                Establish a monthly allowance or spending cap to activate daily limit pace telemetry.
+              </p>
+            </div>
+            <Link
+              href="/settings"
+              data-purpose="finances-primary-btn"
+              className="inline-flex items-center justify-center rounded-full px-4 py-2 font-sans text-[12px] leading-4 font-medium hover:opacity-95 transition-opacity"
+            >
+              Set your monthly limit
+            </Link>
+          </div>
+        </div>
       )}
-    </div>
+    </article>
   );
 }

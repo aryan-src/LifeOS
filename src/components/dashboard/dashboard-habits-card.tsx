@@ -1,14 +1,12 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
-import { CheckCircle2, Plus } from 'lucide-react';
+import { Check, CheckCircle2 } from 'lucide-react';
 import type { HabitWithLog } from '@/lib/actions/habits';
 import type { WeekStripDay } from '@/lib/actions/daily-loop';
 import { formatStreakBadge } from '@/lib/daily-loop/business-logic';
-import { Card } from '@/components/ui/card';
 import { Pill } from '@/components/ui/pill';
-import { EmptyState } from '@/components/ui/empty-state';
+import { BottomCardShell, BottomInsetEmpty } from './bottom-card-shell';
 
 interface DashboardHabitsCardProps {
   habits: HabitWithLog[];
@@ -26,55 +24,28 @@ export function DashboardHabitsCard({
   onToggleHabitDay,
 }: DashboardHabitsCardProps) {
   return (
-    <Card
-      as="article"
-      padding="md"
-      surface="lowest"
-      className="flex flex-1 flex-col justify-start min-w-0"
-      data-purpose="habits-card"
+    <BottomCardShell
+      purpose="habits-card"
+      title="Habits"
+      icon={<CheckCircle2 className="h-4 w-4" />}
+      actionHref="/habits"
+      actionLabel="Add Habit"
     >
-      <div className="mb-3 flex items-center justify-between border-b border-outline-variant/30 pb-3">
-        <div className="flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4 text-secondary" aria-hidden="true" />
-          <h2 className="font-sans text-headline-sm font-semibold tracking-tight text-on-surface">
-            Habits
-          </h2>
-        </div>
-
-        <Link
-          href="/habits"
-          className="inline-flex items-center gap-1 font-mono text-label-sm font-medium text-on-surface-variant transition-colors hover:text-secondary"
-        >
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Add Habit</span>
-        </Link>
-      </div>
-
       {habits.length === 0 ? (
-        <EmptyState
-          compact={true}
-          icon={<CheckCircle2 className="h-5 w-5" />}
+        <BottomInsetEmpty
+          icon={<Check className="h-3.5 w-3.5" strokeWidth={2.5} />}
           title="No habits tracked yet."
           description="Create habits to build momentum."
-          action={
-            <Link
-              href="/habits"
-              className="font-mono text-label-sm font-medium text-secondary hover:underline"
-            >
-              Create first habit →
-            </Link>
-          }
+          ctaHref="/habits"
+          ctaLabel="Create first habit +"
         />
       ) : (
-        <div className="flex flex-col gap-2.5">
-          {habits.slice(0, 3).map((habit) => (
-            <div
-              key={habit.id}
-              className="rounded-xl border border-outline-variant/40 bg-surface-container-low/70 p-3"
-            >
+        <div className="flex flex-col justify-start divide-y divide-outline-variant/30">
+          {habits.map((habit) => (
+            <div key={habit.id} className="py-2 first:pt-0 last:pb-0">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="truncate font-sans text-body-sm font-medium text-on-surface">
+                  <span className="font-sans text-body-sm font-medium text-on-surface leading-snug break-words">
                     {habit.title}
                   </span>
                   <Pill tone="tertiary">
@@ -142,6 +113,6 @@ export function DashboardHabitsCard({
           ))}
         </div>
       )}
-    </Card>
+    </BottomCardShell>
   );
 }

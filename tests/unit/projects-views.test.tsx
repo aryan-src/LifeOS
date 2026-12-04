@@ -5,7 +5,10 @@ import { ProjectsViewClient } from '@/components/projects/projects-view-client';
 import { ProjectsBoardView } from '@/components/projects/views/projects-board-view';
 import { ProjectsListView } from '@/components/projects/views/projects-list-view';
 import { ProjectsTimelineView } from '@/components/projects/views/projects-timeline-view';
-import { getDaysRemaining } from '@/components/projects/project-helpers';
+import {
+  getDaysRemaining,
+  getBoardDeadlineBadge,
+} from '@/components/projects/project-helpers';
 import type { ProjectWithMetrics } from '@/lib/actions/projects';
 
 // Mock next/navigation
@@ -16,7 +19,7 @@ vi.mock('next/navigation', () => ({
     refresh: vi.fn(),
   }),
   useSearchParams: () => ({
-    get: (key: string) => null,
+    get: () => null,
   }),
 }));
 
@@ -73,7 +76,7 @@ const mockProjects: ProjectWithMetrics[] = [
     total_tasks: 0,
     completed_tasks: 0,
     completion_percentage: 0,
-    total_spend: 2500, // over budget
+    total_spend: 2500,
   },
   {
     id: 'proj-4',
@@ -96,11 +99,15 @@ const mockProjects: ProjectWithMetrics[] = [
 ];
 
 describe('Projects Module Multi-View Suite', () => {
-  describe('getDaysRemaining Utility', () => {
+  describe('getDaysRemaining & getBoardDeadlineBadge Utilities', () => {
     it('returns "No deadline" when target date is null', () => {
       const res = getDaysRemaining(null);
       expect(res.days).toBeNull();
       expect(res.label).toBe('No deadline');
+
+      const badge = getBoardDeadlineBadge(null);
+      expect(badge.label).toBe('No deadline');
+      expect(badge.pillClass).toBe('projects-badge-neutral');
     });
 
     it('handles future and overdue target dates correctly', () => {
@@ -111,44 +118,47 @@ describe('Projects Module Multi-View Suite', () => {
       const pastRes = getDaysRemaining('2000-01-01');
       expect(pastRes.days).toBeLessThan(0);
       expect(pastRes.label).toContain('Overdue');
+
+      const boardFuture = getBoardDeadlineBadge('2099-12-05');
+      expect(boardFuture.label).toContain('Due Dec 5');
+      expect(boardFuture.pillClass).toBe('projects-badge-teal');
+
+      const boardPast = getBoardDeadlineBadge('2000-01-01');
+      expect(boardPast.label).toContain('Overdue by');
+      expect(boardPast.pillClass).toBe('projects-badge-red');
     });
   });
 
   describe('ProjectsViewClient Orchestrator', () => {
-    it('renders Header, View Switcher tablist with Board, List, and Timeline tabs', () => {
+    it('renders header with Projects title and New Project pill CTA only', () => {
       const html = renderToString(
         <ProjectsViewClient initialProjects={mockProjects} initialView="board" />
       );
 
       expect(html).toContain('Projects');
-      expect(html).toContain('font-serif text-page-title');
-      expect(html).toContain('font-semibold');
-      expect(html).not.toContain('Milestones, roadmaps, task execution, and budget tracking.');
-      expect(html).toContain('Board View');
-      expect(html).toContain('List View');
-      expect(html).toContain('Timeline');
+      expect(html).toContain('data-purpose="projects-header"');
+      expect(html).toContain('data-purpose="projects-new-btn"');
       expect(html).toContain('New Project');
+      // Header no longer contains the segmented view switcher or old removed labels
+      expect(html).not.toContain('Active Workstreams');
+      expect(html).not.toContain('Overall Velocity');
+      expect(html).not.toContain('Completed / Q4');
+      expect(html).not.toContain('Stalled Items');
     });
 
-    it('renders KPI metrics correctly across the portfolio', () => {
+    it('renders top 4 KPI cards matching new labels and badges', () => {
       const html = renderToString(
         <ProjectsViewClient initialProjects={mockProjects} initialView="board" />
       );
 
-      // Active Workstreams: 1 (LifeOS)
-      expect(html).toContain('Active Workstreams');
-      expect(html).toContain('Across Domains');
-
-      // Overall Velocity: (0 + 50 + 0 + 100) / 4 = 37.5 -> 38%
-      expect(html).toContain('Overall Velocity');
+      expect(html).toContain('ACTIVE PROJECTS');
+      expect(html).toContain('In Progress');
+      expect(html).toContain('OVERALL PROGRESS');
       expect(html).toContain('38%');
-
-      // Completed / Q4: 1 (HTML Academy)
-      expect(html).toContain('Completed / Q4');
-      expect(html).toContain('Achieved');
-
-      // Stalled Items: 1 (SnapGuide)
-      expect(html).toContain('Stalled Items');
+      expect(html).toContain('Average done');
+      expect(html).toContain('COMPLETED');
+      expect(html).toContain('Finished');
+      expect(html).toContain('PAUSED PROJECTS');
       expect(html).toContain('On hold');
     });
 
@@ -157,26 +167,32 @@ describe('Projects Module Multi-View Suite', () => {
         <ProjectsViewClient initialProjects={[]} initialView="board" />
       );
 
-      // Should safely display 0% velocity and 0 counts without NaN
       expect(html).toContain('0%');
       expect(html).not.toContain('NaN');
     });
 
-    it('renders toolbar filter dropdowns and search input', () => {
+    it('renders filter bar with priority dropdown, search pill, and icon-only view switcher', () => {
       const html = renderToString(
         <ProjectsViewClient initialProjects={mockProjects} initialView="board" />
       );
 
-      expect(html).toContain('Filter:');
-      expect(html).toContain('All Statuses');
+      expect(html).toContain('data-purpose="projects-filter-bar"');
       expect(html).toContain('All Priorities');
-      expect(html).toContain('Search projects, tags, slugs...');
-      expect(html).toContain('4 projects displayed');
+      expect(html).toContain('Search projects, tags...');
+      expect(html).toContain('role="tablist"');
+      expect(html).toContain('aria-label="Project views"');
+      expect(html).toContain('aria-label="Board View"');
+      expect(html).toContain('aria-label="List View"');
+      expect(html).toContain('aria-label="Timeline"');
+
+      // Removed legacy filter controls
+      expect(html).not.toContain('All Statuses');
+      expect(html).not.toContain('projects displayed');
     });
   });
 
-  describe('ProjectsBoardView (Kanban)', () => {
-    it('renders 4 status columns: Backlog, Active, Paused, Completed', () => {
+  describe('ProjectsBoardView (Unified 4-Column Kanban)', () => {
+    it('renders unified Kanban header bar and 4 equal columns', () => {
       const html = renderToString(
         <ProjectsBoardView
           projects={mockProjects}
@@ -187,26 +203,31 @@ describe('Projects Module Multi-View Suite', () => {
         />
       );
 
+      expect(html).toContain('data-purpose="projects-kanban-board"');
+      expect(html).toContain('data-purpose="projects-kanban-header"');
+      expect(html).toContain('data-purpose="projects-kanban-body"');
+      expect(html).toContain('data-purpose="projects-kanban-column"');
       expect(html).toContain('Backlog');
       expect(html).toContain('Active');
       expect(html).toContain('Paused');
       expect(html).toContain('Completed');
 
-      // Card items
+      // Project cards & simplified metadata
       expect(html).toContain('HandTracker');
       expect(html).toContain('LifeOS');
       expect(html).toContain('SnapGuide');
       expect(html).toContain('HTML Academy');
-
-      // Slugs
       expect(html).toContain('#handtracker');
       expect(html).toContain('#lifeos');
+      expect(html).toContain('50%');
+      expect(html).toContain('P2');
+      expect(html).toContain('P3');
     });
 
-    it('renders progress bar, budget burn rate, and target countdowns', () => {
+    it('renders dashed empty state with Add project button when a column has no cards', () => {
       const html = renderToString(
         <ProjectsBoardView
-          projects={mockProjects}
+          projects={[mockProjects[0]]}
           onStatusChange={vi.fn()}
           onDelete={vi.fn()}
           onEdit={vi.fn()}
@@ -214,11 +235,9 @@ describe('Projects Module Multi-View Suite', () => {
         />
       );
 
-      expect(html).toContain('1/2 tasks'); // LifeOS tasks
-      expect(html).toContain('50%'); // LifeOS completion
-      expect(html).toContain('₹1,200'); // Spend
-      expect(html).toContain('₹5,000'); // Budget
-      expect(html).toContain('Over budget'); // SnapGuide is over budget (2500 > 2000)
+      expect(html).toContain('data-purpose="projects-empty-column-card"');
+      expect(html).toContain('No cards yet');
+      expect(html).toContain('+ Add project');
     });
   });
 
@@ -234,7 +253,6 @@ describe('Projects Module Multi-View Suite', () => {
         />
       );
 
-      // Columns
       expect(html).toContain('Project &amp; Description');
       expect(html).toContain('Status');
       expect(html).toContain('Task Completion');
@@ -243,13 +261,10 @@ describe('Projects Module Multi-View Suite', () => {
       expect(html).toContain('Priority');
       expect(html).toContain('Actions');
 
-      // Status dropdowns
       expect(html).toContain('Backlog');
       expect(html).toContain('Active');
       expect(html).toContain('Paused');
       expect(html).toContain('Completed');
-
-      // Promote Note / Notes Link
       expect(html).toContain('href="/notes?project=proj-2"');
     });
 
@@ -281,16 +296,12 @@ describe('Projects Module Multi-View Suite', () => {
         />
       );
 
-      // Granularity
       expect(html).toContain('Months');
       expect(html).toContain('Weeks');
       expect(html).toContain('Days');
       expect(html).toContain('Today');
-
-      // Left column label
       expect(html).toContain('Projects &amp; Deliverables');
 
-      // Milestone bars
       expect(html).toContain('LifeOS');
       expect(html).toContain('HTML Academy');
       expect(html).toContain('SnapGuide');

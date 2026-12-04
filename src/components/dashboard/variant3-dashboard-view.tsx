@@ -11,8 +11,7 @@ import type { FinancialAnalytics } from '@/lib/actions/finances';
 import { toggleTask, type TaskWithProject } from '@/lib/actions/tasks';
 import type { DailyLoopDashboardData } from '@/lib/actions/daily-loop';
 import type { TodayMode } from '@/lib/daily-loop/types';
-import { StatsRow, buildDevMockDailyLoopData } from './stats-row/stats-row';
-import { StreakMilestonesModal } from './stats-row/streak-milestones-modal';
+import { StatsRow } from './stats-row/stats-row';
 import { TimezoneSync } from './timezone-sync';
 import { TodayCard } from './today-card/today-card';
 import type { TodayTaskItem } from './today-card/morning-state';
@@ -20,10 +19,10 @@ import type { FinishedTodayItem } from './today-card/evening-state';
 import { DashboardExpensesCard } from './dashboard-expenses-card';
 import { DashboardHabitsCard } from './dashboard-habits-card';
 import { DashboardRightColumn } from './dashboard-right-column';
-import { Pill } from '@/components/ui/pill';
-import { PageTitle } from '@/components/ui/page-title';
+import { PageHeader } from '@/components/ui/page-title';
 import { daysBetweenDateStrings } from '@/lib/daily-loop/business-logic';
 import { formatCalendarMetaFromDateString } from '@/lib/daily-loop/dashboard-derived';
+import './dashboard-viewport.css';
 
 interface Variant3DashboardProps {
   displayName?: string;
@@ -38,6 +37,7 @@ interface Variant3DashboardProps {
   financialAnalytics?: FinancialAnalytics | null;
   todayTasks?: TaskWithProject[];
   dailyLoopData?: DailyLoopDashboardData | null;
+  forcedTodayMode?: TodayMode | null;
   onOpenMilestones?: () => void;
 }
 
@@ -46,7 +46,6 @@ export function Variant3DashboardView({
   greetingTime = 'Good morning',
   dayName,
   dateFormatted,
-  weekNumber,
   initialHabits = [],
   initialProjects = [],
   initialNotes = [],
@@ -54,15 +53,14 @@ export function Variant3DashboardView({
   financialAnalytics = null,
   todayTasks = [],
   dailyLoopData = null,
-  onOpenMilestones,
+  forcedTodayMode = null,
 }: Variant3DashboardProps) {
-  const openQuickCapture = useUIStore((s) => s.openQuickCapture);
+  const openSmartInput = useUIStore((s) => s.openSmartInput);
 
   const fallbackTodayStr = dailyLoopData?.todayDateStr || new Date().toISOString().slice(0, 10);
   const derivedMeta = formatCalendarMetaFromDateString(fallbackTodayStr);
   const resolvedDayName = dayName || derivedMeta.dayName;
   const resolvedDateFormatted = dateFormatted || derivedMeta.dateFormatted;
-  const resolvedWeekNumber = weekNumber ?? derivedMeta.weekNumber;
   const currentMonth = resolvedDateFormatted.split(' ')[1] || derivedMeta.monthShort;
 
   const defaultDailyLoopData: DailyLoopDashboardData = {
@@ -126,27 +124,13 @@ export function Variant3DashboardView({
     todayExpenseAmount: 0,
   };
 
-  const isDev = process.env.NODE_ENV !== 'production';
-  const [isDevMockActive, setIsDevMockActive] = useState(false);
-  const [devForcedTodayMode, setDevForcedTodayMode] = useState<TodayMode | null>(null);
-  const [isMilestonesOpen, setIsMilestonesOpen] = useState(false);
-
   const effectiveDailyLoop = dailyLoopData || defaultDailyLoopData;
-  const activeTodayLoopData =
-    isDev && isDevMockActive
-      ? buildDevMockDailyLoopData(effectiveDailyLoop)
-      : effectiveDailyLoop;
 
   const setTimerTimezone = useFocusTimerStore((s) => s.setUserTimezone);
-  const setTimerDevMock = useFocusTimerStore((s) => s.setDevMockActive);
 
   useEffect(() => {
     setTimerTimezone(effectiveDailyLoop.userTimezone);
   }, [effectiveDailyLoop.userTimezone, setTimerTimezone]);
-
-  useEffect(() => {
-    setTimerDevMock(isDev && isDevMockActive);
-  }, [isDev, isDevMockActive, setTimerDevMock]);
 
   // Habits Matrix state
   const [localHabits, setLocalHabits] = useState(initialHabits);
@@ -210,20 +194,7 @@ export function Variant3DashboardView({
     );
   }, [todayTasks]);
 
-  const [mockTasks, setMockTasks] = useState<TodayTaskItem[]>([
-    { id: 'dev-mock-1', title: 'Revise OS Ch. 4 (Virtual Memory)', is_completed: false },
-    { id: 'dev-mock-2', title: 'Prepare Product Architecture RFC doc', is_completed: false },
-    { id: 'dev-mock-3', title: 'Review PRs & design tokens', is_completed: false },
-  ]);
-
   const handleToggleTask = async (taskId: string) => {
-    if (isDev && isDevMockActive && taskId.startsWith('dev-mock-')) {
-      setMockTasks((prev) =>
-        prev.map((t) => (t.id === taskId ? { ...t, is_completed: !t.is_completed } : t))
-      );
-      return;
-    }
-
     const target = localTasks.find((t) => t.id === taskId);
     if (!target) return;
     const nextCompleted = !target.is_completed;
@@ -242,156 +213,135 @@ export function Variant3DashboardView({
     }
   };
 
-  const effectiveTodayTasks: TodayTaskItem[] =
-    isDev && isDevMockActive ? mockTasks : localTasks;
-
   const pendingAssignments = (initialAssignments || []).filter(
     (a) => a.status !== 'graded' && a.status !== 'submitted'
   );
 
-  const deadlines48hCount =
-    isDev && isDevMockActive
-      ? 2
-      : pendingAssignments.filter((a) => {
-          if (!a.due_date) return false;
-          const dueDay = a.due_date.slice(0, 10);
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDay)) return false;
-          const diffDays = daysBetweenDateStrings(effectiveDailyLoop.todayDateStr, dueDay);
-          return diffDays >= 0 && diffDays <= 2;
-        }).length;
+  const deadlines48hCount = pendingAssignments.filter((a) => {
+    if (!a.due_date) return false;
+    const dueDay = a.due_date.slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDay)) return false;
+    const diffDays = daysBetweenDateStrings(effectiveDailyLoop.todayDateStr, dueDay);
+    return diffDays >= 0 && diffDays <= 2;
+  }).length;
 
-  const pendingHabitsCount =
-    isDev && isDevMockActive
-      ? 3
-      : localHabits.filter((h) => !h.is_completed_today).length;
+  const pendingHabitsCount = localHabits.filter((h) => !h.is_completed_today).length;
 
-  const finishedTodayItems: FinishedTodayItem[] =
-    isDev && isDevMockActive
+  const finishedTodayItems: FinishedTodayItem[] = [
+    ...localTasks
+      .filter((t) => t.is_completed)
+      .map((t) => ({ id: `task-${t.id}`, title: t.title, meta: 'Task' })),
+    ...localHabits
+      .filter((h) => h.is_completed_today)
+      .map((h) => ({ id: `habit-${h.id}`, title: h.title, meta: 'Habit' })),
+    ...(effectiveDailyLoop.timeFocused.minutes > 0
       ? [
-          { id: 'mock-fin-1', title: 'Revise OS Ch. 4 (Virtual Memory)', meta: '2h 10m' },
-          { id: 'mock-fin-2', title: 'Morning Sunlight & Walk', meta: 'Habit' },
-          { id: 'mock-fin-3', title: 'Logged daily expenses', meta: '₹840' },
+          {
+            id: 'focus-today',
+            title: 'Focus session',
+            meta: effectiveDailyLoop.timeFocused.formattedTime,
+          },
         ]
-      : [
-          ...localTasks
-            .filter((t) => t.is_completed)
-            .map((t) => ({ id: `task-${t.id}`, title: t.title, meta: 'Task' })),
-          ...localHabits
-            .filter((h) => h.is_completed_today)
-            .map((h) => ({ id: `habit-${h.id}`, title: h.title, meta: 'Habit' })),
-          ...(effectiveDailyLoop.timeFocused.minutes > 0
-            ? [
-                {
-                  id: 'focus-today',
-                  title: 'Focus session',
-                  meta: effectiveDailyLoop.timeFocused.formattedTime,
-                },
-              ]
-            : []),
-          ...(effectiveDailyLoop.todayExpenseAmount > 0
-            ? [
-                {
-                  id: 'expense-today',
-                  title: 'Logged daily expenses',
-                  meta: `₹${Math.round(effectiveDailyLoop.todayExpenseAmount).toLocaleString('en-IN')}`,
-                },
-              ]
-            : []),
-        ];
+      : []),
+    ...(effectiveDailyLoop.todayExpenseAmount > 0
+      ? [
+          {
+            id: 'expense-today',
+            title: 'Logged daily expenses',
+            meta: `₹${Math.round(effectiveDailyLoop.todayExpenseAmount).toLocaleString('en-IN')}`,
+          },
+        ]
+      : []),
+  ];
 
   const firstName = displayName.split(' ')[0] || 'Student';
 
   return (
     <div
-      className="mx-auto flex min-h-[100dvh] w-full max-w-[1440px] flex-col justify-start font-sans antialiased"
+      className="mx-auto flex w-full max-w-[1440px] flex-col justify-start font-sans antialiased"
       data-purpose="dashboard-stage"
     >
       <div
-        className="flex w-full flex-1 flex-col bg-surface p-2.5 md:p-3.5 lg:p-4 transition-colors"
+        className="flex w-full flex-col px-4 py-4 sm:px-6 lg:py-4 lg:pb-8 transition-colors"
         data-purpose="dashboard-viewport-container"
       >
         <div
-          className="flex flex-1 flex-col gap-6 min-w-0 pb-0"
+          className="flex flex-col gap-4 min-w-0 pb-0"
           data-purpose="dashboard-workspace"
         >
-          {/* 1. Greeting & Real Date Header */}
-          <header className="flex w-full shrink-0 flex-col justify-between gap-2 border-b border-surface-container-high/60 pb-4 mb-2 sm:flex-row sm:items-baseline">
-            <PageTitle isDashboardGreeting>
-              {greetingTime}, {firstName}
-            </PageTitle>
-            <div className="font-mono text-label-sm text-on-surface-variant">
-              {resolvedDayName}, {resolvedDateFormatted}
-            </div>
-          </header>
+          {/* 1. Greeting & Real Date Header (dashboard-only: no bottom hairline) */}
+          <PageHeader
+            data-purpose="dashboard-greeting-header"
+            title={`${greetingTime}, ${firstName}`}
+            isDashboardGreeting
+            subtitle={`${resolvedDayName}, ${resolvedDateFormatted}`}
+            align="baseline"
+            className="!border-b-0 !pb-0 !mb-0 [&_h1]:!text-[26px] [&_h1]:!leading-[32px] lg:[&_h1]:!text-[34px] lg:[&_h1]:!leading-[42px] [&_h1]:!tracking-[-0.5px]"
+          />
 
           {/* Automatic Client Timezone Sync */}
           <TimezoneSync isTimezoneNull={effectiveDailyLoop.isTimezoneNull} />
 
-          {/* 2. Four Stitch Telemetry Stat Cards */}
-          <StatsRow
-            data={effectiveDailyLoop}
-            onOpenQuickCapture={openQuickCapture}
-            onOpenMilestones={onOpenMilestones ?? (() => setIsMilestonesOpen(true))}
-            isDevMockActive={isDevMockActive}
-            onToggleDevMock={() => setIsDevMockActive((prev) => !prev)}
-            devForcedTodayMode={devForcedTodayMode}
-            onChangeDevTodayMode={setDevForcedTodayMode}
-          />
-
-          {/* 3. Three-Column Editorial Workspace (4 / 5 / 3 grid distribution) */}
+          {/* 2. Upper Two-Column Grid: Left (Telemetry + Expenses) & Right (Today Card) */}
           <section
-            className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-h-0"
-            data-purpose="2x2-bento-matrix"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch"
+            data-purpose="dashboard-upper-grid"
           >
-            {/* Left Column: Expenses & Habits (4 cols) */}
-            <div className="lg:col-span-4 space-y-6 min-w-0">
-              <DashboardExpensesCard
-                financialAnalytics={financialAnalytics}
-                currentMonth={currentMonth}
-                onOpenQuickCapture={openQuickCapture}
+            {/* Left Column: Life Score + Time Focused, Daily Streak, Expenses */}
+            <div className="lg:col-span-4 flex flex-col gap-3 min-w-0">
+              <StatsRow
+                data={effectiveDailyLoop}
+                onOpenSmartInput={openSmartInput}
+                hideDevControls={true}
               />
-              <DashboardHabitsCard
-                habits={localHabits}
-                weekStrip={effectiveDailyLoop.weekStrip}
-                onToggleHabitDay={handleToggleHabitDay}
-              />
+              <div className="flex-1 flex flex-col min-w-0">
+                <DashboardExpensesCard
+                  financialAnalytics={financialAnalytics}
+                  currentMonth={currentMonth}
+                  onOpenSmartInput={openSmartInput}
+                  className="flex-1"
+                />
+              </div>
             </div>
 
-            {/* Center Column: Time-Aware Today Card (5 cols) */}
-            <div className="lg:col-span-5 space-y-6 min-w-0">
+            {/* Right Column: Time-Aware Today Card matching Left Column height and expanding smoothly */}
+            <div className="lg:col-span-8 flex flex-col min-w-0">
               <TodayCard
-                initialMode={activeTodayLoopData.todayMode}
-                userTimezone={activeTodayLoopData.userTimezone}
-                forcedMode={isDev ? devForcedTodayMode : null}
-                tasks={effectiveTodayTasks}
+                initialMode={effectiveDailyLoop.todayMode}
+                userTimezone={effectiveDailyLoop.userTimezone}
+                forcedMode={forcedTodayMode}
+                tasks={localTasks}
                 deadlines48hCount={deadlines48hCount}
                 pendingHabitsCount={pendingHabitsCount}
-                streakState={activeTodayLoopData.streakState}
-                focusInsight={activeTodayLoopData.focusInsight}
-                initialCheckIn={activeTodayLoopData.todayCheckIn}
+                streakState={effectiveDailyLoop.streakState}
+                focusInsight={effectiveDailyLoop.focusInsight}
+                initialCheckIn={effectiveDailyLoop.todayCheckIn}
                 finishedTodayItems={finishedTodayItems}
-                isDevMockActive={isDev && isDevMockActive}
                 onToggleTask={handleToggleTask}
-                onOpenQuickCapture={openQuickCapture}
+                onOpenSmartInput={openSmartInput}
               />
             </div>
+          </section>
 
-            {/* Right Column: Assignments, Projects & Ideas (3 cols) */}
+          {/* 3. Bottom Four Equal-Width, Equal-Height Cards: Habits, Assignments, Projects, Ideas */}
+          <section
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-stretch"
+            data-purpose="dashboard-bottom-band"
+          >
+            <DashboardHabitsCard
+              habits={localHabits}
+              weekStrip={effectiveDailyLoop.weekStrip}
+              onToggleHabitDay={handleToggleHabitDay}
+            />
             <DashboardRightColumn
               assignments={initialAssignments}
               projects={initialProjects}
               notes={initialNotes}
-              onOpenQuickCapture={openQuickCapture}
+              onOpenSmartInput={openSmartInput}
             />
           </section>
         </div>
       </div>
-
-      <StreakMilestonesModal
-        open={isMilestonesOpen}
-        onClose={() => setIsMilestonesOpen(false)}
-        streakState={activeTodayLoopData.streakState}
-      />
     </div>
   );
 }

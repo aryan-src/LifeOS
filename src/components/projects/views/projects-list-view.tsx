@@ -6,17 +6,14 @@ import type { ProjectWithMetrics } from '@/lib/actions/projects';
 import type { ProjectStatus } from '@/types/database.types';
 import { STATUS_CONFIG, PRIORITY_CONFIG, getDaysRemaining } from '../project-helpers';
 import { formatNumber } from '@/lib/utils/format';
+import { ProgressBar } from '@/components/ui/progress-bar';
 import {
   Edit3,
   Trash2,
   FileText,
   AlertTriangle,
-  CheckCircle2,
-  Calendar,
-  Clock,
   Plus,
   Inbox,
-  CheckSquare,
 } from 'lucide-react';
 
 interface ProjectsListViewProps {
@@ -34,22 +31,29 @@ export function ProjectsListView({
   onEdit,
   onNewProject,
 }: ProjectsListViewProps) {
+  const tabularNumsStyle: React.CSSProperties = {
+    fontVariantNumeric: 'lining-nums tabular-nums',
+  };
+
   if (projects.length === 0) {
     return (
-      <div className="w-full bg-white dark:bg-zinc-900 border border-stone-200/60 dark:border-zinc-800/80 rounded-2xl p-12 text-center flex flex-col items-center justify-center">
-        <div className="w-12 h-12 rounded-2xl bg-stone-100 dark:bg-zinc-800 flex items-center justify-center text-stone-400 dark:text-zinc-500 mb-3">
-          <Inbox className="w-6 h-6" />
+      <div
+        data-purpose="projects-empty-surface"
+        className="w-full bg-surface-container-lowest border border-outline-variant rounded-2xl p-12 text-center flex flex-col items-center justify-center"
+      >
+        <div className="w-12 h-12 rounded-2xl bg-surface-container flex items-center justify-center text-outline mb-3">
+          <Inbox className="w-6 h-6" aria-hidden="true" />
         </div>
-        <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-100">No projects found</h3>
-        <p className="text-xs text-stone-500 dark:text-zinc-400 mt-1 max-w-sm">
+        <h3 className="font-sans text-sm font-semibold text-on-surface">No projects found</h3>
+        <p className="font-sans text-xs text-on-surface-variant mt-1 max-w-sm">
           No projects match your current filters. Initiate a new project or adjust your search.
         </p>
         <button
           type="button"
           onClick={onNewProject}
-          className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#22332a] dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 transition shadow-xs"
+          className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-on-primary font-sans text-xs font-medium hover:opacity-90 transition-opacity shadow-xs cursor-pointer"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
           <span>New Project</span>
         </button>
       </div>
@@ -57,38 +61,41 @@ export function ProjectsListView({
   }
 
   return (
-    <div className="w-full bg-white dark:bg-zinc-900 border border-stone-200/60 dark:border-zinc-800/80 rounded-2xl shadow-xs overflow-hidden">
+    <div
+      data-purpose="projects-list-surface"
+      className="w-full bg-surface-container-lowest border border-outline-variant rounded-2xl overflow-hidden"
+    >
       <div className="overflow-x-auto custom-scrollbar">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="bg-stone-50/80 dark:bg-zinc-900/80 border-b border-stone-200/60 dark:border-zinc-800/80 text-stone-500 dark:text-zinc-400 font-mono text-[10px] uppercase tracking-wider">
-              <th className="py-3 px-3.5 font-semibold w-10 text-center" scope="col">
+            <tr className="bg-surface-container-low border-b border-outline-variant text-on-surface-variant font-sans text-[11px] font-semibold uppercase tracking-wider">
+              <th className="py-3 px-3.5 w-10 text-center font-mono" scope="col">
                 #
               </th>
-              <th className="py-3 px-4 font-semibold min-w-[260px]" scope="col">
+              <th className="py-3 px-4 min-w-[260px]" scope="col">
                 Project &amp; Description
               </th>
-              <th className="py-3 px-3 font-semibold min-w-[120px]" scope="col">
+              <th className="py-3 px-3 min-w-[120px]" scope="col">
                 Status
               </th>
-              <th className="py-3 px-3 font-semibold min-w-[150px]" scope="col">
+              <th className="py-3 px-3 min-w-[150px]" scope="col">
                 Task Completion
               </th>
-              <th className="py-3 px-3 font-semibold min-w-[140px]" scope="col">
+              <th className="py-3 px-3 min-w-[140px]" scope="col">
                 Budget Burn
               </th>
-              <th className="py-3 px-3 font-semibold min-w-[140px]" scope="col">
+              <th className="py-3 px-3 min-w-[140px]" scope="col">
                 Target Date
               </th>
-              <th className="py-3 px-3 font-semibold min-w-[100px]" scope="col">
+              <th className="py-3 px-3 min-w-[100px]" scope="col">
                 Priority
               </th>
-              <th className="py-3 px-4 font-semibold w-28 text-right" scope="col">
+              <th className="py-3 px-4 w-28 text-right" scope="col">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-stone-100 dark:divide-zinc-800/60">
+          <tbody className="divide-y divide-outline-variant/40">
             {projects.map((project, idx) => {
               const priority = PRIORITY_CONFIG[project.priority] || PRIORITY_CONFIG[2];
               const daysInfo = getDaysRemaining(project.target_date);
@@ -106,10 +113,13 @@ export function ProjectsListView({
               return (
                 <tr
                   key={project.id}
-                  className="hover:bg-stone-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+                  className="hover:bg-surface-container-low/60 transition-colors group"
                 >
                   {/* Row index */}
-                  <td className="py-3.5 px-3.5 text-center text-stone-400 dark:text-zinc-500 font-mono text-[11px]">
+                  <td
+                    className="py-3.5 px-3.5 text-center text-outline font-mono text-[11px]"
+                    style={tabularNumsStyle}
+                  >
                     {idx + 1}
                   </td>
 
@@ -117,17 +127,20 @@ export function ProjectsListView({
                   <td className="py-3.5 px-4">
                     <div className="flex flex-col">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-sm text-stone-900 dark:text-zinc-100 group-hover:text-black dark:group-hover:text-white transition-colors">
+                        <span className="font-sans font-semibold text-sm text-on-surface group-hover:text-secondary transition-colors">
                           {project.title}
                         </span>
                         {project.slug && (
-                          <span className="inline-block px-1.5 py-0.5 text-[10px] font-mono font-medium bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-400 rounded">
+                          <span
+                            className="inline-block px-1.5 py-0.5 text-[10px] font-mono font-medium bg-surface-container border border-outline-variant/50 text-on-surface-variant rounded"
+                            style={tabularNumsStyle}
+                          >
                             {`#${project.slug}`}
                           </span>
                         )}
                       </div>
                       {project.description && (
-                        <p className="text-stone-500 dark:text-zinc-400 text-xs mt-0.5 line-clamp-1 max-w-sm">
+                        <p className="font-sans text-on-surface-variant text-xs mt-0.5 line-clamp-1 max-w-sm">
                           {project.description}
                         </p>
                       )}
@@ -143,7 +156,7 @@ export function ProjectsListView({
                         onChange={(e) =>
                           onStatusChange(project.id, e.target.value as ProjectStatus)
                         }
-                        className={`text-xs font-medium rounded-full px-2.5 py-1 pr-6 cursor-pointer appearance-none transition-colors focus:outline-none focus:ring-1 focus:ring-stone-400 dark:focus:ring-zinc-600 ${
+                        className={`font-sans text-xs font-medium rounded-full px-2.5 py-1 pr-6 cursor-pointer appearance-none transition-colors focus:outline-none focus:ring-1 focus:ring-secondary ${
                           STATUS_CONFIG[project.status]?.badgeClass || ''
                         }`}
                       >
@@ -152,50 +165,51 @@ export function ProjectsListView({
                         <option value="paused">Paused</option>
                         <option value="completed">Completed</option>
                       </select>
-                      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-stone-500 dark:text-zinc-400">
-                        <span className="text-[10px]">▾</span>
+                      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-on-surface-variant">
+                        <span className="text-[10px]" aria-hidden="true">▾</span>
                       </div>
                     </div>
                   </td>
 
                   {/* Task Completion */}
                   <td className="py-3.5 px-3">
-                    <div className="flex flex-col gap-1 max-w-[140px]">
-                      <div className="flex items-center justify-between text-[11px] font-mono">
-                        <span className="text-stone-700 dark:text-zinc-300 font-semibold">
+                    <div className="flex flex-col gap-1.5 max-w-[140px]">
+                      <div className="flex items-center justify-between font-mono text-[11px]" style={tabularNumsStyle}>
+                        <span className="text-on-surface font-semibold">
                           {`${completionPct}%`}
                         </span>
-                        <span className="text-stone-400 dark:text-zinc-500 text-[10px]">
+                        <span className="text-outline text-[10px]">
                           {`${completedTasks}/${totalTasks} tasks`}
                         </span>
                       </div>
-                      <div className="w-full bg-stone-200/70 dark:bg-zinc-800 rounded-full h-1.5 overflow-hidden">
-                        <div
-                          className="bg-emerald-500 dark:bg-emerald-400 h-1.5 rounded-full transition-all duration-300"
-                          style={{ width: `${Math.min(completionPct, 100)}%` }}
-                        />
-                      </div>
+                      <ProgressBar
+                        value={completionPct}
+                        tone="secondary"
+                        size="sm"
+                        label={`${project.title} completion`}
+                      />
                     </div>
                   </td>
 
                   {/* Budget Burn */}
                   <td className="py-3.5 px-3">
-                    <div className="flex items-center gap-1.5 font-mono text-[11px]">
+                    <div className="flex items-center gap-1.5 text-[11px]">
                       {isOverBudget && (
-                        <AlertTriangle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                        <AlertTriangle className="w-3.5 h-3.5 text-error shrink-0" aria-hidden="true" />
                       )}
                       <div className="flex flex-col">
                         <span
-                          className={`font-semibold ${
+                          className={`font-mono font-semibold ${
                             isOverBudget
-                              ? 'text-rose-600 dark:text-rose-400'
-                              : 'text-stone-800 dark:text-zinc-200'
+                              ? 'text-error'
+                              : 'text-on-surface'
                           }`}
+                          style={tabularNumsStyle}
                         >
                           {`₹${formatNumber(spend)}`}
                         </span>
-                        <span className="text-[10px] text-stone-400 dark:text-zinc-500">
-                          {`of ₹${formatNumber(budget)} allocated`}
+                        <span className="font-sans text-[10px] text-outline">
+                          of <span className="font-mono" style={tabularNumsStyle}>{`₹${formatNumber(budget)}`}</span> allocated
                         </span>
                       </div>
                     </div>
@@ -204,11 +218,12 @@ export function ProjectsListView({
                   {/* Target Date */}
                   <td className="py-3.5 px-3">
                     <div className="flex flex-col gap-0.5">
-                      <span className="font-mono text-[11px] text-stone-700 dark:text-zinc-300">
+                      <span className="font-mono text-[11px] text-on-surface" style={tabularNumsStyle}>
                         {project.target_date || '—'}
                       </span>
                       <span
-                        className={`inline-block w-fit text-[10px] px-1.5 py-0.2 rounded font-mono ${daysInfo.badgeClass}`}
+                        className={`inline-block w-fit text-[10px] px-1.5 py-0.5 rounded font-mono ${daysInfo.badgeClass}`}
+                        style={tabularNumsStyle}
                       >
                         {daysInfo.label}
                       </span>
@@ -219,6 +234,7 @@ export function ProjectsListView({
                   <td className="py-3.5 px-3">
                     <span
                       className={`inline-block px-2 py-0.5 text-[11px] rounded-md font-mono ${priority.badgeClass}`}
+                      style={tabularNumsStyle}
                     >
                       {priority.label}
                     </span>
@@ -231,9 +247,10 @@ export function ProjectsListView({
                       <Link
                         href={`/notes?project=${project.id}`}
                         title="View project notes & sparks"
-                        className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 transition"
+                        aria-label={`View notes for ${project.title}`}
+                        className="p-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container transition-colors"
                       >
-                        <FileText className="w-3.5 h-3.5" />
+                        <FileText className="w-3.5 h-3.5" aria-hidden="true" />
                       </Link>
 
                       {/* Edit Modal */}
@@ -241,9 +258,10 @@ export function ProjectsListView({
                         type="button"
                         onClick={() => onEdit(project)}
                         title="Edit project"
-                        className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 transition"
+                        aria-label={`Edit ${project.title}`}
+                        className="p-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
                       >
-                        <Edit3 className="w-3.5 h-3.5" />
+                        <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
 
                       {/* Delete */}
@@ -251,9 +269,10 @@ export function ProjectsListView({
                         type="button"
                         onClick={() => onDelete(project.id)}
                         title="Delete project"
-                        className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                        aria-label={`Delete ${project.title}`}
+                        className="p-1.5 rounded-lg text-outline hover:text-error hover:bg-error-container/60 transition-colors cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </td>

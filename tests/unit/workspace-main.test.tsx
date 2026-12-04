@@ -17,7 +17,7 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
-describe('WorkspaceMain dynamic footer clearance', () => {
+describe('WorkspaceMain docked sidebar layout', () => {
   beforeEach(() => {
     useUIStore.setState({
       isDockVisible: true,
@@ -27,21 +27,22 @@ describe('WorkspaceMain dynamic footer clearance', () => {
     });
   });
 
-  it('renders with shared footer reservation padding when footer dock is visible', () => {
+  it('renders flex-1 main beside docked desktop sidebar and keeps mobile bottom clearance when visible', () => {
     const html = renderToString(
       <WorkspaceMain>
         <div>Dashboard Content</div>
       </WorkspaceMain>
     );
 
-    expect(html).toContain('var(--footer-content-padding');
-    expect(html).toContain('transition-[padding-bottom] duration-300 ease-out');
-    expect(html).not.toContain('pb-6 md:pb-8');
-    expect(html).not.toContain('pb-32');
-    expect(html).not.toContain('pb-36');
+    expect(html).toContain('flex-1 flex flex-col bg-surface');
+    expect(html).toContain('pb-20 md:pb-8');
+    expect(html).not.toContain('md:pl-24');
+    expect(html).not.toContain('var(--footer-content-padding');
+    expect(html).not.toContain('pb-24');
+    expect(html).not.toContain('pb-28');
   });
 
-  it('renders with normal pb-6 md:pb-8 padding when footer dock is hidden', () => {
+  it('uses compact pb-6 md:pb-8 when sidebar navigation is hidden', () => {
     useUIStore.setState({ isDockVisible: false });
 
     const html = renderToString(
@@ -51,13 +52,10 @@ describe('WorkspaceMain dynamic footer clearance', () => {
     );
 
     expect(html).toContain('pb-6 md:pb-8');
-    expect(html).not.toContain('var(--footer-content-padding');
-    expect(html).not.toContain('pb-32');
-    expect(html).not.toContain('pb-36');
-    expect(html).toContain('transition-[padding-bottom] duration-300 ease-out');
+    expect(html).not.toContain('pb-20');
   });
 
-  it('renders with pb-6 md:pb-8 when modal is open even if dock is marked visible', () => {
+  it('uses compact pb-6 md:pb-8 when modal is open even if sidebar is marked visible', () => {
     useUIStore.setState({ isDockVisible: true, isModalOpen: true });
 
     const html = renderToString(
@@ -67,12 +65,10 @@ describe('WorkspaceMain dynamic footer clearance', () => {
     );
 
     expect(html).toContain('pb-6 md:pb-8');
-    expect(html).not.toContain('var(--footer-content-padding');
-    expect(html).not.toContain('pb-32');
-    expect(html).not.toContain('pb-36');
+    expect(html).not.toContain('pb-20');
   });
 
-  it('renders AppShell with transparent footer and shared footer-content-padding CSS variable', () => {
+  it('renders AppShell workspace-body flex container with docked sidebar and WorkspaceMain', () => {
     const html = renderToString(
       <AppShell>
         <WorkspaceMain>
@@ -81,20 +77,10 @@ describe('WorkspaceMain dynamic footer clearance', () => {
       </AppShell>
     );
 
-    // Footer container must have transparent background, no border, no shadow, and pointer-events-none
-    expect(html).toContain('bg-transparent');
-    expect(html).toContain('border-none');
-    expect(html).toContain('shadow-none');
-    expect(html).toContain('pointer-events-none');
-    expect(html).not.toContain('backdrop-blur-md');
-
-    // App shell root must define the shared CSS variables
-    expect(html).toContain('--footer-nav-height:52px');
-    expect(html).toContain('--footer-nav-offset:20px');
-    expect(html).toContain('--footer-nav-gap:16px');
-    expect(html).toContain('--footer-content-padding:calc(var(--footer-nav-height) + var(--footer-nav-offset) + var(--footer-nav-gap) + env(safe-area-inset-bottom, 0px))');
-
-    // WorkspaceMain must consume the shared CSS variable
-    expect(html).toContain('padding-bottom:var(--footer-content-padding');
+    expect(html).toContain('data-purpose="workspace-body"');
+    expect(html).toContain('data-purpose="floating-dock-shell"');
+    expect(html).toContain('w-14 border-r border-outline-variant/40');
+    expect(html).toContain('data-purpose="workspace-main"');
+    expect(html).not.toContain('liquid-footer-strip');
   });
 });

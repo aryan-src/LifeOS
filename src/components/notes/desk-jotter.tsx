@@ -158,16 +158,17 @@ export function DeskJotter({
           ? SMOOTH_HEIGHT_TRANSITION
           : SPRING_TRANSITION,
       }}
+      data-purpose="notes-jotter-card"
       className={cn(
-        'relative w-full rounded-2xl border border-outline-variant/60 dark:border-stone-800 bg-surface-container-lowest dark:bg-stone-900 shadow-sm transition-all focus-within:shadow-md focus-within:border-primary/40 focus-within:ring-1 focus-within:ring-primary/20 hover:border-outline-variant flex flex-col justify-between overflow-hidden',
+        'relative w-full rounded-2xl border border-outline-variant bg-surface-container-lowest transition-colors focus-within:border-primary/40 focus-within:ring-1 focus-within:ring-primary/20 hover:border-outline/50 flex flex-col justify-between overflow-hidden',
         className
       )}
     >
       {/* Top Header Dock */}
-      <div className="relative z-[10] flex items-center justify-between px-4 pt-3.5 pb-2 border-b border-surface-container-high/60 bg-surface-container-lowest/80 dark:bg-stone-900/80 backdrop-blur-xs">
+      <div className="relative z-[10] flex items-center justify-between px-4 pt-3.5 pb-2 border-b border-outline-variant/40 bg-surface-container-lowest/90 backdrop-blur-xs">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
-          <span className="font-headline-sm text-[14px] text-on-surface font-semibold tracking-tight">
+          <span className="font-sans text-[14px] text-on-surface font-semibold tracking-tight">
             Desk Jotter
           </span>
           <span className="text-[10px] font-mono text-outline bg-surface-container px-1.5 py-0.5 rounded">
@@ -203,17 +204,17 @@ export function DeskJotter({
         {/* Gradient Fades for Long Content */}
         <div
           ref={topFadeRef}
-          className="absolute left-4 right-4 top-0 z-[2] h-4 bg-gradient-to-b from-surface-container-lowest to-transparent dark:from-stone-900 pointer-events-none"
+          className="absolute left-4 right-4 top-0 z-[2] h-4 bg-gradient-to-b from-surface-container-lowest to-transparent pointer-events-none"
         />
         <div
           ref={bottomFadeRef}
-          className="absolute left-4 right-4 bottom-0 z-[2] h-6 bg-gradient-to-t from-surface-container-lowest to-transparent dark:from-stone-900 pointer-events-none"
+          className="absolute left-4 right-4 bottom-0 z-[2] h-6 bg-gradient-to-t from-surface-container-lowest to-transparent pointer-events-none"
           style={{ opacity: 0 }}
         />
       </div>
 
       {/* Bottom Action Bar (Morphing Toolbar) */}
-      <div className="relative z-[10] flex items-center justify-between px-3.5 py-2.5 border-t border-surface-container-high/60 bg-surface-container-lowest/90 dark:bg-stone-900/90 backdrop-blur-xs">
+      <div className="relative z-[10] flex items-center justify-between px-3.5 py-2.5 border-t border-outline-variant/40 bg-surface-container-lowest/95 backdrop-blur-xs">
         {/* Left Toolbar Controls */}
         <div className="flex items-center gap-1.5 text-[11px] font-mono">
           <button
@@ -268,7 +269,7 @@ export function DeskJotter({
             className={cn(
               'flex size-8 items-center justify-center transition-all duration-300 outline-none cursor-pointer shrink-0',
               hasValue
-                ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 shadow-sm hover:opacity-90 active:scale-95'
+                ? 'bg-primary text-on-primary hover:opacity-90 active:scale-95'
                 : 'bg-surface-container text-outline/50 cursor-not-allowed opacity-60'
             )}
           >

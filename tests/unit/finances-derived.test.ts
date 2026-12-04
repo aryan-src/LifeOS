@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
   computeExpensesSummary,
+  computePreviousWeekSpent,
+  formatLedgerDate,
   formatMonthHeading,
   getSemanticCategoryColor,
 } from '../../src/lib/finances/derived';
@@ -39,7 +41,24 @@ describe('Expenses Derived Helpers', () => {
     }
   });
 
-  it('formats dynamic month heading from ISO date string', () => {
+  it('formats dynamic month heading and deterministic ledger dates from ISO strings', () => {
     expect(formatMonthHeading('2026-11-18')).toBe('November 2026');
+    expect(formatLedgerDate('2026-11-24')).toBe('Nov 24, 2026');
+    expect(formatLedgerDate('2026-01-05T10:30:00Z')).toBe('Jan 5, 2026');
+  });
+
+  it('computes previous 7-day window spending without including current week or income', () => {
+    const prevSpent = computePreviousWeekSpent(
+      [
+        { date: '2026-11-20', amount: -400, type: 'expense' }, // current week (18..24)
+        { date: '2026-11-17', amount: -300, type: 'expense' }, // prev week (11..17)
+        { date: '2026-11-11', amount: -250, type: 'expense' }, // prev week (11..17)
+        { date: '2026-11-15', amount: 1000, type: 'income' },   // income ignored
+        { date: '2026-11-10', amount: -900, type: 'expense' }, // older than 14 days
+      ],
+      '2026-11-24'
+    );
+
+    expect(prevSpent).toBe(550);
   });
 });

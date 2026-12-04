@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { ProgressBar } from '@/components/ui/progress-bar';
-import { computeFocusRemaining } from '@/lib/daily-loop/dashboard-derived';
+import { computeFocusRemaining, formatMinutesCompact } from '@/lib/daily-loop/dashboard-derived';
 
 interface TimeFocusedCardProps {
   timeFocused: {
@@ -18,58 +18,55 @@ interface TimeFocusedCardProps {
 
 export function TimeFocusedCard({ timeFocused }: TimeFocusedCardProps) {
   const remaining = computeFocusRemaining(timeFocused.minutes, timeFocused.goalMinutes);
+  const compactGoal = formatMinutesCompact(timeFocused.goalMinutes);
 
   return (
     <Link
       href="/focus"
-      className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-      aria-label="Open Focus History"
+      className="block h-full rounded-[16px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+      aria-label={`Open Focus History (${remaining.isGoalMet ? 'Daily goal met' : `${remaining.formattedRemaining} left`})`}
     >
       <Card
-        padding="md"
+        padding="none"
         surface="lowest"
         interactive={true}
-        className="flex h-full flex-col justify-between gap-3 min-w-0"
+        className="flex h-full min-h-[102px] flex-col overflow-hidden min-w-0 !border-outline-variant"
         data-purpose="time-focused-card"
       >
-        <div className="flex items-start justify-between gap-2">
-          <span className="font-mono text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
+        <div
+          data-purpose="dashboard-forest-header"
+          className="px-4 py-2 flex items-center justify-between gap-2 shrink-0"
+        >
+          <h2
+            data-purpose="dashboard-forest-header-title"
+            className="font-mono text-[11px] leading-4 uppercase tracking-wide font-medium"
+          >
             Time Focused
-          </span>
-          <span
-            className="font-mono text-label-sm font-semibold text-secondary"
-            style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
-          >
-            {Math.min(100, Math.round(timeFocused.percent))}%
-          </span>
+          </h2>
         </div>
 
-        <div className="flex items-baseline gap-1.5 min-w-0">
-          <span
-            className="font-mono text-numeric-timer font-semibold tracking-tight text-on-surface truncate"
-            style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
-          >
-            {timeFocused.formattedTime}
-          </span>
-          <span
-            className="font-mono text-label-md text-outline shrink-0"
-            style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
-          >
-            / {timeFocused.formattedGoal}
-          </span>
-        </div>
+        <div className="px-4 py-3 flex-1 flex flex-col justify-between gap-2">
+          <div className="flex items-baseline gap-1.5 min-w-0">
+            <span
+              className="font-mono text-[26px] leading-[32px] font-bold tracking-[-0.5px] text-on-surface truncate tabular-nums"
+              style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
+            >
+              {timeFocused.formattedTime}
+            </span>
+            <span
+              className="font-mono text-[11px] leading-4 dash-text-muted shrink-0 tabular-nums"
+              style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
+            >
+              / {compactGoal}
+            </span>
+          </div>
 
-        <div className="space-y-2">
           <ProgressBar
             value={timeFocused.percent}
-            tone="secondary"
+            tone="primary"
             size="xs"
             label="Daily focus goal progress"
           />
-          <div className="flex items-center justify-between font-mono text-label-sm text-on-surface-variant">
-            <span>{remaining.isGoalMet ? 'Daily goal met' : `${remaining.formattedRemaining} left`}</span>
-            <span className="text-secondary">History →</span>
-          </div>
         </div>
       </Card>
     </Link>

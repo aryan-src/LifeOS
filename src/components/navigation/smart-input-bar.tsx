@@ -40,6 +40,7 @@ import { getTodayDate } from '@/lib/utils/date';
 import { useUIStore } from '@/lib/store/use-ui-store';
 import { SmartInputRow } from './smart-input-row';
 import { isSmartQueryEnabled } from '@/lib/feature-flags';
+import { BorderBeam } from '@/components/ui/border-beam-search';
 import { cn } from '@/lib/utils';
 
 const HISTORY_LIMIT = 10;
@@ -665,7 +666,7 @@ export function SmartInputBar({ onNavigate, onRefresh }: SmartInputBarProps = {}
               exit={prefersReducedMotion ? undefined : { opacity: 0, y: 8 }}
               transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.12 }}
               className={cn(
-                'fixed bottom-20 right-4 z-[90] md:bottom-6 md:right-6 flex items-center gap-3 rounded-full border px-4 py-2 text-xs font-medium shadow-xl',
+                'fixed bottom-[calc(var(--bottom-nav-h,76px)+12px)] right-4 z-[90] md:right-6 flex items-center gap-3 rounded-full border px-4 py-2 text-xs font-medium shadow-xl',
                 toast.type === 'success'
                   ? 'border-[#315c4c]/35 bg-surface-container-lowest text-on-surface dark:border-emerald-700/50 dark:bg-surface-container-low dark:text-on-surface'
                   : 'border-error/40 bg-error-container text-on-error-container'
@@ -724,15 +725,21 @@ export function SmartInputBar({ onNavigate, onRefresh }: SmartInputBarProps = {}
         )}
 
         {/* Main expandable bar (always shown on md+, full-width on mobile when expanded) */}
-        <div
-          className={cn(
-            'w-full items-center gap-2 rounded-full border px-3 py-1 transition-all',
-            isExpanded ? 'flex' : 'hidden md:flex',
-            isExpanded
-              ? 'border-[#315c4c]/60 bg-surface-container-lowest dark:bg-zinc-900 shadow-sm ring-2 ring-[#315c4c]/15'
-              : 'border-outline-variant/50 bg-surface-container-low/90 hover:border-outline-variant hover:bg-surface-container-lowest dark:bg-zinc-900/70'
-          )}
+        <BorderBeam
+          size="line"
+          colorVariant="colorful"
+          duration={3.1}
+          borderRadius={9999}
+          className={cn('w-full', isExpanded ? 'block' : 'hidden md:block')}
         >
+          <div
+            className={cn(
+              'w-full flex items-center gap-2 rounded-full border px-3 py-1 transition-all',
+              isExpanded
+                ? 'border-[#315c4c]/60 bg-surface-container-lowest dark:bg-zinc-900 shadow-sm ring-2 ring-[#315c4c]/15'
+                : 'border-outline-variant/50 bg-surface-container-low/90 hover:border-outline-variant hover:bg-surface-container-lowest dark:bg-zinc-900/70'
+            )}
+          >
           {isParsing ? (
             <Loader2
               data-testid="smart-input-spinner"
@@ -807,7 +814,8 @@ export function SmartInputBar({ onNavigate, onRefresh }: SmartInputBarProps = {}
               <CornerDownLeft className="h-3 w-3" aria-hidden="true" />
             </button>
           )}
-        </div>
+          </div>
+        </BorderBeam>
 
         {/* Preview Card (Desktop dropdown inline; Mobile bottom-sheet portaled outside backdrop-blur header) */}
         {!isMobileViewport && <AnimatePresence>{previewNode}</AnimatePresence>}

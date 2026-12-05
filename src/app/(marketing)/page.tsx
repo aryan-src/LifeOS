@@ -2,63 +2,65 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { HeroLandingPage } from '@/components/landing/hero-landing-page';
+import { BRAND } from '@/lib/brand';
+import { StashLandingPage } from '@/components/landing/stash-landing-page';
 
-export const metadata: Metadata = {
-  title: 'LifeOS: budget, tasks, habits and projects in one dashboard',
-  description:
-    'Track pocket money, daily tasks, habits, projects and ideas on one calm dashboard. Free to start.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const title = `${BRAND}: type it, and it’s done`;
+  const description =
+    'Expenses, tasks, deadlines and habits. In English, Hindi or Hinglish. Type a sentence and Stash files it and tells you what’s next.';
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: '/',
+    },
+    openGraph: {
+      title,
+      description,
+      url: '/',
+      siteName: BRAND,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+    },
+  };
+}
 
 export const dynamic = 'force-dynamic';
 
 /**
- * RootPage — Public Editorial Landing Page
- * Routes authenticated users to the workspace dashboard (/dashboard),
- * or serves the isolated calm editorial landing page with no app header or sidebar.
+ * RootPage — Public Stash Landing Page
+ * Routes authenticated users to /dashboard, or renders the isolated light-only landing page.
  */
-export default async function RootPage({
-  searchParams,
-}: {
-  searchParams?: Promise<{ view?: string }>;
-}) {
+export default async function RootPage() {
   try {
     const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
 
-    const params = await searchParams;
-    if (params?.view === 'landing') {
-      return <HeroLandingPage />;
-    }
-
-    // Authenticated users navigating to / immediately redirect to the workspace command center
-    if (user || params?.view === 'dashboard') {
+    if (user) {
       redirect('/dashboard');
     }
 
-    return <HeroLandingPage />;
+    return <StashLandingPage />;
   } catch (err: unknown) {
     if (
       typeof err === 'object' &&
       err !== null &&
       'digest' in err &&
       typeof (err as { digest?: string }).digest === 'string' &&
-      (err as { digest: string }).digest.startsWith('NEXT_REDIRECT')
-    ) {
-      throw err;
-    }
-    if (
-      typeof err === 'object' &&
-      err !== null &&
-      'digest' in err &&
-      typeof (err as { digest?: string }).digest === 'string' &&
-      (err as { digest: string }).digest === 'DYNAMIC_SERVER_USAGE'
+      ((err as { digest: string }).digest.startsWith('NEXT_REDIRECT') ||
+        (err as { digest: string }).digest === 'DYNAMIC_SERVER_USAGE')
     ) {
       throw err;
     }
     console.error('RootPage initialization error:', err);
-    return <HeroLandingPage />;
+    return <StashLandingPage />;
   }
 }

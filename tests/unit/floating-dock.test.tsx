@@ -82,7 +82,7 @@ describe('FloatingDock Sidebar Navigation System', () => {
     expect(settingsPos).toBeGreaterThan(notesPos);
   });
 
-  it('renders AppShell with workspace-body flex layout and docked sidebar rail', () => {
+  it('renders AppShell with workspace-body flex layout and BottomNav dock', () => {
     const html = renderToString(
       <AppShell>
         <div>Content</div>
@@ -90,9 +90,9 @@ describe('FloatingDock Sidebar Navigation System', () => {
     );
 
     expect(html).toContain('data-purpose="workspace-body"');
-    expect(html).toContain('flex-1 flex min-w-0');
-    expect(html).toContain('data-purpose="floating-dock-shell"');
-    expect(html).toContain('w-14 border-r border-outline-variant/40');
+    expect(html).toContain('flex-1 flex flex-col min-w-0');
+    expect(html).toContain('data-purpose="bottom-nav-shell"');
+    expect(html).not.toContain('data-purpose="floating-dock-shell"');
     expect(html).toContain('bg-surface text-on-surface');
     expect(html).not.toContain('liquid-footer-strip');
   });

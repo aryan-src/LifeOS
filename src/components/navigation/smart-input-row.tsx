@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import CalendarPopover from '@/components/ui/calendar-popover';
 import { formatCalendarDate, getTodayDate, getTomorrowDate, getYesterdayDate } from '@/lib/utils/date';
+import { formatEstimate, parseEstimateInput } from '@/lib/time/estimate';
 import {
   DEFAULT_EXPENSE_CATEGORY_SUGGESTIONS,
   SMART_NAVIGATE_ROUTES,
@@ -106,6 +107,7 @@ export function SmartInputRow({
   const [editingField, setEditingField] = useState<SmartEditableField | null>(null);
   const [datePickerField, setDatePickerField] = useState<'date' | 'dueDate' | null>(null);
   const [customCategoryMode, setCustomCategoryMode] = useState(false);
+  const [estimateDraft, setEstimateDraft] = useState<string>('');
   const dateContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -145,7 +147,12 @@ export function SmartInputRow({
           ? value.trim().length > 0
           : false;
 
-      const nextMissing = isFilled
+      const isOptional =
+        field === 'estimated_minutes' ||
+        (field === 'date' && intent.type === 'task') ||
+        field === 'time';
+
+      const nextMissing = isFilled || isOptional
         ? prev.missing.filter((m) => m !== field)
         : prev.missing.includes(field)
         ? prev.missing
@@ -432,6 +439,72 @@ export function SmartInputRow({
     );
   };
 
+  const renderEstimateChip = () => {
+    const mins = intent.fields.estimated_minutes;
+    const formatted = formatEstimate(mins);
+    const isEditing = editingField === 'estimated_minutes';
+
+    if (isEditing) {
+      return (
+        <input
+          type="text"
+          autoFocus
+          aria-label="Estimated time"
+          value={estimateDraft}
+          placeholder="e.g. 90m, 1.5h"
+          onChange={(e) => {
+            const val = e.target.value;
+            setEstimateDraft(val);
+            if (val.trim() === '') {
+              setFieldValue('estimated_minutes', null);
+              return;
+            }
+            const parsed = parseEstimateInput(val);
+            if (parsed !== null) {
+              setFieldValue('estimated_minutes', parsed);
+            }
+          }}
+          onBlur={() => {
+            if (estimateDraft.trim() === '') {
+              setFieldValue('estimated_minutes', null);
+            } else {
+              const parsed = parseEstimateInput(estimateDraft);
+              if (parsed !== null) {
+                setFieldValue('estimated_minutes', parsed);
+              }
+            }
+            setEditingField(null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              (e.currentTarget as HTMLInputElement).blur();
+            }
+          }}
+          className="w-24 rounded-full border border-[#315c4c]/60 bg-surface-container-lowest dark:bg-zinc-900 px-2.5 py-0.5 font-mono text-[11px] text-on-surface dark:text-zinc-100 focus:outline-none"
+        />
+      );
+    }
+
+    if (!formatted) return null;
+
+    return (
+      <button
+        type="button"
+        data-testid="smart-estimate-chip"
+        onClick={() => {
+          setEstimateDraft(formatted);
+          setEditingField('estimated_minutes');
+        }}
+        className="inline-flex items-center gap-1 rounded-full border border-outline-variant/50 bg-surface-container dark:bg-zinc-800/80 px-2.5 py-0.5 font-mono text-[11px] tabular-nums text-on-surface dark:text-zinc-200 hover:border-[#315c4c] cursor-pointer"
+        title="Click to edit estimated time"
+      >
+        <Timer className="h-3 w-3 opacity-75 shrink-0" aria-hidden="true" />
+        <span>~{formatted}</span>
+      </button>
+    );
+  };
+
   return (
     <div
       data-testid={`smart-input-row-${intent.type}`}
@@ -457,6 +530,7 @@ export function SmartInputRow({
         {intent.type === 'task' && (
           <>
             {renderTextChip('title', 'Task title')}
+            {renderEstimateChip()}
             {renderDateButton('date', intent.fields.date, true)}
             {editingField === 'time' ? (
               <input
@@ -485,6 +559,7 @@ export function SmartInputRow({
           <>
             {renderTextChip('title', 'Assignment title')}
             {renderTextChip('course', 'Course', 'General')}
+            {renderEstimateChip()}
             {renderDateButton('dueDate', intent.fields.dueDate ?? intent.fields.date)}
             {intent.matchedId && (
               <span className="rounded-full bg-secondary/10 px-2 py-0.5 font-mono text-[10px] text-secondary dark:text-emerald-300">

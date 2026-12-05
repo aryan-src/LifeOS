@@ -11,10 +11,10 @@ import type { ActionResponse } from '@/types/action.types';
 import { formatErrorMessage } from '@/lib/utils/errors';
 import {
   createAssignmentSchema,
+  updateAssignmentSchema,
   updateAssignmentStatusSchema,
   gradeAssignmentSchema,
   deleteAssignmentSchema,
-  uuidSchema,
   formatZodError,
 } from '@/lib/validations';
 
@@ -34,6 +34,7 @@ export interface CreateAssignmentInput {
   project_id?: string | null;
   marks_achieved?: number | null;
   total_marks?: number | null;
+  estimated_minutes?: number | null;
 }
 
 /**
@@ -159,6 +160,7 @@ export async function createAssignment(
     project_id: input.project_id || null,
     marks_achieved: input.marks_achieved,
     total_marks: input.total_marks,
+    estimated_minutes: input.estimated_minutes,
   });
 
   if (!parsed.success) {
@@ -183,6 +185,9 @@ export async function createAssignment(
         project_id: parsed.data.project_id || null,
         marks_achieved: typeof parsed.data.marks_achieved === 'number' ? parsed.data.marks_achieved : null,
         total_marks: typeof parsed.data.total_marks === 'number' ? parsed.data.total_marks : null,
+        ...(parsed.data.estimated_minutes !== undefined
+          ? { estimated_minutes: parsed.data.estimated_minutes }
+          : {}),
       })
       .select(`
         *,
@@ -316,9 +321,19 @@ export async function updateAssignment(
   id: string,
   updates: Partial<CreateAssignmentInput>
 ): Promise<ActionResponse<AssignmentWithProject>> {
-  const idParsed = uuidSchema.safeParse(id);
-  if (!idParsed.success) {
-    return { success: false, error: 'Invalid assignment ID.' };
+  const parsed = updateAssignmentSchema.safeParse({
+    id,
+    subject: updates.subject,
+    title: updates.title,
+    due_date: updates.due_date !== undefined ? normalizeDateString(updates.due_date) : undefined,
+    status: updates.status,
+    project_id: updates.project_id === '' ? null : updates.project_id,
+    marks_achieved: updates.marks_achieved,
+    total_marks: updates.total_marks,
+    estimated_minutes: updates.estimated_minutes,
+  });
+  if (!parsed.success) {
+    return { success: false, error: formatZodError(parsed.error) };
   }
 
   try {
@@ -332,18 +347,21 @@ export async function updateAssignment(
       updated_at: new Date().toISOString(),
     };
 
-    if (updates.subject !== undefined) updatePayload.subject = updates.subject.trim();
-    if (updates.title !== undefined) updatePayload.title = updates.title.trim();
-    if (updates.due_date !== undefined) updatePayload.due_date = normalizeDateString(updates.due_date);
-    if (updates.status !== undefined) updatePayload.status = updates.status;
-    if (updates.project_id !== undefined) updatePayload.project_id = updates.project_id;
-    if (updates.marks_achieved !== undefined) updatePayload.marks_achieved = updates.marks_achieved;
-    if (updates.total_marks !== undefined) updatePayload.total_marks = updates.total_marks;
+    if (parsed.data.subject !== undefined) updatePayload.subject = parsed.data.subject;
+    if (parsed.data.title !== undefined) updatePayload.title = parsed.data.title;
+    if (parsed.data.due_date !== undefined) updatePayload.due_date = parsed.data.due_date;
+    if (parsed.data.status !== undefined) updatePayload.status = parsed.data.status;
+    if (parsed.data.project_id !== undefined) updatePayload.project_id = parsed.data.project_id;
+    if (parsed.data.marks_achieved !== undefined) updatePayload.marks_achieved = parsed.data.marks_achieved;
+    if (parsed.data.total_marks !== undefined) updatePayload.total_marks = parsed.data.total_marks;
+    if (parsed.data.estimated_minutes !== undefined) {
+      updatePayload.estimated_minutes = parsed.data.estimated_minutes;
+    }
 
     const { data, error } = await supabase
       .from('assignments')
       .update(updatePayload)
-      .eq('id', idParsed.data)
+      .eq('id', parsed.data.id)
       .eq('user_id', user.id)
       .select(`
         *,

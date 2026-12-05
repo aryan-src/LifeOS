@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'LifeOS — Quiet Personal Dashboard',
-    short_name: 'LifeOS',
+    name: 'Stash — Quiet Personal Dashboard',
+    short_name: 'Stash',
     description:
       'Minimalist, zero-latency daily personal OS with academic planning, task tracking, finance management, habits, and notes.',
     start_url: '/',

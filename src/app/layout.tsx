@@ -38,23 +38,23 @@ const siteUrl = siteUrlObject.toString();
 export const metadata: Metadata = {
   metadataBase: siteUrlObject,
   title: {
-    default: 'LifeOS — A Quiet Personal Dashboard for Students and Builders',
-    template: '%s | LifeOS',
+    default: 'Stash — A Quiet Personal Dashboard for Students and Builders',
+    template: '%s | Stash',
   },
   description:
     'A quiet personal dashboard for students and builders: tasks, projects, assignments, habits, and an allowance-aware ledger, protected by Postgres Row-Level Security.',
   openGraph: {
-    title: 'LifeOS — A Quiet Personal Dashboard for Students and Builders',
+    title: 'Stash — A Quiet Personal Dashboard for Students and Builders',
     description:
       'A quiet personal dashboard for students and builders: tasks, projects, assignments, habits, and an allowance-aware ledger, protected by Postgres Row-Level Security.',
     url: siteUrl,
-    siteName: 'LifeOS',
+    siteName: 'Stash',
     locale: 'en_US',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'LifeOS — A Quiet Personal Dashboard for Students and Builders',
+    title: 'Stash — A Quiet Personal Dashboard for Students and Builders',
     description:
       'A quiet personal dashboard for students and builders: tasks, projects, assignments, habits, and an allowance-aware ledger, protected by Postgres Row-Level Security.',
   },

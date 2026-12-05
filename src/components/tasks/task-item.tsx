@@ -2,9 +2,11 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import type { TaskWithProject } from '@/lib/actions/tasks';
+import type { TaskWithProject, UpdateTaskInput } from '@/lib/actions/tasks';
 import type { ProjectOption } from '@/lib/actions/projects-options';
 import { getTodayDate } from '@/lib/utils/date';
+import { formatEstimate } from '@/lib/time/estimate';
+import { EstimatedTimeField } from '@/components/ui/estimated-time-field';
 import {
   Check,
   Play,
@@ -14,7 +16,7 @@ import {
   Hash,
   MoreVertical,
   RotateCcw,
-  Flag,
+  Pencil,
 } from 'lucide-react';
 
 export interface TaskItemProps {
@@ -23,6 +25,7 @@ export interface TaskItemProps {
   onToggle: (taskId: string, targetState: boolean) => void;
   onToggleInProgress?: (taskId: string, targetState: boolean) => void;
   onUpdatePriority?: (taskId: string, priority: number) => void;
+  onUpdateTask?: (taskId: string, updates: UpdateTaskInput) => void;
   onDelete: (taskId: string) => void;
 }
 
@@ -73,11 +76,56 @@ export function TaskItem({
   onToggle,
   onToggleInProgress,
   onUpdatePriority,
+  onUpdateTask,
   onDelete,
 }: TaskItemProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editTitle, setEditTitle] = useState(task.title);
+  const [editEstimate, setEditEstimate] = useState<number | null>(
+    task.estimated_minutes ?? null
+  );
+  const [isEstimateValid, setIsEstimateValid] = useState(true);
+  const [editError, setEditError] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const priorityInfo = PRIORITY_BADGES[task.priority] || PRIORITY_BADGES[2];
+  const formattedEstimate = formatEstimate(task.estimated_minutes);
+
+  useEffect(() => {
+    if (!isEditing) {
+      setEditTitle(task.title);
+      setEditEstimate(task.estimated_minutes ?? null);
+      setIsEstimateValid(true);
+      setEditError(null);
+    }
+  }, [isEditing, task.title, task.estimated_minutes]);
+
+  const openEditor = () => {
+    setEditTitle(task.title);
+    setEditEstimate(task.estimated_minutes ?? null);
+    setIsEstimateValid(true);
+    setEditError(null);
+    setMenuOpen(false);
+    setIsEditing(true);
+  };
+
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanTitle = editTitle.trim();
+    if (!cleanTitle) {
+      setEditError('Task title is required.');
+      return;
+    }
+    if (!isEstimateValid) {
+      setEditError('Estimated time must be between 5m and 24h (e.g. 45m, 1.5h, 3 ghante).');
+      return;
+    }
+    onUpdateTask?.(task.id, {
+      title: cleanTitle,
+      estimated_minutes: editEstimate,
+    });
+    setIsEditing(false);
+  };
 
   // Compare strictly against current localized YYYY-MM-DD in IST
   const todayStr = getTodayDate();
@@ -253,12 +301,84 @@ export function TaskItem({
                 <span>{task.project.slug}</span>
               </span>
             )}
+
+            {/* Estimated Time Badge (only when set) */}
+            {formattedEstimate && (
+              <span
+                data-purpose="task-estimate-badge"
+                className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-md border border-outline-variant/60"
+              >
+                <Clock className="w-3 h-3 text-outline shrink-0" aria-hidden="true" />
+                <span>{formattedEstimate}</span>
+              </span>
+            )}
           </div>
+
+          {isEditing && (
+            <form
+              onSubmit={handleSaveEdit}
+              onClick={(e) => e.stopPropagation()}
+              className="mt-3 rounded-xl border border-outline-variant bg-surface-container-low p-3 flex flex-col gap-2.5"
+            >
+              <div className="flex flex-col gap-1">
+                <label className="font-sans text-[11px] font-semibold text-on-surface-variant">
+                  Task title
+                </label>
+                <input
+                  type="text"
+                  value={editTitle}
+                  aria-label="Edit task title"
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3 py-1.5 font-sans text-sm text-on-surface focus:outline-none focus:border-secondary"
+                />
+              </div>
+              <EstimatedTimeField
+                compact
+                label="Estimated time"
+                value={editEstimate}
+                onChange={setEditEstimate}
+                onValidityChange={setIsEstimateValid}
+              />
+              {editError && (
+                <p className="font-sans text-[11px] text-error">{editError}</p>
+              )}
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  className="px-3 py-1 rounded-lg font-sans text-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-container cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-3 py-1 rounded-lg bg-primary text-on-primary font-sans text-xs font-medium hover:opacity-90 cursor-pointer"
+                >
+                  Save
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
 
-      {/* Hover Action Bar */}
-      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-2">
+      {/* Hover / Touch Action Bar */}
+      <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity shrink-0 ml-2">
+        {/* Quick Edit Action */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (isEditing) setIsEditing(false);
+            else openEditor();
+          }}
+          aria-label="Edit task"
+          title="Edit task & estimated time"
+          className="p-1.5 rounded-lg text-stone-400 dark:text-zinc-500 hover:text-stone-800 dark:hover:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+        >
+          <Pencil className="w-3.5 h-3.5" />
+        </button>
+
         {/* Quick Uncheck / Restore button for completed items */}
         {task.is_completed && (
           <button
@@ -331,6 +451,19 @@ export function TaskItem({
                     );
                   })}
                 </div>
+
+                {/* Edit Action */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openEditor();
+                  }}
+                  className="w-full flex items-center gap-2 px-3 py-1.5 mt-1 text-xs text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span>Edit task &amp; time</span>
+                </button>
 
                 {/* Delete Action */}
                 <button

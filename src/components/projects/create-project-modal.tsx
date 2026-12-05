@@ -587,7 +587,7 @@ export function CreateProjectModal({
                     Initiate New Project
                   </h1>
                   <p className="text-[11px] text-stone-500 dark:text-zinc-400 font-medium">
-                    LifeOS Workstream
+                    Stash Workstream
                   </p>
                 </div>
               </div>

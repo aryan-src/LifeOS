@@ -484,7 +484,7 @@ describe('Global Focus UI — Visual Contract, Lining Numerals & Zero Italics', 
       />
     );
     expect(runningHtml).toContain('bg-secondary');
-    expect(runningHtml).toContain('bottom-[108px]');
+    expect(runningHtml).toContain('bottom-[calc(var(--bottom-nav-h,76px)+env(safe-area-inset-bottom,0px)+12px)]');
     expect(runningHtml).toContain('18:42');
     expect(runningHtml).toContain('font-variant-numeric:lining-nums tabular-nums');
     expect(runningHtml).not.toContain('italic');

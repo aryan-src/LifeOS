@@ -11,8 +11,8 @@ export function Navbar() {
       </a>
 
       <nav className="nav" aria-label="Main">
-        <Link className="logo" href="#main" aria-label="LifeOS home">
-          Life<span>OS</span>
+        <Link className="logo" href="#main" aria-label="Stash home">
+          Stash
         </Link>
         <Link className="btn btn-sm" href="/login">
           Start free

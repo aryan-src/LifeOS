@@ -1,8 +1,8 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Sign In | LifeOS',
-  description: 'Sign in to your private LifeOS workspace. Protected by Row-Level Security.',
+  title: 'Sign In | Stash',
+  description: 'Sign in to your private Stash workspace. Protected by Row-Level Security.',
 };
 
 export default function LoginLayout({

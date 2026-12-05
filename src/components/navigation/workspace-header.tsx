@@ -100,36 +100,15 @@ export function WorkspaceHeader({
       data-purpose="global-workspace-header"
     >
       <div className="flex h-full w-full items-center justify-between gap-3 px-4">
-        {/* Left: Dock toggle, LifeOS brand mark, subtle route crumb */}
+        {/* Left: Stash brand mark, subtle route crumb */}
         <div className="flex items-center gap-2.5 min-w-0">
-          <button
-            type="button"
-            onClick={toggleDock}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-            aria-label={isDockVisible ? 'Hide dock navigation' : 'Show dock navigation'}
-            title={isDockVisible ? 'Hide Dock (⌘B)' : 'Show Dock (⌘B)'}
-          >
-            <div className="flex h-3.5 w-4 flex-col items-center justify-between py-0.5" aria-hidden="true">
-              <span
-                className={`h-0.5 w-4 rounded-full bg-current transition-all duration-200 ${
-                  !isDockVisible ? 'w-2.5 -translate-x-0.5 opacity-60' : ''
-                }`}
-              />
-              <span className="h-0.5 w-4 rounded-full bg-current transition-all duration-200" />
-              <span
-                className={`h-0.5 w-4 rounded-full bg-current transition-all duration-200 ${
-                  !isDockVisible ? 'w-3 -translate-x-0.5 opacity-80' : ''
-                }`}
-              />
-            </div>
-          </button>
 
           <Link
             href="/dashboard"
             className="flex items-center gap-1.5 whitespace-nowrap rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
           >
             <span className="font-sans text-headline-md font-semibold tracking-tight text-on-surface">
-              LifeOS
+              Stash
             </span>
             <span
               className="inline-block h-1.5 w-1.5 rounded-full bg-secondary"

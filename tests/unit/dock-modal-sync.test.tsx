@@ -46,26 +46,26 @@ describe('Modal State Synchronization & Footer Dock Auto-Hide Mechanics', () => 
     expect(useUIStore.getState().isModalOpen).toBe(false);
   });
 
-  it('renders AppShell docked left sidebar rail and mobile navigation toggle', () => {
+  it('renders AppShell BottomNav dock when no modal is active', () => {
     const html = renderToString(
       <AppShell>
         <div>Page Content</div>
       </AppShell>
     );
 
-    expect(html).toContain('z-50');
-    expect(html).toContain('data-purpose="floating-dock-shell"');
-    expect(html).toContain('w-14 border-r border-outline-variant/40');
+    expect(html).toContain('data-purpose="bottom-nav-shell"');
+    expect(html).toContain('data-purpose="bottom-nav-desktop"');
+    expect(html).toContain('data-purpose="bottom-nav-mobile"');
   });
 
-  it('sets aria-hidden on footer dock when modal is active', () => {
+  it('hides BottomNav dock when modal is active', () => {
     useUIStore.setState({ isModalOpen: true });
     const htmlModalOpen = renderToString(
       <AppShell>
         <div>Page Content</div>
       </AppShell>
     );
-    expect(htmlModalOpen).toContain('aria-hidden="true"');
+    expect(htmlModalOpen).not.toContain('data-purpose="bottom-nav-shell"');
 
     useUIStore.setState({ isModalOpen: false, isCreateProjectOpen: true });
     const htmlCreateOpen = renderToString(
@@ -73,7 +73,7 @@ describe('Modal State Synchronization & Footer Dock Auto-Hide Mechanics', () => 
         <div>Page Content</div>
       </AppShell>
     );
-    expect(htmlCreateOpen).toContain('aria-hidden="true"');
+    expect(htmlCreateOpen).not.toContain('data-purpose="bottom-nav-shell"');
 
     useUIStore.setState({ isModalOpen: false, isCreateProjectOpen: false });
     const htmlModalClosed = renderToString(
@@ -81,7 +81,7 @@ describe('Modal State Synchronization & Footer Dock Auto-Hide Mechanics', () => 
         <div>Page Content</div>
       </AppShell>
     );
-    expect(htmlModalClosed).toContain('aria-hidden="false"');
+    expect(htmlModalClosed).toContain('data-purpose="bottom-nav-shell"');
   });
 
   it('enforces z-[100] on modal container overlay to ensure it layers above dock (z-50)', () => {

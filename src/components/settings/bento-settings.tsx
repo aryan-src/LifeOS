@@ -12,8 +12,8 @@ import {
   Save,
   User,
   Wallet,
-  Trash2,
 } from 'lucide-react';
+import HoldButton from '@/components/kokonutui/hold-button';
 import type { Profile } from '@/types/database.types';
 import { updateProfile, signOutAction } from '@/lib/actions/profile';
 import {
@@ -280,6 +280,13 @@ export function BentoSettings({ initialProfile, userEmail }: BentoSettingsProps)
   };
 
   const initials = getInitials(displayName);
+  const themeLabelMap: Record<ThemeMode, string> = {
+    'monsoon-garden': 'Monsoon Garden',
+    'monsoon-night': 'Monsoon Night',
+    light: 'Light',
+    dark: 'Dark',
+    system: 'System',
+  };
 
   return (
     <div
@@ -292,26 +299,8 @@ export function BentoSettings({ initialProfile, userEmail }: BentoSettingsProps)
       >
         <div
           data-purpose="settings-workspace"
-          className="flex flex-col gap-4 min-w-0 pb-0"
+          className="flex flex-col gap-5 min-w-0 pb-0"
         >
-          {/* Settings Header */}
-          <PageHeader
-            title="Settings"
-            align="center"
-            className="!border-b-0 !pb-0 !mb-0 [&_h1]:text-[clamp(1.875rem,1.4vw+1.1rem,2.5rem)] [&_h1]:leading-[1.08]"
-            actions={
-              <button
-                type="button"
-                onClick={handleSaveChanges}
-                disabled={isPending}
-                className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-secondary px-4 py-2 font-sans text-xs md:text-sm font-medium text-on-secondary transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
-              >
-                <Save className="h-4 w-4" aria-hidden="true" />
-                <span>{isPending ? 'Saving...' : 'Save Changes'}</span>
-              </button>
-            }
-          />
-
           {saveError && (
             <div
               role="alert"
@@ -321,99 +310,89 @@ export function BentoSettings({ initialProfile, userEmail }: BentoSettingsProps)
             </div>
           )}
 
-          {/* Main 12-Column Responsive Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            {/* Card 1: Profile */}
-            <div className="lg:col-span-7">
+          {/* Split Summary Layout: Left Editable Stream (8 cols) + Right Live Summary Rail (4 cols) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left Editable Settings Stream */}
+            <div className="lg:col-span-8 flex flex-col gap-5">
+              <PageHeader
+                title="Settings"
+                align="baseline"
+                className="!border-b-0 !pb-0 !mb-0 [&_h1]:text-[clamp(1.875rem,1.4vw+1.1rem,2.5rem)] [&_h1]:leading-[1.08]"
+              />
+
+              {/* Account Block */}
               <Card
                 as="section"
                 id="sectionProfile"
                 data-purpose="settings-section-card"
                 padding="none"
                 surface="lowest"
-                className="space-y-5 h-full rounded-2xl border-outline-variant p-5 sm:p-6"
+                className="space-y-5 rounded-2xl border-outline-variant p-5 sm:p-6"
               >
-                <div className="flex items-center gap-3 border-b border-outline-variant/40 pb-4">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-container-low text-on-surface">
+                <div className="flex items-center gap-3 border-b border-outline-variant/40 pb-3">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-surface-container-low text-on-surface">
                     <User className="h-4 w-4" aria-hidden="true" />
                   </div>
-                  <h2 className="font-sans text-headline-sm font-semibold text-on-surface">
-                    Profile
+                  <h2 className="font-sans text-card-title font-semibold text-on-surface">
+                    Account
                   </h2>
                 </div>
 
-                <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                  {initialProfile.avatar_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={initialProfile.avatar_url}
-                      alt=""
-                      className="h-16 w-16 shrink-0 rounded-full border border-outline-variant object-cover"
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="settings-display-name"
+                      className="block font-mono text-[11px] font-medium uppercase tracking-wider text-on-surface-variant"
+                    >
+                      Display Name
+                    </label>
+                    <input
+                      id="settings-display-name"
+                      type="text"
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      placeholder="Your name"
+                      className="w-full rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2 font-sans text-body-sm text-on-surface focus:border-secondary focus:bg-surface-container-lowest focus:outline-none"
                     />
-                  ) : (
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary font-mono text-headline-md font-semibold text-on-primary">
-                      {initials}
-                    </div>
-                  )}
+                  </div>
 
-                  <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="space-y-1.5">
-                      <label
-                        htmlFor="settings-display-name"
-                        className="block font-sans text-label-sm font-medium uppercase tracking-wider text-on-surface-variant"
-                      >
-                        Display Name
-                      </label>
-                      <input
-                        id="settings-display-name"
-                        type="text"
-                        value={displayName}
-                        onChange={(e) => setDisplayName(e.target.value)}
-                        placeholder="Your name"
-                        className="w-full rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2 font-sans text-body-sm text-on-surface focus:border-secondary focus:bg-surface-container-lowest focus:outline-none"
-                      />
-                    </div>
-
-                    {userEmail && (
-                      <div className="space-y-1.5">
-                        <span className="block font-sans text-label-sm font-medium uppercase tracking-wider text-on-surface-variant">
-                          Account Email
-                        </span>
-                        <div className="rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2 font-mono text-label-sm text-on-surface-variant truncate">
-                          {userEmail}
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="space-y-1.5 sm:col-span-2">
-                      <span className="block font-sans text-label-sm font-medium uppercase tracking-wider text-on-surface-variant">
-                        Timezone
-                      </span>
-                      <div className="rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2 font-mono text-label-sm text-on-surface">
-                        {initialProfile.timezone || 'Synced automatically from browser'}
-                      </div>
+                  <div className="space-y-1.5">
+                    <span className="block font-mono text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">
+                      Timezone
+                    </span>
+                    <div className="rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2 font-mono text-label-sm text-on-surface truncate">
+                      {initialProfile.timezone || 'Synced automatically from browser'}
                     </div>
                   </div>
+
+                  {userEmail && (
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <span className="block font-mono text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">
+                        Account Email
+                      </span>
+                      <div className="rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2 font-mono text-label-sm text-on-surface-variant truncate">
+                        {userEmail}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </Card>
-            </div>
 
-            {/* Card 2: Goals */}
-            <div className="lg:col-span-5">
+              {/* Pacing & Focus Block */}
               <Card
                 as="section"
                 id="sectionFinance"
                 data-purpose="settings-section-card"
                 padding="none"
                 surface="lowest"
-                className="space-y-5 h-full rounded-2xl border-outline-variant p-5 sm:p-6"
+                className="space-y-5 rounded-2xl border-outline-variant p-5 sm:p-6"
               >
-                <div className="flex items-center gap-3 border-b border-outline-variant/40 pb-4">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-container-low text-secondary">
+                <div className="flex items-center gap-3 border-b border-outline-variant/40 pb-3">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-surface-container-low text-secondary">
                     <Wallet className="h-4 w-4" aria-hidden="true" />
                   </div>
-                  <h2 className="font-sans text-headline-sm font-semibold text-on-surface">
-                    Goals
+                  <h2 className="font-sans text-card-title font-semibold text-on-surface">
+                    Pacing &amp; Focus
                   </h2>
                 </div>
 
@@ -421,9 +400,9 @@ export function BentoSettings({ initialProfile, userEmail }: BentoSettingsProps)
                   <div className="space-y-1.5">
                     <label
                       htmlFor="settings-allowance"
-                      className="block font-sans text-label-sm font-medium uppercase tracking-wider text-on-surface-variant"
+                      className="block font-mono text-[11px] font-medium uppercase tracking-wider text-on-surface-variant"
                     >
-                      Monthly Allowance Target
+                      Monthly Allowance
                     </label>
                     <div className="relative">
                       <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-body-sm text-on-surface-variant">
@@ -446,7 +425,7 @@ export function BentoSettings({ initialProfile, userEmail }: BentoSettingsProps)
                   <div className="space-y-1.5">
                     <label
                       htmlFor="settings-currency"
-                      className="block font-sans text-label-sm font-medium uppercase tracking-wider text-on-surface-variant"
+                      className="block font-mono text-[11px] font-medium uppercase tracking-wider text-on-surface-variant"
                     >
                       Currency
                     </label>
@@ -465,17 +444,16 @@ export function BentoSettings({ initialProfile, userEmail }: BentoSettingsProps)
                   </div>
                 </div>
 
-                {/* Editable Daily Focus Goal */}
                 <div className="space-y-2">
-                  <label className="block font-sans text-label-sm font-medium uppercase tracking-wider text-on-surface-variant">
+                  <label className="block font-mono text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">
                     Daily focus goal
                   </label>
-                  <div className="grid grid-cols-4 gap-2.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     {[
-                      { label: '2h', minutes: 120 },
-                      { label: '3h', minutes: 180 },
-                      { label: '4h', minutes: 240 },
-                      { label: '6h', minutes: 360 },
+                      { label: '2h / day', minutes: 120 },
+                      { label: '3h / day', minutes: 180 },
+                      { label: '4h / day', minutes: 240 },
+                      { label: '6h / day', minutes: 360 },
                     ].map((opt) => {
                       const isSelected = focusGoalMinutes === opt.minutes;
                       return (
@@ -483,9 +461,9 @@ export function BentoSettings({ initialProfile, userEmail }: BentoSettingsProps)
                           key={opt.minutes}
                           type="button"
                           onClick={() => setFocusGoalMinutes(opt.minutes)}
-                          className={`rounded-xl py-2 px-3 font-mono text-label-md font-medium transition-colors cursor-pointer ${
+                          className={`rounded-xl py-2 px-3 font-mono text-label-sm font-medium transition-colors cursor-pointer ${
                             isSelected
-                              ? 'bg-secondary text-on-secondary font-semibold'
+                              ? 'bg-primary text-on-primary font-semibold'
                               : 'bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant'
                           }`}
                           style={LINING_NUMS_STYLE}
@@ -496,184 +474,202 @@ export function BentoSettings({ initialProfile, userEmail }: BentoSettingsProps)
                     })}
                   </div>
                 </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 rounded-xl border border-outline-variant bg-surface-container-low p-4">
-                  <div>
-                    <span className="font-sans text-label-sm font-medium uppercase tracking-wider text-on-surface-variant">
-                      Calculated Safe Pace
-                    </span>
-                    <div
-                      className="mt-1 font-mono text-stat-lg font-semibold text-secondary"
-                      style={LINING_NUMS_STYLE}
-                    >
-                      {currencySymbol}
-                      {safePaceDaily} / day
-                    </div>
-                  </div>
-
-                  <div>
-                    <span className="font-sans text-label-sm font-medium uppercase tracking-wider text-on-surface-variant">
-                      Daily Focus Goal
-                    </span>
-                    <div
-                      className="mt-1 font-mono text-stat-lg font-semibold text-on-surface"
-                      style={LINING_NUMS_STYLE}
-                    >
-                      {Math.round(focusGoalMinutes / 60)}h / day
-                    </div>
-                  </div>
-                </div>
               </Card>
-            </div>
 
-            {/* Card 3: Appearance (Full 12 Cols) */}
-            <div className="lg:col-span-12">
+              {/* Theme Block */}
               <Card
                 as="section"
                 id="sectionAppearance"
                 data-purpose="settings-section-card"
                 padding="none"
                 surface="lowest"
-                className="space-y-5 rounded-2xl border-outline-variant p-5 sm:p-6"
+                className="space-y-4 rounded-2xl border-outline-variant p-5 sm:p-6"
               >
-                <div className="flex items-center gap-3 border-b border-outline-variant/40 pb-4">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-container-low text-on-surface">
-                    <Palette className="h-4 w-4" aria-hidden="true" />
+                <div className="flex items-center justify-between gap-3 border-b border-outline-variant/40 pb-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-surface-container-low text-on-surface">
+                      <Palette className="h-4 w-4" aria-hidden="true" />
+                    </div>
+                    <h2 className="font-sans text-card-title font-semibold text-on-surface">
+                      Theme
+                    </h2>
                   </div>
-                  <h2 className="font-sans text-headline-sm font-semibold text-on-surface">
-                    Appearance
-                  </h2>
+                  <SwitchButton
+                    size="sm"
+                    theme={resolveDarkMode(themeMode, false) ? 'dark' : 'light'}
+                    onThemeChange={(next) => {
+                      applyAndSaveTheme(resolveToggledLifeOSTheme(themeMode, next));
+                    }}
+                  />
                 </div>
 
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                  <div className="flex-1 w-full space-y-3">
-                    <ThemeModeSelector value={themeMode} onChange={handleSelectTheme} />
-                  </div>
-                  <div className="shrink-0 flex flex-col items-start md:items-end gap-2 rounded-xl border border-outline-variant/60 bg-surface-container-low p-4">
-                    <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">
-                      Quick Mode
-                    </span>
-                    <SwitchButton
-                      size="lg"
-                      theme={resolveDarkMode(themeMode, false) ? 'dark' : 'light'}
-                      onThemeChange={(next) => {
-                        applyAndSaveTheme(resolveToggledLifeOSTheme(themeMode, next));
-                      }}
-                    />
-                  </div>
-                </div>
+                <ThemeModeSelector value={themeMode} onChange={handleSelectTheme} />
               </Card>
             </div>
 
-            {/* Card 4: Your data (Full 12 Cols) */}
-            <div className="lg:col-span-12">
+            {/* Right Live Configuration Summary Rail */}
+            <aside
+              aria-label="Configuration summary"
+              className="lg:col-span-4 flex flex-col gap-5 lg:sticky lg:top-20"
+            >
+              {/* Live Summary + Primary Save Card */}
+              <Card
+                padding="none"
+                surface="lowest"
+                className="rounded-2xl border-outline-variant p-5 sm:p-6 flex flex-col gap-5"
+              >
+                <div className="flex items-center gap-3.5">
+                  {initialProfile.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={initialProfile.avatar_url}
+                      alt=""
+                      className="h-12 w-12 shrink-0 rounded-full border border-outline-variant object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary font-mono text-card-title font-semibold text-on-primary">
+                      {initials}
+                    </div>
+                  )}
+                  <div className="min-w-0 flex flex-col">
+                    <span className="font-sans text-card-title font-semibold text-on-surface truncate">
+                      {displayName.trim() || 'Your Workspace'}
+                    </span>
+                    <span className="font-mono text-[11px] text-on-surface-variant truncate">
+                      {initialProfile.timezone || 'Local Timezone'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-secondary/20 bg-secondary-container/50 p-4 flex flex-col gap-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-on-surface-variant">
+                      Calculated Safe Pace
+                    </span>
+                    <span
+                      className="font-mono text-body-sm font-semibold text-secondary"
+                      style={LINING_NUMS_STYLE}
+                    >
+                      {currencySymbol}
+                      {safePaceDaily} / day
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-on-surface-variant">
+                      Focus Target
+                    </span>
+                    <span
+                      className="font-mono text-body-sm font-medium text-on-surface"
+                      style={LINING_NUMS_STYLE}
+                    >
+                      {Math.round(focusGoalMinutes / 60)}h / day
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-on-surface-variant">
+                      Theme
+                    </span>
+                    <span className="font-mono text-body-sm font-medium text-on-surface">
+                      {themeLabelMap[themeMode]}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleSaveChanges}
+                  disabled={isPending}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 font-sans text-body-sm font-medium text-on-primary transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+                >
+                  <Save className="h-4 w-4" aria-hidden="true" />
+                  <span>{isPending ? 'Saving...' : 'Save Changes'}</span>
+                </button>
+              </Card>
+
+              {/* Quick Backups & Session Card */}
               <Card
                 as="section"
                 id="sectionData"
                 data-purpose="settings-section-card"
                 padding="none"
                 surface="lowest"
-                className="space-y-4 rounded-2xl border-outline-variant p-5 sm:p-6"
+                className="rounded-2xl border-outline-variant p-5 sm:p-6 flex flex-col gap-4"
               >
-                <div className="flex items-center gap-3 border-b border-outline-variant/40 pb-4">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-container-low text-secondary">
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <h2 className="font-sans text-headline-sm font-semibold text-on-surface">
-                    Your data
-                  </h2>
-                </div>
+                <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">
+                  Backups &amp; Access
+                </span>
 
-                <div className="space-y-2.5">
+                <div className="flex flex-col gap-2">
                   <button
                     type="button"
                     onClick={() => void handleRealExport('notes')}
                     disabled={exportBusy !== null}
-                    className="flex w-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-low px-4 py-3 text-left transition-colors hover:bg-surface-container disabled:opacity-60 cursor-pointer"
+                    className="flex w-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2.5 text-left transition-colors hover:border-secondary hover:bg-surface-container disabled:opacity-60 cursor-pointer"
                   >
-                    <div className="flex items-center gap-3">
-                      <FileText className="h-4 w-4 text-secondary" aria-hidden="true" />
-                      <div>
-                        <div className="font-sans text-body-sm font-medium text-on-surface">
-                          Notes Markdown Archive
-                        </div>
-                        <div className="font-mono text-[11px] text-on-surface-variant">
-                          .zip of markdown notes
-                        </div>
-                      </div>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <FileText className="h-4 w-4 text-secondary shrink-0" aria-hidden="true" />
+                      <span className="font-sans text-body-sm font-medium text-on-surface truncate">
+                        Notes Markdown Archive
+                      </span>
                     </div>
-                    <span className="font-mono text-label-sm text-secondary">
-                      {exportBusy === 'notes' ? 'Exporting...' : 'Download'}
-                    </span>
+                    <Download className="h-4 w-4 text-secondary shrink-0" aria-hidden="true" />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => void handleRealExport('csv')}
                     disabled={exportBusy !== null}
-                    className="flex w-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-low px-4 py-3 text-left transition-colors hover:bg-surface-container disabled:opacity-60 cursor-pointer"
+                    className="flex w-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2.5 text-left transition-colors hover:border-secondary hover:bg-surface-container disabled:opacity-60 cursor-pointer"
                   >
-                    <div className="flex items-center gap-3">
-                      <FileSpreadsheet className="h-4 w-4 text-secondary" aria-hidden="true" />
-                      <div>
-                        <div className="font-sans text-body-sm font-medium text-on-surface">
-                          Spreadsheet Tables
-                        </div>
-                        <div className="font-mono text-[11px] text-on-surface-variant">
-                          Expenses, assignments, tasks, habits (.zip CSV)
-                        </div>
-                      </div>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <FileSpreadsheet className="h-4 w-4 text-secondary shrink-0" aria-hidden="true" />
+                      <span className="font-sans text-body-sm font-medium text-on-surface truncate">
+                        Spreadsheet Tables
+                      </span>
                     </div>
-                    <span className="font-mono text-label-sm text-secondary">
-                      {exportBusy === 'csv' ? 'Exporting...' : 'Download'}
-                    </span>
+                    <Download className="h-4 w-4 text-secondary shrink-0" aria-hidden="true" />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => void handleRealExport('json')}
                     disabled={exportBusy !== null}
-                    className="flex w-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-low px-4 py-3 text-left transition-colors hover:bg-surface-container disabled:opacity-60 cursor-pointer"
+                    className="flex w-full items-center justify-between rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2.5 text-left transition-colors hover:border-secondary hover:bg-surface-container disabled:opacity-60 cursor-pointer"
                   >
-                    <div className="flex items-center gap-3">
-                      <FileJson className="h-4 w-4 text-secondary" aria-hidden="true" />
-                      <div>
-                        <div className="font-sans text-body-sm font-medium text-on-surface">
-                          Full Account Snapshot
-                        </div>
-                        <div className="font-mono text-[11px] text-on-surface-variant">
-                          Complete structured JSON backup
-                        </div>
-                      </div>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <FileJson className="h-4 w-4 text-secondary shrink-0" aria-hidden="true" />
+                      <span className="font-sans text-body-sm font-medium text-on-surface truncate">
+                        Full Account Snapshot
+                      </span>
                     </div>
-                    <span className="font-mono text-label-sm text-secondary">
-                      {exportBusy === 'json' ? 'Exporting...' : 'Download'}
-                    </span>
+                    <Download className="h-4 w-4 text-secondary shrink-0" aria-hidden="true" />
                   </button>
                 </div>
 
-                <div className="border-t border-outline-variant/40 pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <div className="flex items-center gap-2.5 pt-1 border-t border-outline-variant/40">
                   <form action={signOutAction} className="flex-1">
                     <button
                       type="submit"
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-2.5 font-sans text-body-sm font-medium text-on-surface transition-colors hover:bg-surface-container cursor-pointer"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-outline-variant bg-surface-container-lowest px-3 py-2 font-sans text-label-sm font-medium text-on-surface transition-colors hover:bg-surface-container cursor-pointer"
                     >
-                      <LogOut className="h-4 w-4" aria-hidden="true" />
+                      <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Sign Out</span>
                     </button>
                   </form>
 
-                  <button
-                    type="button"
-                    onClick={() => setIsDeleteModalOpen(true)}
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-error/50 bg-surface-container-lowest px-4 py-2.5 font-sans text-body-sm font-medium text-error transition-colors hover:bg-error/10 hover:border-error/80 cursor-pointer"
+                  <HoldButton
+                    variant="red"
+                    holdDuration={1200}
+                    holdingLabel="Keep holding..."
+                    completeLabel="Confirming..."
+                    onHoldComplete={() => setIsDeleteModalOpen(true)}
+                    className="flex-1 min-w-0 h-auto rounded-xl border-error/50 px-3 py-2 font-sans text-label-sm text-error cursor-pointer"
                   >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    <span>Delete account</span>
-                  </button>
+                    <span className="text-error">Delete account</span>
+                  </HoldButton>
                 </div>
               </Card>
-            </div>
+            </aside>
           </div>
 
           {/* Delete Account Modal */}

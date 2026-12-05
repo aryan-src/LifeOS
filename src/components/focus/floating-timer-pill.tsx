@@ -55,8 +55,9 @@ export function FloatingTimerPill({
     return null;
   }
 
-  // Mobile dock toggle sits at bottom-5 (20px) with ~44px height; desktop dock sits on the left
-  const bottomOffsetClass = isDockHidden ? 'bottom-5' : 'bottom-[108px] md:bottom-5';
+  const bottomOffsetClass = isDockHidden
+    ? 'bottom-5'
+    : 'bottom-[calc(var(--bottom-nav-h,76px)+env(safe-area-inset-bottom,0px)+12px)]';
   const countdown = formatCountdownMMSS(remainingSeconds);
 
   const saveNotice = getSaveNoticeContent({

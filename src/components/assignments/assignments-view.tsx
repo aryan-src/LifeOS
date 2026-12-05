@@ -15,6 +15,7 @@ import { AssignmentRow } from './assignment-row';
 import { AssignmentModal } from './assignment-modal';
 import { GradeModal } from './grade-modal';
 import { AssignmentsSummaryCards } from './assignments-summary-cards';
+import { formatEstimate } from '@/lib/time/estimate';
 import { PageTitle } from '@/components/ui/page-title';
 import {
   NavHeaderTabs,
@@ -126,6 +127,7 @@ function BentoAssignmentRow({
     assignment.status !== 'submitted' &&
     assignment.status !== 'graded';
   const isDueToday = calendarDueDate === today;
+  const formattedEstimate = formatEstimate(assignment.estimated_minutes);
 
   const pct =
     assignment.marks_achieved !== null &&
@@ -188,6 +190,14 @@ function BentoAssignmentRow({
               {isOverdue && ' (Overdue)'}
               {isDueToday && ' (Today)'}
             </span>
+            {formattedEstimate && (
+              <span
+                data-purpose="assignment-estimate-badge"
+                className="inline-flex items-center gap-1 rounded-md border border-outline-variant/60 bg-surface-container px-1.5 py-0.5 text-[10px] text-on-surface-variant shrink-0"
+              >
+                {formattedEstimate}
+              </span>
+            )}
           </div>
         </div>
 
@@ -479,6 +489,10 @@ export function AssignmentsView({
               : existing.marks_achieved,
           total_marks:
             data.total_marks !== undefined ? data.total_marks : existing.total_marks,
+          estimated_minutes:
+            data.estimated_minutes !== undefined
+              ? data.estimated_minutes
+              : existing.estimated_minutes,
           project: targetProject
             ? {
                 id: targetProject.id,
@@ -508,6 +522,7 @@ export function AssignmentsView({
         project_id: data.project_id || null,
         marks_achieved: data.marks_achieved || null,
         total_marks: data.total_marks || null,
+        estimated_minutes: data.estimated_minutes ?? null,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         project: targetProject

@@ -49,6 +49,7 @@ export type SmartEditableField =
   | 'dueDate'
   | 'habit'
   | 'minutes'
+  | 'estimated_minutes'
   | 'label'
   | 'name'
   | 'text'
@@ -66,6 +67,7 @@ export interface SmartIntentFields {
   dueDate?: string | null;
   habit?: string | null;
   minutes?: number | null;
+  estimated_minutes?: number | null;
   label?: string | null;
   name?: string | null;
   description?: string | null;

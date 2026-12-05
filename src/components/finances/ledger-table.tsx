@@ -20,15 +20,7 @@ import {
   Plus,
   AlertTriangle,
 } from 'lucide-react';
-import {
-  GlassPagination,
-  GlassPaginationContent,
-  GlassPaginationItem,
-  GlassPaginationLink,
-  GlassPaginationPrevious,
-  GlassPaginationNext,
-  GlassPaginationEllipsis,
-} from '@/components/ui/glass-pagination';
+import { ContinuousPagination } from '@/components/ui/continuous-pagination';
 
 export interface LedgerTableProps {
   transactions: TransactionWithRelations[];
@@ -248,10 +240,6 @@ export function LedgerTable({
   const paginatedTransactions = filteredItems.slice(
     startIndex,
     startIndex + itemsPerPage
-  );
-  const paginationPages = useMemo(
-    () => getPaginationPages(safeCurrentPage, totalPages),
-    [safeCurrentPage, totalPages]
   );
 
   const timeframeTitle =
@@ -629,7 +617,7 @@ export function LedgerTable({
 
         {/* Pagination Footer */}
         <div
-          className="border-t fin-hairline px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+          className="border-t fin-hairline px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3"
           data-purpose="table-pagination"
         >
           <span
@@ -648,59 +636,12 @@ export function LedgerTable({
             </strong>
           </span>
 
-          <GlassPagination className="mx-0 w-auto justify-center sm:justify-end">
-            <GlassPaginationContent>
-              <GlassPaginationItem>
-                <GlassPaginationPrevious
-                  className="size-7 text-[11px]"
-                  disabled={safeCurrentPage <= 1}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (safeCurrentPage > 1) setCurrentPage((p) => p - 1);
-                  }}
-                />
-              </GlassPaginationItem>
-
-              {paginationPages.map((page, index) => {
-                if (typeof page === 'string') {
-                  return (
-                    <GlassPaginationItem key={`ellipsis-${index}`}>
-                      <GlassPaginationEllipsis className="size-7" />
-                    </GlassPaginationItem>
-                  );
-                }
-
-                const isActivePage = safeCurrentPage === page;
-
-                return (
-                  <GlassPaginationItem key={page}>
-                    <GlassPaginationLink
-                      className="size-7 text-[11px] font-mono"
-                      data-purpose={isActivePage ? 'finances-page-active' : undefined}
-                      isActive={isActivePage}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setCurrentPage(page);
-                      }}
-                    >
-                      {page}
-                    </GlassPaginationLink>
-                  </GlassPaginationItem>
-                );
-              })}
-
-              <GlassPaginationItem>
-                <GlassPaginationNext
-                  className="size-7 text-[11px]"
-                  disabled={safeCurrentPage >= totalPages}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (safeCurrentPage < totalPages) setCurrentPage((p) => p + 1);
-                  }}
-                />
-              </GlassPaginationItem>
-            </GlassPaginationContent>
-          </GlassPagination>
+          <ContinuousPagination
+            page={safeCurrentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            activePageDataPurpose="finances-page-active"
+          />
         </div>
       </section>
 

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { updateTaskStatus, type TaskWithProject } from '@/lib/actions/tasks';
 import { getLocalDateString } from '@/lib/utils/date';
+import { formatEstimate } from '@/lib/time/estimate';
 
 interface TodayFocusCardProps {
   initialTasks: TaskWithProject[];
@@ -153,7 +154,10 @@ export function TodayFocusCard({
           ) : (
             displayTasks.map((task) => {
               const isOverdue = !!(task.due_date && task.due_date < todayStr);
-              const subtitle = task.project?.title || (task.due_date ? `Due ${task.due_date}` : 'General task');
+              const formattedEst = formatEstimate(task.estimated_minutes);
+              const baseSubtitle =
+                task.project?.title || (task.due_date ? `Due ${task.due_date}` : 'General task');
+              const subtitle = formattedEst ? `${baseSubtitle} · ${formattedEst}` : baseSubtitle;
 
               return (
                 <div

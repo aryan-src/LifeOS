@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import {
   createTaskSchema,
+  updateTaskSchema,
   toggleTaskSchema,
   createTransactionSchema,
   updateTransactionSchema,
   createNoteSchema,
   createProjectSchema,
   createAssignmentSchema,
+  updateAssignmentSchema,
   gradeAssignmentSchema,
   createHabitSchema,
   toggleHabitLogSchema,
@@ -57,6 +59,27 @@ describe('Server Action Zod Validation Schemas', () => {
         targetCompletedState: true,
       });
       expect(res.success).toBe(false);
+    });
+
+    it('validates optional estimated_minutes (5..1440, int, nullable) in createTaskSchema and updateTaskSchema', () => {
+      expect(createTaskSchema.safeParse({ title: 'Essay', estimated_minutes: 90 }).success).toBe(true);
+      expect(createTaskSchema.safeParse({ title: 'Essay', estimated_minutes: null }).success).toBe(true);
+      expect(createTaskSchema.safeParse({ title: 'Essay', estimated_minutes: '' }).success).toBe(true);
+      expect(createTaskSchema.safeParse({ title: 'Essay', estimated_minutes: 4 }).success).toBe(false);
+      expect(createTaskSchema.safeParse({ title: 'Essay', estimated_minutes: 1441 }).success).toBe(false);
+      expect(createTaskSchema.safeParse({ title: 'Essay', estimated_minutes: 45.5 }).success).toBe(false);
+
+      const updateOk = updateTaskSchema.safeParse({
+        taskId: '123e4567-e89b-12d3-a456-426614174000',
+        estimated_minutes: 120,
+      });
+      expect(updateOk.success).toBe(true);
+      expect(
+        updateTaskSchema.safeParse({
+          taskId: '123e4567-e89b-12d3-a456-426614174000',
+          estimated_minutes: 3,
+        }).success
+      ).toBe(false);
     });
   });
 
@@ -209,6 +232,34 @@ describe('Server Action Zod Validation Schemas', () => {
         total_marks: 100,
       });
       expect(res.success).toBe(true);
+    });
+
+    it('validates optional estimated_minutes (5..1440, int, nullable) in createAssignmentSchema and updateAssignmentSchema', () => {
+      expect(
+        createAssignmentSchema.safeParse({ subject: 'CS', title: 'Lab', estimated_minutes: 60 }).success
+      ).toBe(true);
+      expect(
+        createAssignmentSchema.safeParse({ subject: 'CS', title: 'Lab', estimated_minutes: null }).success
+      ).toBe(true);
+      expect(
+        createAssignmentSchema.safeParse({ subject: 'CS', title: 'Lab', estimated_minutes: 4 }).success
+      ).toBe(false);
+      expect(
+        createAssignmentSchema.safeParse({ subject: 'CS', title: 'Lab', estimated_minutes: 1441 }).success
+      ).toBe(false);
+
+      expect(
+        updateAssignmentSchema.safeParse({
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          estimated_minutes: 90,
+        }).success
+      ).toBe(true);
+      expect(
+        updateAssignmentSchema.safeParse({
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          estimated_minutes: 90.2,
+        }).success
+      ).toBe(false);
     });
   });
 

@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Open Source License',
-  description: 'LifeOS is licensed under the standard MIT License.',
+  description: 'Stash is licensed under the standard MIT License.',
 };
 
 export default function LicensePage() {
@@ -42,7 +42,7 @@ export default function LicensePage() {
             MIT License
           </h1>
           <p className="text-base text-textMuted dark:text-zinc-400 leading-relaxed">
-            Copyright &copy; 2026 Aryan Prajapati. LifeOS is open source software distributed under the terms of the MIT License.
+            Copyright &copy; 2026 Aryan Prajapati. Stash is open source software distributed under the terms of the MIT License.
           </p>
         </div>
 
@@ -73,7 +73,7 @@ export default function LicensePage() {
 
         {/* Footer */}
         <div className="pt-8 border-t border-borderWarm dark:border-zinc-800 flex items-center justify-between text-xs font-mono text-textSubtle">
-          <span>LifeOS Architecture</span>
+          <span>Stash Architecture</span>
           <Link href="/privacy" className="hover:text-textMain dark:hover:text-zinc-200 transition-colors">
             Privacy Statement
           </Link>

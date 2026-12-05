@@ -19,14 +19,14 @@ describe('LifeOS Editorial Landing Page', () => {
     const html = renderToString(<HeroLandingPage />);
 
     // Brand and Navigation
-    expect(html).toContain('Life<span>OS</span>');
+    expect(html).toContain('Stash');
     expect(html).toContain('Start free');
     expect(html).toContain('Skip to content');
 
     // Hero Section
     expect(html).toContain('Your whole student life, tracked on one calm screen');
     expect(html).toContain(
-      'LifeOS keeps your pocket money, daily tasks, habits, projects and ideas together'
+      'Stash keeps your pocket money, daily tasks, habits, projects and ideas together'
     );
 
     // Sample Dashboard Mock Cards
@@ -49,7 +49,7 @@ describe('LifeOS Editorial Landing Page', () => {
     expect(html).toContain('The problem');
     expect(html).toContain('Money in one app, tasks in another, ideas in a third');
     expect(html).toContain('Five tabs, five logins, and no single view of where you stand.');
-    expect(html).toContain('With LifeOS');
+    expect(html).toContain('With Stash');
 
     // Tagline Section
     expect(html).toContain('Plan');
@@ -72,7 +72,7 @@ describe('LifeOS Editorial Landing Page', () => {
 
     // FAQ Section
     expect(html).toContain('Questions, answered');
-    expect(html).toContain('What is LifeOS?');
+    expect(html).toContain('What is Stash?');
     expect(html).toContain('Is it really free?');
     expect(html).toContain('Do I need a card to sign up?');
     expect(html).toContain('Is my data private?');
@@ -81,8 +81,8 @@ describe('LifeOS Editorial Landing Page', () => {
     expect(html).toContain('aryan.prajapati.dev@gmail.com');
 
     // Final CTA & Footer
-    expect(html).toContain('Put your whole day on one screen');
-    expect(html).toContain('© 2026 LifeOS');
+    expect(html).toContain('Your day, already figured out.');
+    expect(html).toContain('© 2026 Stash');
 
     // Structured Data JSON-LD
     expect(html).toContain('application/ld+json');
@@ -99,17 +99,17 @@ describe('LifeOS Editorial Landing Page', () => {
     });
   });
 
-  it('footer contains mailto link and 2026 LifeOS copyright', () => {
+  it('footer contains mailto link and 2026 Stash copyright', () => {
     const html = renderToString(<Footer />);
     expect(html).toContain('href="mailto:aryan.prajapati.dev@gmail.com"');
-    expect(html).toContain('© 2026 LifeOS');
+    expect(html).toContain('© 2026 Stash');
   });
 
   it('JSON-LD schema matches FAQ schema.org specification', () => {
     expect(FAQ_JSON_LD['@context']).toBe('https://schema.org');
     expect(FAQ_JSON_LD['@type']).toBe('FAQPage');
     expect(FAQ_JSON_LD.mainEntity.length).toBe(7);
-    expect(FAQ_JSON_LD.mainEntity[0].name).toBe('What is LifeOS?');
+    expect(FAQ_JSON_LD.mainEntity[0].name).toBe('What is Stash?');
   });
 
   it('individual modular components render properly', () => {
@@ -121,8 +121,8 @@ describe('LifeOS Editorial Landing Page', () => {
     expect(renderToString(<Benefits />)).toContain('Five trackers');
     expect(renderToString(<HowItWorks />)).toContain('Set up once');
     expect(renderToString(<FAQ />)).toContain('Questions, answered');
-    expect(renderToString(<FinalCTA />)).toContain('Put your whole day');
-    expect(renderToString(<Footer />)).toContain('© 2026 LifeOS');
+    expect(renderToString(<FinalCTA />)).toContain('Your day, already figured out.');
+    expect(renderToString(<Footer />)).toContain('© 2026 Stash');
   });
 
   it('renders with the isolated .landing wrapper without dark mode classes', () => {

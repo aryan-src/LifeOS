@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/ui/page-title';
 
 export const metadata: Metadata = {
   title: 'Changelog & Release Notes',
-  description: 'Version history, updates, and releases for LifeOS personal dashboard.',
+  description: 'Version history, updates, and releases for Stash personal dashboard.',
 };
 
 export default function ChangelogPage() {
@@ -98,7 +98,7 @@ export default function ChangelogPage() {
 
         {/* Footer */}
         <div className="pt-8 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between text-xs font-mono text-stone-500">
-          <span>LifeOS Release Management</span>
+          <span>Stash Release Management</span>
           <Link href="/dashboard" className="hover:text-stone-900 dark:hover:text-stone-200 transition-colors">
             Launch Workspace
           </Link>

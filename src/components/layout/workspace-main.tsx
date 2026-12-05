@@ -36,7 +36,9 @@ export function WorkspaceMain({
     <main
       data-purpose="workspace-main"
       className={`w-full min-w-0 max-w-none flex-1 flex flex-col bg-surface transition-[padding] duration-300 ease-out ${
-        isDockHidden ? 'pb-6 md:pb-8' : 'pb-20 md:pb-8'
+        isDockHidden
+          ? 'pb-6 md:pb-8'
+          : 'pb-[calc(var(--bottom-nav-h,76px)+env(safe-area-inset-bottom,0px)+16px)]'
       } ${className}`}
     >
       {children}

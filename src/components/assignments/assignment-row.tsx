@@ -14,6 +14,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { getSubjectBadgeStyle } from './assignment-helpers';
+import { formatEstimate } from '@/lib/time/estimate';
 
 interface AssignmentRowProps {
   assignment: AssignmentWithProject;
@@ -51,6 +52,7 @@ export function AssignmentRow({
 
   const isDueToday = calendarDueDate === today;
   const isPendingSubmission = assignment.status === 'submission_pending';
+  const formattedEstimate = formatEstimate(assignment.estimated_minutes);
 
   const percentage =
     assignment.marks_achieved !== null &&
@@ -78,10 +80,23 @@ export function AssignmentRow({
           <span className="font-sans text-sm font-medium text-on-surface truncate">
             {assignment.title}
           </span>
-          {assignment.project && (
-            <span className="text-[11px] font-mono text-on-surface-variant truncate">
-              #{assignment.project.slug} • {assignment.project.title}
-            </span>
+          {(assignment.project || formattedEstimate) && (
+            <div className="flex flex-wrap items-center gap-2 mt-0.5 min-w-0">
+              {assignment.project && (
+                <span className="text-[11px] font-mono text-on-surface-variant truncate">
+                  #{assignment.project.slug} • {assignment.project.title}
+                </span>
+              )}
+              {formattedEstimate && (
+                <span
+                  data-purpose="assignment-estimate-badge"
+                  className="inline-flex items-center gap-1 rounded-md border border-outline-variant/60 bg-surface-container px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-on-surface-variant shrink-0"
+                >
+                  <Clock size={10} className="text-outline shrink-0" aria-hidden="true" />
+                  <span>{formattedEstimate}</span>
+                </span>
+              )}
+            </div>
           )}
         </div>
       </td>

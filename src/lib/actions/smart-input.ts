@@ -38,7 +38,7 @@ import {
 } from '@/lib/actions/focus-session';
 import { formatErrorMessage } from '@/lib/utils/errors';
 import { getTodayDate } from '@/lib/utils/date';
-import { isValidUuid } from '@/lib/validations';
+import { isValidUuid, estimatedMinutesSchema } from '@/lib/validations';
 import { fetchSmartInputContext } from '@/lib/smart-input/server-context';
 import {
   isValidCalendarDate,
@@ -315,6 +315,21 @@ export async function commitSmartIntents(
           };
         }
 
+        const rawEstimate = intent.fields.estimated_minutes;
+        if (rawEstimate !== undefined && rawEstimate !== null) {
+          const parsedEst = estimatedMinutesSchema.safeParse(rawEstimate);
+          if (!parsedEst.success) {
+            return {
+              success: false,
+              error: 'Invalid estimated duration.',
+              savedCount: undoTokens.length,
+              summary: '',
+              undoTokens,
+              affectedModules: Array.from(affectedModules),
+            };
+          }
+        }
+
         const normalizedTime = normalizeTimeString(intent.fields.time);
         const fd = new FormData();
         fd.append('title', title.slice(0, 255));
@@ -322,6 +337,9 @@ export async function commitSmartIntents(
         fd.append('priority', '2');
         if (normalizedTime) {
           fd.append('description', `Scheduled time: ${normalizedTime}`);
+        }
+        if (typeof rawEstimate === 'number') {
+          fd.append('estimated_minutes', String(rawEstimate));
         }
 
         const res = await createTask(null, fd);
@@ -354,6 +372,21 @@ export async function commitSmartIntents(
             undoTokens,
             affectedModules: Array.from(affectedModules),
           };
+        }
+
+        const rawEstimate = intent.fields.estimated_minutes;
+        if (rawEstimate !== undefined && rawEstimate !== null) {
+          const parsedEst = estimatedMinutesSchema.safeParse(rawEstimate);
+          if (!parsedEst.success) {
+            return {
+              success: false,
+              error: 'Invalid estimated duration.',
+              savedCount: undoTokens.length,
+              summary: '',
+              undoTokens,
+              affectedModules: Array.from(affectedModules),
+            };
+          }
         }
 
         if (intent.matchedId) {
@@ -390,6 +423,7 @@ export async function commitSmartIntents(
             title: title || existing.title,
             subject: intent.fields.course?.trim() || existing.subject,
             due_date: dueDate ?? existing.due_date,
+            ...(typeof rawEstimate === 'number' ? { estimated_minutes: rawEstimate } : {}),
           });
           if (!res.success) {
             return {
@@ -441,6 +475,7 @@ export async function commitSmartIntents(
             subject: (intent.fields.course?.trim() || 'General').slice(0, 100),
             due_date: dueDate,
             status: 'not_started',
+            ...(typeof rawEstimate === 'number' ? { estimated_minutes: rawEstimate } : {}),
           });
           if (!res.success || !res.data?.id) {
             return {

@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'LifeOS — A Quiet Personal Dashboard for Students and Builders';
+export const alt = 'Stash — A Quiet Personal Dashboard for Students and Builders';
 export const size = {
   width: 1200,
   height: 630,
@@ -71,7 +71,7 @@ export default function OpenGraphImage() {
                 color: '#1c1917',
               }}
             >
-              LifeOS
+              Stash
             </span>
           </div>
 

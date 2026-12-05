@@ -6,11 +6,11 @@ import Link from 'next/link';
 export function Footer() {
   return (
     <footer className="foot">
-      <Link className="logo" href="#main" aria-label="LifeOS, back to top">
-        Life<span>OS</span>
+      <Link className="logo" href="#main" aria-label="Stash, back to top">
+        Stash
       </Link>
       <a href="mailto:aryan.prajapati.dev@gmail.com">aryan.prajapati.dev@gmail.com</a>
-      <span>© 2026 LifeOS</span>
+      <span>© 2026 Stash</span>
     </footer>
   );
 }

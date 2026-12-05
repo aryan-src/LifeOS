@@ -35,7 +35,7 @@ describe('WorkspaceMain docked sidebar layout', () => {
     );
 
     expect(html).toContain('flex-1 flex flex-col bg-surface');
-    expect(html).toContain('pb-20 md:pb-8');
+    expect(html).toContain('pb-[calc(var(--bottom-nav-h,76px)+env(safe-area-inset-bottom,0px)+16px)]');
     expect(html).not.toContain('md:pl-24');
     expect(html).not.toContain('var(--footer-content-padding');
     expect(html).not.toContain('pb-24');
@@ -78,9 +78,9 @@ describe('WorkspaceMain docked sidebar layout', () => {
     );
 
     expect(html).toContain('data-purpose="workspace-body"');
-    expect(html).toContain('data-purpose="floating-dock-shell"');
-    expect(html).toContain('w-14 border-r border-outline-variant/40');
+    expect(html).toContain('data-purpose="bottom-nav-shell"');
     expect(html).toContain('data-purpose="workspace-main"');
+    expect(html).not.toContain('data-purpose="floating-dock-shell"');
     expect(html).not.toContain('liquid-footer-strip');
   });
 });

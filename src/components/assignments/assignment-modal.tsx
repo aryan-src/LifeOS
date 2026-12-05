@@ -7,6 +7,7 @@ import type { ProjectOption } from '@/lib/actions/projects-options';
 import type { AssignmentStatus } from '@/types/database.types';
 import { useModalA11y } from '@/hooks/use-modal-a11y';
 import { dueDateToCalendarDate, APP_TIMEZONE } from '@/lib/utils/date';
+import { EstimatedTimeField } from '@/components/ui/estimated-time-field';
 
 interface AssignmentModalProps {
   isOpen: boolean;
@@ -54,6 +55,10 @@ export function AssignmentModal({
   const [marksAchieved, setMarksAchieved] = useState<string>(
     initialAssignment?.marks_achieved ? String(initialAssignment.marks_achieved) : ''
   );
+  const [estimatedMinutes, setEstimatedMinutes] = useState<number | null>(
+    initialAssignment?.estimated_minutes ?? null
+  );
+  const [isEstimateValid, setIsEstimateValid] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -70,6 +75,8 @@ export function AssignmentModal({
       setProjectId(initialAssignment?.project_id || '');
       setTotalMarks(initialAssignment?.total_marks ? String(initialAssignment.total_marks) : '');
       setMarksAchieved(initialAssignment?.marks_achieved ? String(initialAssignment.marks_achieved) : '');
+      setEstimatedMinutes(initialAssignment?.estimated_minutes ?? null);
+      setIsEstimateValid(true);
       setError(null);
     }
   }, [isOpen, initialAssignment, defaultStatus, defaultDueDate, tz]);
@@ -88,6 +95,10 @@ export function AssignmentModal({
       setError('Please enter an assignment title.');
       return;
     }
+    if (!isEstimateValid) {
+      setError('Estimated time must be between 5m and 24h (e.g. 45m, 1.5h, 3 ghante).');
+      return;
+    }
 
     const payload: CreateAssignmentInput = {
       subject: subject.trim(),
@@ -97,6 +108,7 @@ export function AssignmentModal({
       project_id: projectId.trim() || null,
       total_marks: totalMarks ? parseFloat(totalMarks) : null,
       marks_achieved: marksAchieved ? parseFloat(marksAchieved) : null,
+      estimated_minutes: estimatedMinutes,
     };
 
     try {
@@ -271,6 +283,13 @@ export function AssignmentModal({
               </div>
             )}
           </div>
+
+          <EstimatedTimeField
+            label="Estimated time"
+            value={estimatedMinutes}
+            onChange={setEstimatedMinutes}
+            onValidityChange={setIsEstimateValid}
+          />
 
           {/* Action Buttons */}
           <div className="flex items-center justify-end gap-3 pt-3 mt-1 border-t border-outline-variant/40">

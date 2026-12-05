@@ -43,8 +43,8 @@ export function StreakMilestonesModal({
 
   const handleShareKeepsake = async () => {
     const shareText = active.isUnlocked
-      ? `Unlocked the ${active.title} milestone in LifeOS (${highestAchievedDays}-day best streak).`
-      : `Working toward ${active.title} in LifeOS (${highestAchievedDays}/${active.targetDays} days).`;
+      ? `Unlocked the ${active.title} milestone in Stash (${highestAchievedDays}-day best streak).`
+      : `Working toward ${active.title} in Stash (${highestAchievedDays}/${active.targetDays} days).`;
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(shareText);
@@ -129,7 +129,7 @@ export function StreakMilestonesModal({
           <div className="flex w-full items-center justify-between">
             <div className="flex items-center gap-1">
               <span className="font-sans text-body-sm font-semibold tracking-tight text-on-surface">
-                LifeOS
+                Stash
               </span>
               <span className="h-1.5 w-1.5 rounded-full bg-secondary" aria-hidden="true" />
             </div>

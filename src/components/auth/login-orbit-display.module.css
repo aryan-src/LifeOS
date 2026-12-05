@@ -1,0 +1,145 @@
+.stage {
+  --s: clamp(320px, min(36vw, 62vh), 520px);
+  --orbit-ink: rgb(var(--color-on-surface));
+  position: relative;
+  width: var(--s);
+  height: var(--s);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stage:hover .orbit,
+.stage:hover .glyph,
+.stage:hover .ripple {
+  animation-play-state: paused;
+}
+
+.ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 9999px;
+  border: 1px solid rgb(var(--color-outline-variant) / 0.6);
+  background: rgb(var(--color-secondary) / 0.05);
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 0.9;
+  animation: ripplePulse 5s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  pointer-events: none;
+}
+
+@keyframes ripplePulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(0.94);
+    opacity: 0.45;
+  }
+}
+
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--d);
+  height: var(--d);
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  border: 1.5px dashed rgb(var(--color-on-surface) / 0.22);
+  pointer-events: none;
+}
+
+.orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--d);
+  height: var(--d);
+  margin-left: calc(var(--d) / -2);
+  margin-top: calc(var(--d) / -2);
+  pointer-events: none;
+  animation: orbitSpin var(--dur) linear infinite;
+}
+
+.orbitReverse {
+  animation-direction: reverse;
+}
+
+@keyframes orbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--s) * 0.13);
+  height: calc(var(--s) * 0.13);
+  margin-left: calc(var(--s) * -0.065);
+  margin-top: calc(var(--s) * -0.065);
+  transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(var(--a) * -1));
+  pointer-events: auto;
+}
+
+.glyph {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  border: 1.5px solid var(--orbit-ink);
+  box-shadow: 3px 3px 0 var(--orbit-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1b1c1a;
+  animation: orbitSpin var(--dur) linear infinite reverse;
+}
+
+.glyphForward {
+  animation-direction: normal;
+}
+
+.glyphIcon {
+  width: 46%;
+  height: 46%;
+  color: #1b1c1a;
+}
+
+.centerTile {
+  position: relative;
+  z-index: 10;
+  width: calc(var(--s) * 0.3);
+  height: calc(var(--s) * 0.15);
+  border-radius: calc(var(--s) * 0.04);
+  background: rgb(var(--color-on-surface));
+  color: rgb(var(--color-surface));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 28px rgb(var(--color-on-surface) / 0.18);
+  font-family: var(--font-serif), 'Playfair Display', Georgia, serif;
+  font-weight: 800;
+  font-size: calc(var(--s) * 0.075);
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ripple,
+  .orbit,
+  .glyph {
+    animation: none;
+  }
+}

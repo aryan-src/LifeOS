@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_ESTIMATE_MINUTES, MIN_ESTIMATE_MINUTES } from '@/lib/time/estimate';
 import {
   SMART_NAVIGATE_ROUTES,
   type SmartEditableField,
@@ -35,6 +36,7 @@ export const smartEditableFieldEnum = z.enum([
   'dueDate',
   'habit',
   'minutes',
+  'estimated_minutes',
   'label',
   'name',
   'text',
@@ -64,6 +66,7 @@ const rawFieldsSchema = z
     dueDate: z.string().trim().max(32).nullable().optional(),
     habit: z.string().trim().max(120).nullable().optional(),
     minutes: z.number().finite().nullable().optional(),
+    estimated_minutes: z.number().int().nullable().optional(),
     label: z.string().trim().max(160).nullable().optional(),
     name: z.string().trim().max(120).nullable().optional(),
     description: z.string().trim().max(500).nullable().optional(),
@@ -137,7 +140,7 @@ function buildIntentIdempotencyKey(
   type: SmartIntentType,
   fields: SmartIntentFields
 ): string {
-  const seed = `${originalInput.trim()}|${idx}|${type}|${fields.title ?? fields.note ?? fields.habit ?? fields.name ?? fields.text ?? fields.target ?? fields.queryFn ?? ''}|${fields.amount ?? ''}|${fields.date ?? fields.dueDate ?? ''}`;
+  const seed = `${originalInput.trim()}|${idx}|${type}|${fields.title ?? fields.note ?? fields.habit ?? fields.name ?? fields.text ?? fields.target ?? fields.queryFn ?? ''}|${fields.amount ?? ''}|${fields.date ?? fields.dueDate ?? ''}|${fields.estimated_minutes ?? ''}`;
   let hash = 2166136261;
   for (let i = 0; i < seed.length; i++) {
     hash ^= seed.charCodeAt(i);
@@ -280,6 +283,16 @@ export function sanitizeParsedIntents(
         missingSet.add('date');
       }
       fields.time = normalizeTimeString(fields.time);
+      missingSet.delete('estimated_minutes');
+      if (fields.estimated_minutes !== undefined) {
+        fields.estimated_minutes =
+          typeof fields.estimated_minutes === 'number' &&
+          Number.isInteger(fields.estimated_minutes) &&
+          fields.estimated_minutes >= MIN_ESTIMATE_MINUTES &&
+          fields.estimated_minutes <= MAX_ESTIMATE_MINUTES
+            ? fields.estimated_minutes
+            : null;
+      }
     } else if (type === 'assignment') {
       const matched =
         intent.matchedId && assignmentById.get(intent.matchedId)
@@ -307,6 +320,16 @@ export function sanitizeParsedIntents(
       } else if (!matchedId) {
         fields.dueDate = null;
         missingSet.add('dueDate');
+      }
+      missingSet.delete('estimated_minutes');
+      if (fields.estimated_minutes !== undefined) {
+        fields.estimated_minutes =
+          typeof fields.estimated_minutes === 'number' &&
+          Number.isInteger(fields.estimated_minutes) &&
+          fields.estimated_minutes >= MIN_ESTIMATE_MINUTES &&
+          fields.estimated_minutes <= MAX_ESTIMATE_MINUTES
+            ? fields.estimated_minutes
+            : null;
       }
     } else if (type === 'habit_checkin') {
       const matched =

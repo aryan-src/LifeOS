@@ -9,6 +9,7 @@ import {
   getAssignmentPriority,
 } from './assignment-helpers';
 import { AssignmentRiskChip } from '@/components/planner/assignment-risk-chip';
+import { formatEstimate } from '@/lib/time/estimate';
 import {
   Calendar,
   CheckCircle2,
@@ -56,6 +57,7 @@ export function AssignmentCard({
   const isPendingSubmission = assignment.status === 'submission_pending';
   const isGraded = assignment.status === 'graded';
   const isSubmitted = assignment.status === 'submitted';
+  const formattedEstimate = formatEstimate(assignment.estimated_minutes);
 
   const priority = getAssignmentPriority(assignment, today, tz);
 
@@ -153,11 +155,24 @@ export function AssignmentCard({
           {assignment.title}
         </h3>
 
-        {/* Project Tag */}
-        {assignment.project && (
-          <span className="text-[11px] font-mono text-on-surface-variant truncate">
-            #{assignment.project.slug} • {assignment.project.title}
-          </span>
+        {/* Project & Estimated Time Tags */}
+        {(assignment.project || formattedEstimate) && (
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            {assignment.project && (
+              <span className="text-[11px] font-mono text-on-surface-variant truncate">
+                #{assignment.project.slug} • {assignment.project.title}
+              </span>
+            )}
+            {formattedEstimate && (
+              <span
+                data-purpose="assignment-estimate-badge"
+                className="inline-flex items-center gap-1 rounded-md border border-outline-variant/60 bg-surface-container px-2 py-0.5 font-mono text-[11px] tabular-nums text-on-surface-variant shrink-0"
+              >
+                <Clock className="w-3 h-3 text-outline shrink-0" aria-hidden="true" />
+                <span>{formattedEstimate}</span>
+              </span>
+            )}
+          </div>
         )}
 
         {/* Submission Pending Inline Action Box */}

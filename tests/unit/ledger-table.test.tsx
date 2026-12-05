@@ -151,7 +151,7 @@ describe('LifeOSLedgerTable Component & Helpers', () => {
     expect(byDateDesc.map((t) => t.id)).toEqual(['tx-2', 'tx-1']);
   });
 
-  it('renders the GlassPagination component with navigation controls', () => {
+  it('renders the ContinuousPagination component with navigation controls', () => {
     const html = renderToString(
       <LedgerTable
         transactions={mockTransactions}
@@ -159,10 +159,9 @@ describe('LifeOSLedgerTable Component & Helpers', () => {
       />
     );
 
-    expect(html).toContain('role="navigation"');
-    expect(html).toContain('aria-label="pagination"');
-    expect(html).toContain('aria-label="Go to previous page"');
-    expect(html).toContain('aria-label="Go to next page"');
+    expect(html).toContain('aria-label="Pagination"');
+    expect(html).toContain('aria-label="Previous page"');
+    expect(html).toContain('aria-label="Next page"');
     expect(html).toContain('aria-current="page"');
     expect(html).toContain('data-purpose="finances-page-active"');
   });

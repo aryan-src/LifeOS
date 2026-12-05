@@ -39,6 +39,7 @@ import {
 import { getTodayDate } from '@/lib/utils/date';
 import { useUIStore } from '@/lib/store/use-ui-store';
 import { SmartInputRow } from './smart-input-row';
+import { isSmartQueryEnabled } from '@/lib/feature-flags';
 import { cn } from '@/lib/utils';
 
 const HISTORY_LIMIT = 10;
@@ -241,13 +242,23 @@ export function SmartInputBar({ onNavigate, onRefresh }: SmartInputBarProps = {}
     [collapseBar, onNavigate, router]
   );
 
-  const actionableIntents = (previewIntents || []).filter(
+  const queryEnabled = isSmartQueryEnabled();
+  const queryIntents = queryEnabled
+    ? (previewIntents || []).filter((item) => item.type === 'query')
+    : [];
+  const writeOrNavIntents = (previewIntents || []).filter(
+    (item) => item.type !== 'query'
+  );
+
+  const actionableIntents = writeOrNavIntents.filter(
     (item) => item.type !== 'unknown' && item.type !== 'navigate'
   );
   const hasUnknownOnly =
     Boolean(previewIntents?.length) &&
-    (previewIntents || []).every((item) => item.type === 'unknown');
-  const hasMissingRequired = (previewIntents || []).some(
+    (previewIntents || []).every(
+      (item) => item.type === 'unknown' || item.type === 'query'
+    );
+  const hasMissingRequired = writeOrNavIntents.some(
     (item) => item.type !== 'unknown' && item.missing.length > 0
   );
   const canConfirmAll =
@@ -300,8 +311,8 @@ export function SmartInputBar({ onNavigate, onRefresh }: SmartInputBarProps = {}
 
   const handleConfirmAll = useCallback(async () => {
     if (!previewIntents || !canConfirmAll) return;
-    await commitAndRefresh(previewIntents);
-  }, [previewIntents, canConfirmAll, commitAndRefresh]);
+    await commitAndRefresh(actionableIntents);
+  }, [previewIntents, canConfirmAll, commitAndRefresh, actionableIntents]);
 
   const handleUndo = async () => {
     if (!toast?.undoTokens?.length) return;
@@ -552,8 +563,27 @@ export function SmartInputBar({ onNavigate, onRefresh }: SmartInputBarProps = {}
               <span>Esc cancels · Click any pill to edit</span>
             </div>
 
+            {queryIntents.length > 0 && (
+              <div className="flex flex-col gap-1.5" data-purpose="smart-input-query-answers">
+                {queryIntents.map((q) => (
+                  <div
+                    key={q.id}
+                    data-purpose="smart-input-query-answer"
+                    className="rounded-xl border border-secondary/30 bg-secondary-container/40 px-3 py-2 text-[13px] text-on-surface"
+                  >
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-secondary block mb-0.5">
+                      {q.fields.queryFn || 'Answer'}
+                    </span>
+                    <p className="font-sans leading-snug">
+                      {q.fields.queryAnswer || 'No answer available.'}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
             <div className="flex flex-col gap-1.5">
-              {previewIntents.map((intent) => (
+              {writeOrNavIntents.map((intent) => (
                 <SmartInputRow
                   key={intent.id}
                   intent={intent}

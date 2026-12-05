@@ -75,6 +75,10 @@ const INTENT_META: Record<
     label: 'Go to',
     icon: <Compass className="h-3.5 w-3.5" aria-hidden="true" />,
   },
+  query: {
+    label: 'Answer',
+    icon: <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />,
+  },
   unknown: {
     label: 'Unclear',
     icon: <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />,

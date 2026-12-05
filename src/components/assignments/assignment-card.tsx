@@ -8,6 +8,7 @@ import {
   getSubjectBadgeStyle,
   getAssignmentPriority,
 } from './assignment-helpers';
+import { AssignmentRiskChip } from '@/components/planner/assignment-risk-chip';
 import {
   Calendar,
   CheckCircle2,
@@ -89,6 +90,7 @@ export function AssignmentCard({
           </span>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <AssignmentRiskChip assignment={assignment} />
             {/* Status / Priority Badges */}
             {isPendingSubmission ? (
               <span className="font-mono text-[10px] font-semibold bg-tertiary-container/60 text-on-tertiary-container border border-tertiary/30 px-2 py-0.5 rounded-md">

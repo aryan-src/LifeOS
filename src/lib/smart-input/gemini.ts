@@ -1,8 +1,9 @@
 import { GoogleGenAI, ThinkingLevel, Type, type Schema } from '@google/genai';
 import {
-  geminiStructuredResponseSchema,
+  parseGeminiStructuredResponse,
   sanitizeParsedIntents,
 } from './schema';
+import { isSmartQueryEnabled } from '@/lib/feature-flags';
 import type { SmartInputPromptContext } from './server-context';
 import type { SmartInputFailureReason, SmartIntent } from './types';
 
@@ -37,6 +38,7 @@ const SMART_INPUT_RESPONSE_SCHEMA: Schema = {
               'project',
               'idea',
               'navigate',
+              'query',
               'unknown',
             ],
           },
@@ -117,6 +119,25 @@ const SMART_INPUT_RESPONSE_SCHEMA: Schema = {
                   'tasks',
                   'focus',
                 ],
+                nullable: true,
+              },
+              queryFn: {
+                type: Type.STRING,
+                enum: [
+                  'spendByCategory',
+                  'dueThisWeek',
+                  'habitStreak',
+                  'focusTimeThisWeek',
+                  'allowanceRemaining',
+                ],
+                nullable: true,
+                description: 'Read-only query function name when type is query.',
+              },
+              queryCategory: { type: Type.STRING, nullable: true },
+              queryHabit: { type: Type.STRING, nullable: true },
+              queryPeriod: {
+                type: Type.STRING,
+                enum: ['today', 'week', 'month'],
                 nullable: true,
               },
             },
@@ -250,7 +271,11 @@ CLASSIFICATION & SCHEMA RULES:
    - expense / habit_checkin / focus_log with no date mentioned -> default to today (${ctx.todayDate}).
 4. Return all dates strictly as "yyyy-MM-dd" and optional task times as 24-hour "HH:mm" (e.g. "5 baje" = "17:00" if evening/afternoon context, or contextually appropriate).
 5. Split compound sentences ("aur", "and", commas) into separate intents in intents[].
-6. Use confidence in [0, 1]. Use type "unknown" with confidence < 0.5 ONLY when input is gibberish or cannot be classified into any action.
+6. Use confidence in [0, 1]. Use type "unknown" with confidence < 0.5 ONLY when input is gibberish or cannot be classified into any action.${
+    isSmartQueryEnabled()
+      ? `\n7. For read-only questions about the user's own data (spending, due items, habit streak, focus time, remaining allowance), use type "query" and set fields.queryFn to ONE of: spendByCategory, dueThisWeek, habitStreak, focusTimeThisWeek, allowanceRemaining.`
+      : ''
+  }
 
 FEW-SHOT EXAMPLES (assuming today is ${ctx.todayDate}, tomorrow is ${ctx.tomorrowDate}):
 - Input: "500 ki vegetable/sabji li"
@@ -352,7 +377,7 @@ export async function parseSmartInputWithGemini(
         continue;
       }
 
-      const zodResult = geminiStructuredResponseSchema.safeParse(parsedJson);
+      const zodResult = parseGeminiStructuredResponse(parsedJson);
       if (!zodResult.success) {
         const issueSummary = zodResult.error.issues
           .slice(0, 3)

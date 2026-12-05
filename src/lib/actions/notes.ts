@@ -6,11 +6,14 @@ import {
   getAuthenticatedUser,
 } from '@/lib/supabase/dev-auth';
 import { revalidatePath } from 'next/cache';
-import type { Note, InsertNote } from '@/types/database.types';
+import type { Note, InsertNote, UpdateNote } from '@/types/database.types';
 import type { ActionResponse } from '@/types/action.types';
 import { formatErrorMessage } from '@/lib/utils/errors';
+import { normalizeTagList } from '@/lib/notes/tags';
 import {
   createNoteSchema,
+  saveNoteRecordSchema,
+  updateNoteSchema,
   togglePinNoteSchema,
   deleteNoteSchema,
   promoteNoteSchema,
@@ -111,6 +114,109 @@ export async function createNote(
   revalidatePath('/dashboard');
   revalidatePath('/');
   return { success: true, data: data as Note };
+}
+
+/**
+ * Create a note record from structured inline editor state (allows blank title).
+ */
+export async function saveNoteRecord(input: {
+  title: string;
+  content: string;
+  tags: string[];
+  projectId?: string | null;
+}): Promise<ActionResponse<NoteWithProject>> {
+  const parsed = saveNoteRecordSchema.safeParse({
+    title: input.title,
+    content: input.content,
+    tags: normalizeTagList(input.tags),
+    projectId: input.projectId ?? null,
+  });
+
+  if (!parsed.success) {
+    return { success: false, error: formatZodError(parsed.error) };
+  }
+
+  const supabase = await createClient();
+  const { user, isBypass } = await getAuthenticatedUser(supabase);
+  if (isBypass || !user) {
+    return { success: false, error: DEV_BYPASS_MUTATION_ERROR };
+  }
+
+  const newNote: InsertNote = {
+    user_id: user.id,
+    title: parsed.data.title,
+    content: parsed.data.content,
+    tags: parsed.data.tags,
+    project_id: parsed.data.projectId ?? null,
+    is_pinned: false,
+    is_archived: false,
+  };
+
+  const { data, error } = await supabase
+    .from('notes')
+    .insert(newNote)
+    .select('*, project:projects(id, title, slug)')
+    .maybeSingle();
+
+  if (error) {
+    console.error('Error saving note:', error);
+    return { success: false, error: formatErrorMessage(error) };
+  }
+
+  revalidatePath('/notes');
+  revalidatePath('/dashboard');
+  revalidatePath('/');
+  return { success: true, data: data as unknown as NoteWithProject };
+}
+
+/**
+ * Update an existing note record in place by id for inline autosave.
+ */
+export async function updateNoteRecord(input: {
+  id: string;
+  title?: string;
+  content?: string;
+  tags?: string[];
+}): Promise<ActionResponse<NoteWithProject>> {
+  const parsed = updateNoteSchema.safeParse({
+    id: input.id,
+    title: input.title,
+    content: input.content,
+    tags: input.tags !== undefined ? normalizeTagList(input.tags) : undefined,
+  });
+
+  if (!parsed.success) {
+    return { success: false, error: formatZodError(parsed.error) };
+  }
+
+  const supabase = await createClient();
+  const { user, isBypass } = await getAuthenticatedUser(supabase);
+  if (isBypass || !user) {
+    return { success: false, error: DEV_BYPASS_MUTATION_ERROR };
+  }
+
+  const patch: UpdateNote = {};
+  if (parsed.data.title !== undefined) patch.title = parsed.data.title;
+  if (parsed.data.content !== undefined) patch.content = parsed.data.content;
+  if (parsed.data.tags !== undefined) patch.tags = parsed.data.tags;
+
+  const { data, error } = await supabase
+    .from('notes')
+    .update(patch)
+    .eq('id', parsed.data.id)
+    .eq('user_id', user.id)
+    .select('*, project:projects(id, title, slug)')
+    .maybeSingle();
+
+  if (error) {
+    console.error('Error updating note:', error);
+    return { success: false, error: formatErrorMessage(error) };
+  }
+
+  revalidatePath('/notes');
+  revalidatePath('/dashboard');
+  revalidatePath('/');
+  return { success: true, data: data as unknown as NoteWithProject };
 }
 
 /**

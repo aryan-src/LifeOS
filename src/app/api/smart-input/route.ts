@@ -13,6 +13,8 @@ import {
   resolveSmartInputModel,
   SmartInputParseError,
 } from '@/lib/smart-input/gemini';
+import { isSmartQueryEnabled } from '@/lib/feature-flags';
+import { executeWhitelistedQuery } from '@/lib/smart-input/query-whitelist';
 import type { SmartInputFailureReason } from '@/lib/smart-input/types';
 
 function sanitizeLogMessage(message: string): string {
@@ -161,8 +163,39 @@ export async function POST(request: Request) {
 
   try {
     const parsed = await parseSmartInputWithGemini(parsedBody.data.input, context);
+    const queryEnabled = isSmartQueryEnabled();
+
+    const intents = await Promise.all(
+      parsed.intents.map(async (intent) => {
+        if (intent.type !== 'query') return intent;
+        if (!queryEnabled) {
+          return {
+            ...intent,
+            type: 'unknown' as const,
+            confidence: 0,
+            fields: { text: parsedBody.data.input },
+            missing: [],
+          };
+        }
+        const queryRes = await executeWhitelistedQuery({
+          fn: intent.fields.queryFn,
+          category: intent.fields.queryCategory ?? undefined,
+          habit: intent.fields.queryHabit ?? undefined,
+          period: intent.fields.queryPeriod ?? undefined,
+        });
+        return {
+          ...intent,
+          fields: {
+            ...intent.fields,
+            queryAnswer: queryRes.answer,
+          },
+          missing: [],
+        };
+      })
+    );
+
     return NextResponse.json({
-      intents: parsed.intents,
+      intents,
       todayDate: context.todayDate,
       ...(debugEnabled
         ? { debug: { model: parsed.model, rawText: parsed.rawText } }

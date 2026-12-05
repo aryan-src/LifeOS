@@ -159,6 +159,34 @@ export const createNoteSchema = z.object({
   tags: z.array(z.string().trim().max(50)).default([]),
 });
 
+export const saveNoteRecordSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .max(255, { message: 'Title cannot exceed 255 characters.' })
+    .default(''),
+  content: z
+    .string()
+    .max(50000, { message: 'Note content cannot exceed 50,000 characters.' })
+    .default(''),
+  tags: z.array(z.string().trim().max(50)).default([]),
+  projectId: uuidSchema.optional().nullable(),
+});
+
+export const updateNoteSchema = z.object({
+  id: uuidSchema,
+  title: z
+    .string()
+    .trim()
+    .max(255, { message: 'Title cannot exceed 255 characters.' })
+    .optional(),
+  content: z
+    .string()
+    .max(50000, { message: 'Note content cannot exceed 50,000 characters.' })
+    .optional(),
+  tags: z.array(z.string().trim().max(50)).optional(),
+});
+
 export const togglePinNoteSchema = z.object({
   noteId: uuidSchema,
   isPinned: z.boolean(),

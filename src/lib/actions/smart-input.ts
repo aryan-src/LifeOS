@@ -100,6 +100,23 @@ function revalidateModulePaths(modules: Iterable<SmartIntentType>) {
   }
 }
 
+const MAX_IDEMPOTENCY_CACHE = 500;
+const committedIdempotencyKeys = new Set<string>();
+
+function hasCommittedKey(userId: string, key?: string): boolean {
+  if (!key) return false;
+  return committedIdempotencyKeys.has(`${userId}:${key}`);
+}
+
+function recordCommittedKey(userId: string, key?: string): void {
+  if (!key) return;
+  if (committedIdempotencyKeys.size >= MAX_IDEMPOTENCY_CACHE) {
+    const first = committedIdempotencyKeys.values().next().value;
+    if (first) committedIdempotencyKeys.delete(first);
+  }
+  committedIdempotencyKeys.add(`${userId}:${key}`);
+}
+
 /**
  * Server Action: Validates and commits all confirmed Smart Input intents
  * strictly through existing module actions, returning Undo tokens for every change.
@@ -119,7 +136,7 @@ export async function commitSmartIntents(
   }
 
   const actionable = intents.filter(
-    (item) => item.type !== 'navigate' && item.type !== 'unknown'
+    (item) => item.type !== 'navigate' && item.type !== 'unknown' && item.type !== 'query'
   );
   if (actionable.length === 0) {
     return {
@@ -158,9 +175,29 @@ export async function commitSmartIntents(
     const expenseCategories = existingCategories.filter((c) => c.type === 'expense');
     const undoTokens: SmartUndoToken[] = [];
     const affectedModules = new Set<SmartIntentType>();
+    const batchKeys = new Set<string>();
+
+    const dedupedActionable = actionable.filter((item) => {
+      if (!item.idempotencyKey) return true;
+      if (batchKeys.has(item.idempotencyKey) || hasCommittedKey(user.id, item.idempotencyKey)) {
+        return false;
+      }
+      batchKeys.add(item.idempotencyKey);
+      return true;
+    });
+
+    if (dedupedActionable.length === 0) {
+      return {
+        success: true,
+        savedCount: 0,
+        summary: 'Already saved.',
+        undoTokens: [],
+        affectedModules: [],
+      };
+    }
     const labels: string[] = [];
 
-    for (const intent of actionable) {
+    for (const intent of dedupedActionable) {
       // 1. Expense
       if (intent.type === 'expense') {
         const amount = Number(intent.fields.amount);
@@ -763,6 +800,12 @@ export async function commitSmartIntents(
         affectedModules.add('idea');
         labels.push(deriveNoteTitle(text));
       }
+
+      recordCommittedKey(user.id, intent.idempotencyKey);
+    }
+
+    for (const item of dedupedActionable) {
+      recordCommittedKey(user.id, item.idempotencyKey);
     }
 
     revalidateModulePaths(affectedModules);

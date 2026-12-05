@@ -8,6 +8,8 @@ vi.mock('@/lib/actions/notes', () => ({
   deleteNote: vi.fn().mockResolvedValue({ success: true }),
   promoteNoteToProject: vi.fn().mockResolvedValue({ success: true }),
   createNote: vi.fn().mockResolvedValue({ success: true }),
+  saveNoteRecord: vi.fn().mockResolvedValue({ success: true }),
+  updateNoteRecord: vi.fn().mockResolvedValue({ success: true }),
 }));
 
 describe('Stitch NotesGrid Screen', () => {
@@ -16,10 +18,10 @@ describe('Stitch NotesGrid Screen', () => {
 
     expect(html).toContain('font-serif text-page-title');
     expect(html).toContain('Notes');
-    expect(html).toContain('Quick notes');
+    expect(html).not.toContain('Quick notes');
     expect(html).toContain('New note');
     expect(html).toContain('All Notes (0)');
-    expect(html).toContain('No ideas captured yet.');
+    expect(html).toContain('Select a note to view or edit');
     expect(html).not.toContain('Create New Note');
     expect(html).not.toContain('material-symbols-outlined');
     expect(html).not.toContain('Topics:');

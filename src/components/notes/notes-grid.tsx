@@ -1,30 +1,53 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useRef, useTransition } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   AlertCircle,
   ArrowLeft,
-  ArrowUpRight,
   Folder,
-  PenSquare,
+  FileText,
+  Hash,
   Pin,
   Plus,
   Rocket,
   Search,
-  StickyNote,
   Trash2,
+  X,
 } from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
 import { PageTitle } from '@/components/ui/page-title';
-import { DeskJotter } from './desk-jotter';
 import './notes-viewport.css';
 import {
-  togglePinNote,
   deleteNote,
   promoteNoteToProject,
-  createNote,
+  saveNoteRecord,
+  togglePinNote,
+  updateNoteRecord,
   type NoteWithProject,
 } from '@/lib/actions/notes';
+import {
+  NoteAutosaveController,
+  isDraftMeaningfullyEmpty,
+  type NoteDraftSnapshot,
+  type NoteSaveStatus,
+} from '@/lib/notes/autosave';
+import {
+  addTagToList,
+  filterTagSuggestions,
+  normalizeTag,
+  normalizeTagList,
+  removeLastTagOnBackspace,
+} from '@/lib/notes/tags';
+import { shouldDeselectOnPointerDown } from '@/lib/notes/deselect';
 
 interface NotesGridProps {
   initialNotes: NoteWithProject[];
@@ -53,57 +76,224 @@ function formatNoteDate(isoString: string): string {
   }
 }
 
-function normalizeNoteTags(tags: unknown): string[] {
-  if (!Array.isArray(tags)) return [];
-  return tags
-    .filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
-    .map((t) => t.trim().replace(/^#/, ''));
+function getDisplayCardTitle(title: string, content: string): string {
+  const trimmedTitle = title.trim();
+  if (trimmedTitle) return trimmedTitle;
+  const firstLine = content
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .find(Boolean);
+  return firstLine || 'Untitled';
+}
+
+function syncNoteQueryUrl(noteId: string | null) {
+  if (typeof window === 'undefined') return;
+  const nextUrl = noteId ? `/notes?note=${encodeURIComponent(noteId)}` : '/notes';
+  const current = `${window.location.pathname}${window.location.search}`;
+  if (current !== nextUrl) {
+    window.history.replaceState(null, '', nextUrl);
+  }
 }
 
 export function NotesGrid({ initialNotes }: NotesGridProps) {
+  const prefersReducedMotion = useReducedMotion();
+
   const [notes, setNotes] = useState<NoteWithProject[]>(initialNotes);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(
     initialNotes.length > 0 ? initialNotes[0].id : null
   );
+  const [isDraftMode, setIsDraftMode] = useState(false);
+  const [editorSessionKey, setEditorSessionKey] = useState<string>(
+    initialNotes.length > 0 ? `note-${initialNotes[0].id}` : 'empty'
+  );
+
+  // Live controlled values in the right-hand inline editor
+  const firstNote = initialNotes[0] ?? null;
+  const [editorTitle, setEditorTitle] = useState(firstNote?.title ?? '');
+  const [editorContent, setEditorContent] = useState(firstNote?.content ?? '');
+  const [editorTags, setEditorTags] = useState<string[]>(
+    firstNote ? normalizeTagList(firstNote.tags) : []
+  );
+  const [saveStatus, setSaveStatus] = useState<NoteSaveStatus>(
+    firstNote ? 'saved' : 'idle'
+  );
+
+  // Tag inline input + autocomplete
+  const [tagInput, setTagInput] = useState('');
+  const [tagMenuOpen, setTagMenuOpen] = useState(false);
+  const [tagActiveIndex, setTagActiveIndex] = useState(0);
+  const [tagNavigated, setTagNavigated] = useState(false);
+
+  // Search, filter, mobile navigation
   const [searchQuery, setSearchQuery] = useState('');
   const [filterTag, setFilterTag] = useState<string | null>(null);
-  const [isMobileDetailOpen, setIsMobileDetailOpen] = useState(false);
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [showJotter, setShowJotter] = useState(false);
-  const [isCreating, setIsCreating] = useState(false);
+  const [isMobileEditorOpen, setIsMobileEditorOpen] = useState(false);
+  const [newlyCreatedIds, setNewlyCreatedIds] = useState<Set<string>>(() => new Set());
 
-  // Desk pad state
-  const [deskPadContent, setDeskPadContent] = useState('');
-  const [isAppendingDeskPad, setIsAppendingDeskPad] = useState(false);
+  // Delete + Undo toast (6 seconds)
+  const [deletedToast, setDeletedToast] = useState<{
+    note: NoteWithProject;
+  } | null>(null);
+  const deleteToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Promotion state
+  // Promotion modal & error notice
   const [selectedNoteForPromotion, setSelectedNoteForPromotion] =
     useState<NoteWithProject | null>(null);
   const [isPromoting, setIsPromoting] = useState(false);
   const [promotionResult, setPromotionResult] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const stageRef = useRef<HTMLDivElement>(null);
+  const listContainerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const titleInputRef = useRef<HTMLTextAreaElement>(null);
+  const bodyTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const tagInputRef = useRef<HTMLInputElement>(null);
+  const tagBoxRef = useRef<HTMLDivElement>(null);
+  const didInitUrlRef = useRef(false);
   const [, startTransition] = useTransition();
 
+  const draftRef = useRef<NoteDraftSnapshot>({
+    id: firstNote?.id ?? null,
+    title: firstNote?.title ?? '',
+    content: firstNote?.content ?? '',
+    tags: firstNote ? normalizeTagList(firstNote.tags) : [],
+  });
+
+  const controllerRef = useRef<NoteAutosaveController | null>(null);
+
+  const createSessionController = useCallback(
+    (snapshot: NoteDraftSnapshot) => {
+      controllerRef.current?.dispose();
+      const ctrl = new NoteAutosaveController(snapshot, {
+        debounceMs: 800,
+        backoffScheduleMs: [1500, 3000, 6000],
+        onStatusChange: (status) => {
+          setSaveStatus(status);
+        },
+        createNote: async (snap) => {
+          const res = await saveNoteRecord({
+            title: snap.title,
+            content: snap.content,
+            tags: snap.tags,
+          });
+          if (!res.success || !res.data) {
+            return {
+              success: false,
+              error: res.error || "Couldn't save",
+            };
+          }
+          const created = res.data;
+          // Preserve any newer keystrokes typed while createNote was in flight
+          const mergedNote: NoteWithProject = {
+            ...created,
+            title: draftRef.current.title,
+            content: draftRef.current.content,
+            tags: [...draftRef.current.tags],
+          };
+          draftRef.current = { ...draftRef.current, id: created.id };
+          setNotes((prev) => {
+            if (prev.some((n) => n.id === created.id)) return prev;
+            return [mergedNote, ...prev];
+          });
+          setNewlyCreatedIds((prev) => {
+            const next = new Set(prev);
+            next.add(created.id);
+            return next;
+          });
+          setSelectedNoteId(created.id);
+          setIsDraftMode(false);
+          syncNoteQueryUrl(created.id);
+          return { success: true, noteId: created.id };
+        },
+        updateNote: async (noteId, snap) => {
+          const res = await updateNoteRecord({
+            id: noteId,
+            title: snap.title,
+            content: snap.content,
+            tags: snap.tags,
+          });
+          if (!res.success || !res.data) {
+            return {
+              success: false,
+              error: res.error || "Couldn't save",
+            };
+          }
+          // Keep list order stable while editing; do not re-sort on update
+          setNotes((prev) =>
+            prev.map((n) =>
+              n.id === noteId
+                ? {
+                    ...n,
+                    updated_at: res.data!.updated_at,
+                    project: res.data!.project ?? n.project,
+                  }
+                : n
+            )
+          );
+          return { success: true, noteId };
+        },
+      });
+      controllerRef.current = ctrl;
+    },
+    []
+  );
+
+  // Initialize controller for the initial note once on mount
   useEffect(() => {
-    setNotes(initialNotes);
-    if (initialNotes.length > 0) {
-      setSelectedNoteId((prev) =>
-        prev && initialNotes.some((n) => n.id === prev) ? prev : initialNotes[0].id
-      );
-    } else {
-      setSelectedNoteId(null);
+    if (firstNote && !controllerRef.current) {
+      createSessionController({
+        id: firstNote.id,
+        title: firstNote.title,
+        content: firstNote.content,
+        tags: normalizeTagList(firstNote.tags),
+      });
     }
-  }, [initialNotes]);
+    return () => {
+      const ctrl = controllerRef.current;
+      controllerRef.current = null;
+      if (ctrl) {
+        void ctrl.flush().finally(() => ctrl.dispose());
+      }
+    };
+    // Intentionally initialize once for initial mount
+  }, []);
+
+  // Auto-size borderless title & body textareas smoothly
+  useEffect(() => {
+    const titleEl = titleInputRef.current;
+    if (titleEl) {
+      titleEl.style.height = 'auto';
+      titleEl.style.height = `${titleEl.scrollHeight}px`;
+    }
+  }, [editorTitle, editorSessionKey]);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('lifeos_desk_jotter');
-      if (saved) setDeskPadContent(saved);
-    } catch {
-      // ignore localStorage access failures
+    const bodyEl = bodyTextareaRef.current;
+    if (bodyEl) {
+      bodyEl.style.height = 'auto';
+      bodyEl.style.height = `${Math.max(260, bodyEl.scrollHeight)}px`;
     }
+  }, [editorContent, editorSessionKey]);
+
+  // Flush pending saves when tab hides, closes, or navigates away
+  useEffect(() => {
+    const flushNow = () => {
+      void controllerRef.current?.flush();
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        flushNow();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', flushNow);
+    window.addEventListener('popstate', flushNow);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', flushNow);
+      window.removeEventListener('popstate', flushNow);
+    };
   }, []);
 
   // Keyboard shortcut: Cmd+/ or Ctrl+/ focuses notes search input
@@ -118,46 +308,409 @@ export function NotesGrid({ initialNotes }: NotesGridProps) {
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
 
-  const handleDeskPadChange = (val: string) => {
-    setDeskPadContent(val);
-    try {
-      localStorage.setItem('lifeos_desk_jotter', val);
-    } catch {
-      // ignore localStorage write failures
-    }
-  };
-
-  const handleAppendDeskPadToVault = async () => {
-    if (!deskPadContent.trim() || isAppendingDeskPad) return;
-    setIsAppendingDeskPad(true);
-    try {
-      const trimmed = deskPadContent.trim();
-      const title = trimmed.split('\n')[0].slice(0, 60) || 'Desk Jotter Capture';
-      const formData = new FormData();
-      formData.append('title', title);
-      formData.append('content', trimmed);
-      formData.append('tags', 'scratchpad');
-
-      const res = await createNote(null, formData);
-      if (res.success) {
-        if (res.data) {
-          const created: NoteWithProject = { ...res.data, project: null };
-          setNotes((prev) => [created, ...prev]);
-          setSelectedNoteId(created.id);
-        }
-        setDeskPadContent('');
-        try {
-          localStorage.removeItem('lifeos_desk_jotter');
-        } catch {
-          // ignore
-        }
-      } else {
-        setErrorMessage(res.error || 'Failed to save note.');
+  // Close tag autocomplete on outside click
+  useEffect(() => {
+    if (!tagMenuOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!tagBoxRef.current?.contains(event.target as Node)) {
+        setTagMenuOpen(false);
       }
-    } finally {
-      setIsAppendingDeskPad(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => document.removeEventListener('mousedown', handlePointerDown);
+  }, [tagMenuOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (deleteToastTimerRef.current) {
+        clearTimeout(deleteToastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const hydrateBlankDraft = useCallback(
+    (focusTitle = true) => {
+      const blankSnapshot: NoteDraftSnapshot = {
+        id: null,
+        title: '',
+        content: '',
+        tags: [],
+      };
+      draftRef.current = blankSnapshot;
+      setIsDraftMode(true);
+      setSelectedNoteId(null);
+      setEditorTitle('');
+      setEditorContent('');
+      setEditorTags([]);
+      setTagInput('');
+      setTagMenuOpen(false);
+      setSaveStatus('idle');
+      setEditorSessionKey(`draft-${Date.now()}`);
+      setIsMobileEditorOpen(true);
+      createSessionController(blankSnapshot);
+      syncNoteQueryUrl(null);
+      if (focusTitle) {
+        requestAnimationFrame(() => {
+          titleInputRef.current?.focus();
+        });
+      }
+    },
+    [createSessionController]
+  );
+
+  const hydrateExistingNote = useCallback(
+    (note: NoteWithProject, openMobile = true) => {
+      const normalizedTags = normalizeTagList(note.tags);
+      const snapshot: NoteDraftSnapshot = {
+        id: note.id,
+        title: note.title,
+        content: note.content,
+        tags: normalizedTags,
+      };
+      draftRef.current = snapshot;
+      setIsDraftMode(false);
+      setSelectedNoteId(note.id);
+      setEditorTitle(note.title);
+      setEditorContent(note.content);
+      setEditorTags(normalizedTags);
+      setTagInput('');
+      setTagMenuOpen(false);
+      setSaveStatus('saved');
+      setEditorSessionKey(`note-${note.id}`);
+      if (openMobile) {
+        setIsMobileEditorOpen(true);
+      }
+      createSessionController(snapshot);
+      syncNoteQueryUrl(note.id);
+    },
+    [createSessionController]
+  );
+
+  // Restore selection from ?note=<id>, ?edit=<id>, or open blank draft on ?new=...
+  useEffect(() => {
+    if (didInitUrlRef.current || typeof window === 'undefined') return;
+    didInitUrlRef.current = true;
+
+    const params = new URLSearchParams(window.location.search);
+    const newParam = params.get('new');
+    const targetId = params.get('note') || params.get('edit');
+
+    if (newParam) {
+      hydrateBlankDraft(true);
+      return;
     }
-  };
+
+    if (targetId) {
+      const match = initialNotes.find((n) => n.id === targetId);
+      if (match) {
+        hydrateExistingNote(match, false);
+        return;
+      }
+    }
+
+    if (initialNotes[0]) {
+      syncNoteQueryUrl(initialNotes[0].id);
+    }
+  }, [hydrateBlankDraft, hydrateExistingNote, initialNotes]);
+
+  const flushCurrentBeforeSwitch = useCallback(async () => {
+    const ctrl = controllerRef.current;
+    if (!ctrl) return;
+    if (!ctrl.getNoteId() && isDraftMeaningfullyEmpty(draftRef.current)) {
+      ctrl.dispose();
+      controllerRef.current = null;
+      return;
+    }
+    await ctrl.flush();
+  }, []);
+
+  const handleDeselectNote = useCallback(async () => {
+    if (!isDraftMode && !selectedNoteId) return;
+    await flushCurrentBeforeSwitch();
+    controllerRef.current?.dispose();
+    controllerRef.current = null;
+    draftRef.current = { id: null, title: '', content: '', tags: [] };
+    setIsDraftMode(false);
+    setSelectedNoteId(null);
+    setEditorTitle('');
+    setEditorContent('');
+    setEditorTags([]);
+    setTagInput('');
+    setTagMenuOpen(false);
+    setSaveStatus('idle');
+    setEditorSessionKey('empty');
+    syncNoteQueryUrl(null);
+    requestAnimationFrame(() => {
+      listContainerRef.current?.focus({ preventScroll: true });
+    });
+  }, [flushCurrentBeforeSwitch, isDraftMode, selectedNoteId]);
+
+  // Desktop click-outside deselect (decided on pointerdown so text-selection drags never deselect)
+  useEffect(() => {
+    if (!isDraftMode && !selectedNoteId) return;
+
+    const handleDocumentPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0 && event.pointerType === 'mouse') return;
+      const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+      if (
+        shouldDeselectOnPointerDown(
+          event.target as Element | null,
+          stageRef.current,
+          isMobile
+        )
+      ) {
+        void handleDeselectNote();
+      }
+    };
+
+    document.addEventListener('pointerdown', handleDocumentPointerDown);
+    return () => {
+      document.removeEventListener('pointerdown', handleDocumentPointerDown);
+    };
+  }, [handleDeselectNote, isDraftMode, selectedNoteId]);
+
+  // Pressing Esc when nothing is focused deselects on desktop
+  useEffect(() => {
+    if (!isDraftMode && !selectedNoteId) return;
+
+    const handleEscapeDeselect = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (selectedNoteForPromotion || tagMenuOpen) return;
+      if (typeof window !== 'undefined' && window.innerWidth < 768) return;
+
+      const active = document.activeElement;
+      const tagName = active?.tagName?.toLowerCase();
+      const isEditableFocused =
+        tagName === 'input' ||
+        tagName === 'textarea' ||
+        tagName === 'select' ||
+        (active instanceof HTMLElement && active.isContentEditable);
+
+      if (!isEditableFocused) {
+        void handleDeselectNote();
+      }
+    };
+
+    window.addEventListener('keydown', handleEscapeDeselect);
+    return () => window.removeEventListener('keydown', handleEscapeDeselect);
+  }, [
+    handleDeselectNote,
+    isDraftMode,
+    selectedNoteForPromotion,
+    selectedNoteId,
+    tagMenuOpen,
+  ]);
+
+  const handleNewNoteClick = useCallback(async () => {
+    if (
+      isDraftMode &&
+      !controllerRef.current?.getNoteId() &&
+      isDraftMeaningfullyEmpty(draftRef.current)
+    ) {
+      setIsMobileEditorOpen(true);
+      titleInputRef.current?.focus();
+      return;
+    }
+    await flushCurrentBeforeSwitch();
+    hydrateBlankDraft(true);
+  }, [flushCurrentBeforeSwitch, hydrateBlankDraft, isDraftMode]);
+
+  const handleSelectNote = useCallback(
+    async (note: NoteWithProject) => {
+      if (!isDraftMode && selectedNoteId === note.id) {
+        setIsMobileEditorOpen(true);
+        return;
+      }
+      await flushCurrentBeforeSwitch();
+      hydrateExistingNote(note, true);
+    },
+    [flushCurrentBeforeSwitch, hydrateExistingNote, isDraftMode, selectedNoteId]
+  );
+
+  const pushDraftChange = useCallback(
+    (patch: Partial<Pick<NoteDraftSnapshot, 'title' | 'content' | 'tags'>>) => {
+      const next: NoteDraftSnapshot = {
+        id: controllerRef.current?.getNoteId() ?? draftRef.current.id,
+        title: patch.title ?? draftRef.current.title,
+        content: patch.content ?? draftRef.current.content,
+        tags: patch.tags ? [...patch.tags] : [...draftRef.current.tags],
+      };
+      draftRef.current = next;
+
+      // Live optimistic update of the left list card without re-sorting mid-typing
+      if (next.id) {
+        setNotes((prev) =>
+          prev.map((n) =>
+            n.id === next.id
+              ? {
+                  ...n,
+                  title: next.title,
+                  content: next.content,
+                  tags: next.tags,
+                }
+              : n
+          )
+        );
+      }
+
+      controllerRef.current?.updateDraft(next);
+    },
+    []
+  );
+
+  // Derived tag counts and workspace tag autocomplete list
+  const tagCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const note of notes) {
+      for (const tag of normalizeTagList(note.tags)) {
+        counts.set(tag, (counts.get(tag) || 0) + 1);
+      }
+    }
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  }, [notes]);
+
+  const availableWorkspaceTags = useMemo(
+    () => tagCounts.map(([tag]) => tag),
+    [tagCounts]
+  );
+
+  const tagSuggestions = useMemo(
+    () => filterTagSuggestions(tagInput, availableWorkspaceTags, editorTags, 6),
+    [availableWorkspaceTags, editorTags, tagInput]
+  );
+
+  useEffect(() => {
+    setTagActiveIndex(0);
+    setTagNavigated(false);
+  }, [tagInput, tagMenuOpen]);
+
+  const commitTags = useCallback(
+    (rawValue: string) => {
+      const { nextTags, added } = addTagToList(editorTags, rawValue);
+      if (added.length > 0) {
+        setEditorTags(nextTags);
+        pushDraftChange({ tags: nextTags });
+      }
+      setTagInput('');
+      setTagMenuOpen(false);
+    },
+    [editorTags, pushDraftChange]
+  );
+
+  const handleTagInputChange = useCallback(
+    (value: string) => {
+      if (value.includes(',')) {
+        const parts = value.split(',');
+        const trailing = parts.pop() ?? '';
+        const completed = parts.join(',');
+        const { nextTags, added } = addTagToList(editorTags, completed);
+        if (added.length > 0) {
+          setEditorTags(nextTags);
+          pushDraftChange({ tags: nextTags });
+        }
+        setTagInput(trailing.trimStart());
+      } else {
+        setTagInput(value);
+      }
+      setTagMenuOpen(true);
+    },
+    [editorTags, pushDraftChange]
+  );
+
+  const handleTagKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLInputElement>) => {
+      if (event.key === 'ArrowDown' && tagMenuOpen && tagSuggestions.length > 0) {
+        event.preventDefault();
+        setTagActiveIndex((prev) =>
+          tagNavigated ? (prev + 1) % tagSuggestions.length : 0
+        );
+        setTagNavigated(true);
+        return;
+      }
+      if (event.key === 'ArrowUp' && tagMenuOpen && tagSuggestions.length > 0) {
+        event.preventDefault();
+        setTagActiveIndex((prev) =>
+          tagNavigated
+            ? (prev - 1 + tagSuggestions.length) % tagSuggestions.length
+            : tagSuggestions.length - 1
+        );
+        setTagNavigated(true);
+        return;
+      }
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        const trimmed = normalizeTag(tagInput);
+        if (
+          tagMenuOpen &&
+          tagSuggestions.length > 0 &&
+          (tagNavigated || !trimmed) &&
+          tagSuggestions[tagActiveIndex]
+        ) {
+          commitTags(tagSuggestions[tagActiveIndex]);
+          return;
+        }
+        if (trimmed) {
+          commitTags(tagInput);
+        }
+        return;
+      }
+      if (event.key === 'Escape') {
+        setTagMenuOpen(false);
+        event.currentTarget.blur();
+        return;
+      }
+      if (event.key === 'Backspace' && tagInput.length === 0) {
+        const { nextTags, removed } = removeLastTagOnBackspace(editorTags, tagInput);
+        if (removed) {
+          event.preventDefault();
+          setEditorTags(nextTags);
+          pushDraftChange({ tags: nextTags });
+        }
+      }
+    },
+    [
+      commitTags,
+      editorTags,
+      pushDraftChange,
+      tagActiveIndex,
+      tagMenuOpen,
+      tagInput,
+      tagNavigated,
+      tagSuggestions,
+    ]
+  );
+
+  const handleRemoveTag = useCallback(
+    (target: string) => {
+      const nextTags = editorTags.filter((t) => t !== target);
+      setEditorTags(nextTags);
+      pushDraftChange({ tags: nextTags });
+    },
+    [editorTags, pushDraftChange]
+  );
+
+  // Filter notes cleanly (preserve stable order while editing)
+  const filteredNotes = useMemo(() => {
+    let result = [...notes];
+    if (filterTag) {
+      result = result.filter((n) => normalizeTagList(n.tags).includes(filterTag));
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      result = result.filter(
+        (n) =>
+          n.title.toLowerCase().includes(q) ||
+          n.content.toLowerCase().includes(q) ||
+          normalizeTagList(n.tags).some((t) => t.toLowerCase().includes(q))
+      );
+    }
+    return result;
+  }, [notes, filterTag, searchQuery]);
+
+  const activeNote = useMemo(() => {
+    if (isDraftMode || !selectedNoteId) return null;
+    return notes.find((n) => n.id === selectedNoteId) ?? null;
+  }, [isDraftMode, notes, selectedNoteId]);
 
   const handleTogglePin = async (id: string, isPinned: boolean) => {
     setErrorMessage(null);
@@ -167,54 +720,111 @@ export function NotesGrid({ initialNotes }: NotesGridProps) {
     const res = await togglePinNote(id, isPinned);
     if (!res.success) {
       setErrorMessage(res.error || 'Failed to update note pin.');
-      setNotes(initialNotes);
+      setNotes((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, is_pinned: !isPinned } : n))
+      );
     }
   };
 
-  const handleDelete = async (id: string) => {
-    setErrorMessage(null);
-    const remaining = notes.filter((n) => n.id !== id);
-    setNotes(remaining);
-    if (selectedNoteId === id) {
-      setSelectedNoteId(remaining.length > 0 ? remaining[0].id : null);
-      setIsMobileDetailOpen(false);
-    }
-    const res = await deleteNote(id);
-    if (!res.success) {
-      setErrorMessage(res.error || 'Failed to delete note.');
-      setNotes(initialNotes);
-    }
-  };
-
-  const handleCreateSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setIsCreating(true);
-    setErrorMessage(null);
-
-    const formData = new FormData(e.currentTarget);
-    const title = (formData.get('title') as string)?.trim();
-    const content = (formData.get('content') as string)?.trim();
-    const tagsRaw = (formData.get('tags') as string)?.trim();
-    if (!tagsRaw) {
-      formData.set('tags', 'general');
-    }
-
-    if (!title && !content) {
-      setIsCreating(false);
+  const handleDeleteNote = async (targetNote: NoteWithProject | null) => {
+    if (!targetNote) {
+      // Discarding an unsaved blank draft
+      controllerRef.current?.dispose();
+      controllerRef.current = null;
+      setIsDraftMode(false);
+      setSaveStatus('idle');
+      const fallback = filteredNotes[0] ?? notes[0] ?? null;
+      if (fallback) {
+        hydrateExistingNote(fallback, false);
+      } else {
+        setSelectedNoteId(null);
+        setEditorSessionKey('empty');
+        setIsMobileEditorOpen(false);
+        syncNoteQueryUrl(null);
+      }
       return;
     }
 
-    const res = await createNote(null, formData);
-    setIsCreating(false);
-    if (res.success) {
-      if (res.data) {
-        const created: NoteWithProject = { ...res.data, project: null };
-        setNotes((prev) => [created, ...prev]);
-        setSelectedNoteId(created.id);
-      }
-      setShowCreateModal(false);
+    setErrorMessage(null);
+    controllerRef.current?.dispose();
+    controllerRef.current = null;
+
+    const currentIdx = filteredNotes.findIndex((n) => n.id === targetNote.id);
+    const remaining = notes.filter((n) => n.id !== targetNote.id);
+    const remainingFiltered = filteredNotes.filter((n) => n.id !== targetNote.id);
+    const nextNote =
+      remainingFiltered[currentIdx] ??
+      remainingFiltered[currentIdx - 1] ??
+      remainingFiltered[0] ??
+      remaining[0] ??
+      null;
+
+    setNotes(remaining);
+    if (nextNote) {
+      hydrateExistingNote(nextNote, false);
     } else {
-      setErrorMessage(res.error || 'Failed to capture note.');
+      setIsDraftMode(false);
+      setSelectedNoteId(null);
+      setEditorTitle('');
+      setEditorContent('');
+      setEditorTags([]);
+      setSaveStatus('idle');
+      setEditorSessionKey('empty');
+      setIsMobileEditorOpen(false);
+      syncNoteQueryUrl(null);
+    }
+
+    if (deleteToastTimerRef.current) {
+      clearTimeout(deleteToastTimerRef.current);
+    }
+    setDeletedToast({ note: targetNote });
+    deleteToastTimerRef.current = setTimeout(() => {
+      setDeletedToast(null);
+      deleteToastTimerRef.current = null;
+    }, 6000);
+
+    const res = await deleteNote(targetNote.id);
+    if (!res.success) {
+      if (deleteToastTimerRef.current) {
+        clearTimeout(deleteToastTimerRef.current);
+        deleteToastTimerRef.current = null;
+      }
+      setDeletedToast(null);
+      setErrorMessage(res.error || 'Failed to delete note.');
+      setNotes((prev) => [targetNote, ...prev]);
+      hydrateExistingNote(targetNote, false);
+    }
+  };
+
+  const handleUndoDelete = async () => {
+    if (!deletedToast) return;
+    const { note } = deletedToast;
+    if (deleteToastTimerRef.current) {
+      clearTimeout(deleteToastTimerRef.current);
+      deleteToastTimerRef.current = null;
+    }
+    setDeletedToast(null);
+
+    const res = await saveNoteRecord({
+      title: note.title,
+      content: note.content,
+      tags: normalizeTagList(note.tags),
+      projectId: note.project_id,
+    });
+
+    if (res.success && res.data) {
+      let restored: NoteWithProject = {
+        ...res.data,
+        project: note.project ?? res.data.project ?? null,
+      };
+      if (note.is_pinned) {
+        await togglePinNote(restored.id, true);
+        restored = { ...restored, is_pinned: true };
+      }
+      setNotes((prev) => [restored, ...prev]);
+      hydrateExistingNote(restored, true);
+    } else {
+      setErrorMessage(res.error || 'Could not restore note.');
     }
   };
 
@@ -267,54 +877,15 @@ export function NotesGrid({ initialNotes }: NotesGridProps) {
     }
   };
 
-  // Derive unique tags cleanly for filter pills
-  const tagCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const note of notes) {
-      for (const tag of normalizeNoteTags(note.tags)) {
-        counts.set(tag, (counts.get(tag) || 0) + 1);
-      }
-    }
-    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
-  }, [notes]);
-
-  // Filter and keep pinned notes prioritized cleanly
-  const filteredNotes = useMemo(() => {
-    let result = [...notes];
-    if (filterTag) {
-      result = result.filter((n) => normalizeNoteTags(n.tags).includes(filterTag));
-    }
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      result = result.filter(
-        (n) =>
-          n.title.toLowerCase().includes(q) ||
-          n.content.toLowerCase().includes(q) ||
-          normalizeNoteTags(n.tags).some((t) => t.toLowerCase().includes(q))
-      );
-    }
-    result.sort((a, b) => {
-      if (a.is_pinned !== b.is_pinned) return a.is_pinned ? -1 : 1;
-      const aTime = new Date(a.updated_at || a.created_at).getTime();
-      const bTime = new Date(b.updated_at || b.created_at).getTime();
-      return bTime - aTime;
-    });
-    return result;
-  }, [notes, filterTag, searchQuery]);
-
-  const selectedNote = useMemo(() => {
-    if (filteredNotes.length === 0) return null;
-    if (selectedNoteId) {
-      const match = filteredNotes.find((n) => n.id === selectedNoteId);
-      if (match) return match;
-    }
-    return filteredNotes[0] || null;
-  }, [filteredNotes, selectedNoteId]);
-
   const totalCount = notes.length;
+  const showEditor = isDraftMode || activeNote !== null;
+  const activeDateLabel = activeNote
+    ? formatNoteDate(activeNote.updated_at || activeNote.created_at)
+    : 'Today';
 
   return (
     <div
+      ref={stageRef}
       data-purpose="notes-stage"
       className="mx-auto flex w-full max-w-[1440px] flex-col justify-start font-sans antialiased"
     >
@@ -335,33 +906,24 @@ export function NotesGrid({ initialNotes }: NotesGridProps) {
               Notes
             </PageTitle>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                data-purpose="notes-quick-btn"
-                aria-expanded={showJotter}
-                onClick={() => setShowJotter((prev) => !prev)}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full border font-sans text-[12px] leading-4 font-medium hover:opacity-90 transition-opacity cursor-pointer"
-              >
-                <PenSquare className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{showJotter ? 'Hide quick notes' : 'Quick notes'}</span>
-              </button>
-
-              <button
-                type="button"
-                data-purpose="notes-new-btn"
-                onClick={() => setShowCreateModal(true)}
-                className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-full bg-primary text-on-primary font-sans text-[12px] leading-4 font-medium hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-opacity cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>New note</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              data-purpose="notes-new-btn"
+              data-keep-selection="true"
+              onClick={() => void handleNewNoteClick()}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-sans text-[12px] leading-4 font-medium hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-opacity cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>New note</span>
+            </button>
           </section>
 
           {/* Error Banner */}
           {errorMessage && (
-            <div className="flex items-center justify-between rounded-2xl border border-error/30 bg-error-container px-4 py-3 text-on-error-container">
+            <div
+              data-keep-selection="true"
+              className="flex items-center justify-between rounded-2xl border border-error/30 bg-error-container px-4 py-3 text-on-error-container"
+            >
               <div className="flex items-center gap-2 font-sans text-[13px] font-medium">
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{errorMessage}</span>
@@ -376,34 +938,23 @@ export function NotesGrid({ initialNotes }: NotesGridProps) {
             </div>
           )}
 
-          {/* Quick Notes / Desk Jotter Drawer */}
-          {showJotter && (
-            <div>
-              <DeskJotter
-                content={deskPadContent}
-                onChange={handleDeskPadChange}
-                onAppendToVault={handleAppendDeskPadToVault}
-                isAppending={isAppendingDeskPad}
-              />
-            </div>
-          )}
-
-          {/* Two-Column Notes Workspace (Stitch 4 / 8 Split) */}
+          {/* Two-Column Notes Workspace (4 / 8 Split) */}
           <section
             aria-label="Notes workspace split view"
-            className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
+            className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch"
           >
             {/* Left Sidebar: Search, Filter Pills & Note List */}
             <aside
               aria-label="Notes list"
-              className={`lg:col-span-4 flex flex-col gap-3 min-w-0 ${
-                isMobileDetailOpen && totalCount > 0 ? 'hidden lg:flex' : 'flex'
+              className={`md:col-span-4 flex flex-col gap-3 min-w-0 ${
+                isMobileEditorOpen ? 'hidden md:flex' : 'flex'
               }`}
             >
               {/* Search Notes Sage Pill Bar */}
               <div
                 aria-label="Search notes"
                 data-purpose="notes-search-bar"
+                data-keep-selection="true"
                 className="w-full border rounded-full px-3 py-2 flex items-center justify-between gap-2"
               >
                 <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -435,6 +986,7 @@ export function NotesGrid({ initialNotes }: NotesGridProps) {
               <div
                 aria-label="Filter notes by tag"
                 role="group"
+                data-keep-selection="true"
                 className="flex flex-wrap items-center gap-2"
               >
                 <button
@@ -474,38 +1026,29 @@ export function NotesGrid({ initialNotes }: NotesGridProps) {
               {/* Note Cards List */}
               {totalCount === 0 ? (
                 <div
+                  ref={listContainerRef}
+                  tabIndex={-1}
                   data-purpose="notes-empty-surface"
-                  className="border rounded-2xl p-6 text-center flex flex-col items-center gap-3 shadow-sm lg:hidden"
+                  className="border rounded-2xl p-8 text-center flex flex-col items-center gap-3 shadow-sm md:hidden outline-none"
                 >
                   <div
                     data-purpose="notes-empty-icon-circle"
-                    className="w-10 h-10 rounded-full flex items-center justify-center"
+                    className="w-16 h-16 rounded-full flex items-center justify-center"
                     aria-hidden="true"
                   >
-                    <StickyNote className="w-5 h-5" />
+                    <FileText className="w-8 h-8 opacity-60" />
                   </div>
-                  <div className="space-y-1 max-w-sm">
-                    <p className="font-sans text-[14px] leading-5 font-medium text-on-surface">
-                      No ideas captured yet.
-                    </p>
-                    <p className="font-sans text-[13px] leading-[18px] text-on-surface-variant">
-                      Use the + New note button or Quick notes above to write down thoughts and ideas.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    data-purpose="notes-new-btn"
-                    onClick={() => setShowCreateModal(true)}
-                    className="mt-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-sans text-[12px] leading-4 font-medium hover:opacity-95 transition-opacity cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>New note</span>
-                  </button>
+                  <p className="font-sans text-[14px] leading-5 text-on-surface-variant">
+                    Select a note to view or edit
+                  </p>
                 </div>
               ) : filteredNotes.length === 0 ? (
                 <div
+                  ref={listContainerRef}
+                  tabIndex={-1}
                   data-purpose="notes-empty-surface"
-                  className="border rounded-2xl p-6 text-center flex flex-col items-center gap-2.5 shadow-sm"
+                  data-keep-selection="true"
+                  className="border rounded-2xl p-6 text-center flex flex-col items-center gap-2.5 shadow-sm outline-none"
                 >
                   <p className="font-sans text-[13px] leading-[18px] text-on-surface-variant">
                     No notes match your filter or search query.
@@ -522,341 +1065,504 @@ export function NotesGrid({ initialNotes }: NotesGridProps) {
                   </button>
                 </div>
               ) : (
-                <div className="flex flex-col gap-2.5">
-                  {filteredNotes.map((note) => {
-                    const isSelected = selectedNote?.id === note.id;
-                    const normalizedTags = normalizeNoteTags(note.tags);
-                    const firstTag = normalizedTags[0] || 'general';
-                    const extraTagCount = Math.max(0, normalizedTags.length - 1);
+                <div
+                  ref={listContainerRef}
+                  tabIndex={-1}
+                  data-purpose="notes-list-container"
+                  className="flex flex-col outline-none"
+                >
+                  <AnimatePresence initial={false}>
+                    {filteredNotes.map((note) => {
+                      const isSelected = !isDraftMode && selectedNoteId === note.id;
+                      const normalizedTags = normalizeTagList(note.tags);
+                      const firstTag = normalizedTags[0] || 'general';
+                      const extraTagCount = Math.max(0, normalizedTags.length - 1);
+                      const cardTitle = getDisplayCardTitle(note.title, note.content);
+                      const isNewCard = newlyCreatedIds.has(note.id);
 
-                    return (
-                      <article
-                        key={note.id}
-                        data-purpose="notes-stream-card"
-                        data-selected={isSelected ? 'true' : undefined}
-                        className="border rounded-2xl p-4 flex flex-col gap-2 shadow-sm transition-colors"
-                      >
-                        <div className="flex flex-col gap-1">
-                          <div className="flex items-start justify-between gap-2">
-                            <button
-                              type="button"
-                              data-purpose="notes-card-trigger"
-                              aria-pressed={isSelected}
-                              onClick={() => {
-                                setSelectedNoteId(note.id);
-                                setIsMobileDetailOpen(true);
+                      return (
+                        <motion.article
+                          key={note.id}
+                          layout={!prefersReducedMotion ? 'position' : false}
+                          initial={
+                            isNewCard && !prefersReducedMotion
+                              ? { opacity: 0, height: 0, marginBottom: 0 }
+                              : false
+                          }
+                          animate={{ opacity: 1, height: 'auto', marginBottom: 10 }}
+                          exit={
+                            prefersReducedMotion
+                              ? { opacity: 0, transition: { duration: 0.1 } }
+                              : {
+                                  opacity: 0,
+                                  height: 0,
+                                  marginBottom: 0,
+                                  transition: {
+                                    duration: 0.2,
+                                    ease: [0.22, 1, 0.36, 1],
+                                  },
+                                }
+                          }
+                          transition={{
+                            duration: prefersReducedMotion ? 0.1 : 0.24,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          data-purpose="notes-stream-card"
+                          data-note-card="true"
+                          data-selected={isSelected ? 'true' : undefined}
+                          className="relative overflow-hidden border rounded-2xl p-4 flex flex-col gap-2 shadow-sm"
+                        >
+                          {isSelected && !prefersReducedMotion && (
+                            <motion.div
+                              layoutId="notes-active-card-indicator"
+                              data-purpose="notes-active-card-indicator"
+                              aria-hidden="true"
+                              transition={{
+                                duration: 0.15,
+                                ease: [0.22, 1, 0.36, 1],
                               }}
-                              className="text-left flex-1 min-w-0 cursor-pointer"
-                            >
-                              <h2 className="font-sans text-[15px] leading-5 tracking-[-0.1px] font-semibold line-clamp-1">
-                                {note.title}
-                              </h2>
-                            </button>
-                            {note.is_pinned && (
-                              <Pin
-                                className="w-3.5 h-3.5 text-secondary fill-secondary shrink-0 mt-0.5"
-                                aria-label="Pinned note"
-                              />
-                            )}
+                              className="pointer-events-none absolute inset-0 z-0"
+                            />
+                          )}
+                          <div className="relative z-10 flex flex-col gap-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <button
+                                type="button"
+                                data-purpose="notes-card-trigger"
+                                aria-pressed={isSelected}
+                                onClick={() => void handleSelectNote(note)}
+                                className="text-left flex-1 min-w-0 cursor-pointer"
+                              >
+                                <h2 className="font-sans text-[15px] leading-5 tracking-[-0.1px] font-semibold line-clamp-1">
+                                  {cardTitle}
+                                </h2>
+                              </button>
+                              {note.is_pinned && (
+                                <Pin
+                                  className="w-3.5 h-3.5 text-secondary fill-secondary shrink-0 mt-0.5"
+                                  aria-label="Pinned note"
+                                />
+                              )}
+                            </div>
+                            <p className="font-sans text-[13px] leading-[18px] text-on-surface-variant line-clamp-1 break-words">
+                              {note.content}
+                            </p>
                           </div>
-                          <p className="font-sans text-[13px] leading-[18px] text-on-surface-variant line-clamp-2 break-words">
-                            {note.content}
-                          </p>
-                        </div>
 
-                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                          <span
-                            data-purpose="notes-peach-badge"
-                            className="border px-2 py-0.5 font-mono text-[11px] leading-4 font-medium"
-                          >
-                            #{firstTag}
-                          </span>
-                          {extraTagCount > 0 && (
+                          <div className="relative z-10 flex flex-wrap items-center gap-2 pt-0.5">
                             <span
-                              className="font-mono text-[11px] leading-4 text-on-surface-variant tabular-nums"
+                              data-purpose="notes-peach-badge"
+                              className="border px-2 py-0.5 font-mono text-[11px] leading-4 font-medium"
+                            >
+                              #{firstTag}
+                            </span>
+                            {extraTagCount > 0 && (
+                              <span
+                                className="font-mono text-[11px] leading-4 text-on-surface-variant tabular-nums"
+                                style={LINING_NUMS_STYLE}
+                              >
+                                +{extraTagCount}
+                              </span>
+                            )}
+                            <span
+                              className="font-mono text-[11px] leading-4 font-medium text-on-surface-variant tabular-nums"
                               style={LINING_NUMS_STYLE}
                             >
-                              +{extraTagCount}
+                              {formatNoteDate(note.updated_at || note.created_at)}
                             </span>
-                          )}
-                          <span
-                            className="font-mono text-[11px] leading-4 font-medium text-on-surface-variant tabular-nums"
-                            style={LINING_NUMS_STYLE}
-                          >
-                            {formatNoteDate(note.updated_at || note.created_at)}
-                          </span>
-                        </div>
-                      </article>
-                    );
-                  })}
+                          </div>
+                        </motion.article>
+                      );
+                    })}
+                  </AnimatePresence>
                 </div>
               )}
             </aside>
 
-            {/* Right Pane: Selected Note Detail */}
+            {/* Right Pane: Inline Note Editor or Calm Empty State */}
             <section
-              aria-label="Selected note"
-              className={`lg:col-span-8 flex flex-col min-w-0 ${
-                totalCount === 0
-                  ? 'hidden lg:flex'
-                  : !isMobileDetailOpen
-                    ? 'hidden lg:flex'
-                    : 'flex'
+              aria-label="Note editor"
+              className={`md:col-span-8 flex flex-col min-w-0 ${
+                !isMobileEditorOpen ? 'hidden md:flex' : 'flex'
               }`}
             >
-              {totalCount === 0 ? (
-                <div
-                  data-purpose="notes-empty-surface"
-                  className="flex-1 lg:min-h-[540px] border rounded-2xl p-10 shadow-sm flex flex-col items-center justify-center text-center gap-3"
-                >
-                  <div
-                    data-purpose="notes-empty-icon-circle"
-                    className="w-10 h-10 rounded-full flex items-center justify-center"
-                    aria-hidden="true"
-                  >
-                    <StickyNote className="w-5 h-5" />
-                  </div>
-                  <div className="space-y-1 max-w-sm">
-                    <p className="font-sans text-[14px] leading-5 font-medium text-on-surface">
-                      No ideas captured yet.
-                    </p>
-                    <p className="font-sans text-[13px] leading-[18px] text-on-surface-variant">
-                      Use the + New note button or Quick notes above to write down thoughts and ideas.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    data-purpose="notes-new-btn"
-                    onClick={() => setShowCreateModal(true)}
-                    className="mt-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-sans text-[12px] leading-4 font-medium hover:opacity-95 transition-opacity cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>New note</span>
-                  </button>
-                </div>
-              ) : selectedNote ? (
-                <div
-                  data-purpose="notes-detail-card"
-                  className="flex-1 lg:min-h-[540px] border rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col gap-5"
-                >
-                  {/* Mobile Back Trigger */}
-                  <button
-                    type="button"
-                    onClick={() => setIsMobileDetailOpen(false)}
-                    className="lg:hidden inline-flex items-center gap-1.5 self-start font-sans text-[12px] leading-4 font-medium text-on-surface-variant hover:text-on-surface cursor-pointer"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>All notes</span>
-                  </button>
+              <div
+                data-purpose={showEditor ? 'notes-detail-card' : 'notes-empty-surface'}
+                data-note-pane={showEditor ? 'true' : undefined}
+                className="flex-1 md:min-h-[560px] border rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  {showEditor ? (
+                    <motion.div
+                      key="editor-active"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: prefersReducedMotion ? 0.08 : 0.18 }}
+                      className="flex-1 flex flex-col gap-4 min-h-0"
+                    >
+                      {/* Top Row: Mobile Back + Save Status (Left) and Pin / Promote / Delete Icon Pill (Right) */}
+                      <div
+                        data-purpose="notes-hairline"
+                        className="flex items-center justify-between gap-3 pb-3 border-b"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void flushCurrentBeforeSwitch();
+                              setIsMobileEditorOpen(false);
+                            }}
+                            className="md:hidden inline-flex items-center gap-1.5 font-sans text-[12px] leading-4 font-medium text-on-surface-variant hover:text-on-surface cursor-pointer"
+                          >
+                            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>All notes</span>
+                          </button>
 
-                  {/* Note Header Row + Compact Floating Action Pill */}
-                  <div
-                    data-purpose="notes-hairline"
-                    className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b"
-                  >
-                    <div className="flex flex-col gap-1 min-w-0">
-                      <h2 className="font-sans text-[26px] leading-8 tracking-[-0.5px] font-bold break-words">
-                        {selectedNote.title}
-                      </h2>
+                          <div
+                            role="status"
+                            aria-live="polite"
+                            data-purpose="notes-save-status"
+                            className="flex min-w-[82px] items-center text-xs font-mono"
+                          >
+                            <AnimatePresence mode="wait" initial={false}>
+                              {saveStatus === 'saving' && (
+                                <motion.span
+                                  key="saving"
+                                  initial={{ opacity: 0 }}
+                                  animate={{ opacity: 1 }}
+                                  exit={{ opacity: 0 }}
+                                  transition={{ duration: 0.12 }}
+                                  className="text-on-surface-variant"
+                                >
+                                  Saving…
+                                </motion.span>
+                              )}
+                              {saveStatus === 'saved' && (
+                                <motion.span
+                                  key="saved"
+                                  initial={{ opacity: 0 }}
+                                  animate={{ opacity: 1 }}
+                                  exit={{ opacity: 0 }}
+                                  transition={{ duration: 0.12 }}
+                                  className="inline-flex items-center gap-1.5 text-on-surface-variant"
+                                >
+                                  <span
+                                    className="h-1.5 w-1.5 rounded-full bg-primary"
+                                    aria-hidden="true"
+                                  />
+                                  <span>Saved</span>
+                                </motion.span>
+                              )}
+                              {saveStatus === 'error' && (
+                                <motion.button
+                                  key="error"
+                                  type="button"
+                                  initial={{ opacity: 0 }}
+                                  animate={{ opacity: 1 }}
+                                  exit={{ opacity: 0 }}
+                                  transition={{ duration: 0.12 }}
+                                  onClick={() => void controllerRef.current?.retry()}
+                                  className="font-medium text-error underline underline-offset-2 cursor-pointer"
+                                >
+                                  Couldn&apos;t save · Retry
+                                </motion.button>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        </div>
+
+                        {/* Compact Action Pill: Pin · Promote · Delete */}
+                        <div
+                          data-purpose="notes-action-pill"
+                          data-keep-selection="true"
+                          className="border rounded-full px-2 py-1 flex items-center gap-1 shrink-0"
+                        >
+                          <button
+                            type="button"
+                            disabled={!activeNote}
+                            aria-label={activeNote?.is_pinned ? 'Unpin note' : 'Pin note'}
+                            title={activeNote?.is_pinned ? 'Unpin note' : 'Pin note'}
+                            data-pinned={activeNote?.is_pinned ? 'true' : undefined}
+                            onClick={() =>
+                              activeNote &&
+                              void handleTogglePin(activeNote.id, !activeNote.is_pinned)
+                            }
+                            className="w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            <Pin className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={!activeNote}
+                            aria-label="Promote to project"
+                            title="Promote to project"
+                            onClick={() =>
+                              activeNote && setSelectedNoteForPromotion(activeNote)
+                            }
+                            className="w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            <Rocket className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+
+                          <button
+                            type="button"
+                            aria-label="Delete note"
+                            title="Delete note"
+                            data-delete="true"
+                            onClick={() => void handleDeleteNote(activeNote)}
+                            className="w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Crossfade Editor Content on Note Switch */}
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.div
+                          key={editorSessionKey}
+                          initial={
+                            prefersReducedMotion
+                              ? { opacity: 0 }
+                              : editorSessionKey.startsWith('draft-')
+                                ? { opacity: 0, scale: 0.99 }
+                                : { opacity: 0, y: 6 }
+                          }
+                          animate={
+                            prefersReducedMotion
+                              ? { opacity: 1 }
+                              : { opacity: 1, y: 0, scale: 1 }
+                          }
+                          exit={{
+                            opacity: 0,
+                            transition: { duration: prefersReducedMotion ? 0.06 : 0.12 },
+                          }}
+                          transition={{
+                            duration: prefersReducedMotion ? 0.08 : 0.22,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className="flex-1 flex flex-col gap-3 min-h-0"
+                        >
+                      {/* Borderless Editable Serif Title */}
+                      <textarea
+                        ref={titleInputRef}
+                        rows={1}
+                        value={editorTitle}
+                        onChange={(e) => {
+                          const nextTitle = e.target.value.replace(/\r?\n/g, ' ');
+                          setEditorTitle(nextTitle);
+                          pushDraftChange({ title: nextTitle });
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            bodyTextareaRef.current?.focus();
+                            return;
+                          }
+                          if (e.key === 'Tab' && !e.shiftKey) {
+                            e.preventDefault();
+                            bodyTextareaRef.current?.focus();
+                            return;
+                          }
+                          if (e.key === 'Escape') {
+                            e.currentTarget.blur();
+                          }
+                        }}
+                        placeholder="Untitled"
+                        aria-label="Note title"
+                        maxLength={255}
+                        data-purpose="notes-inline-title"
+                        className="notes-inline-clean notes-inline-title w-full px-0 py-0.5 text-[26px] sm:text-[32px] leading-[1.2] tracking-[-0.02em] font-bold"
+                      />
+
+                      {/* Mono Date + Inline Tag Chips + "+ tag" Input with Autocomplete */}
                       <div className="flex flex-wrap items-center gap-2">
                         <span
                           className="font-mono text-[11px] leading-4 font-medium text-on-surface-variant tabular-nums"
                           style={LINING_NUMS_STYLE}
                         >
-                          {formatNoteDate(selectedNote.updated_at || selectedNote.created_at)}
+                          {activeDateLabel}
                         </span>
-                        {normalizeNoteTags(selectedNote.tags).length > 0 &&
-                          normalizeNoteTags(selectedNote.tags).map((tag) => (
-                            <span
-                              key={tag}
-                              data-purpose="notes-peach-badge"
-                              className="border px-1.5 py-0.5 font-mono text-[10px] leading-3 font-medium"
-                            >
-                              #{tag}
-                            </span>
-                          ))}
-                      </div>
-                    </div>
 
-                    {/* Compact Action Pill */}
-                    <div
-                      data-purpose="notes-action-pill"
-                      className="border rounded-full px-2 py-1 flex items-center gap-1 shrink-0"
-                    >
-                      <button
-                        type="button"
-                        aria-label={selectedNote.is_pinned ? 'Unpin note' : 'Pin note'}
-                        title={selectedNote.is_pinned ? 'Unpin note' : 'Pin note'}
-                        data-pinned={selectedNote.is_pinned ? 'true' : undefined}
-                        onClick={() =>
-                          handleTogglePin(selectedNote.id, !selectedNote.is_pinned)
-                        }
-                        className="w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer"
-                      >
-                        <Pin className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-
-                      <button
-                        type="button"
-                        aria-label="Promote note"
-                        title="Promote to Project"
-                        onClick={() => setSelectedNoteForPromotion(selectedNote)}
-                        className="w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer"
-                      >
-                        <Rocket className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-
-                      <button
-                        type="button"
-                        aria-label="Delete note"
-                        title="Delete note"
-                        data-delete="true"
-                        onClick={() => handleDelete(selectedNote.id)}
-                        className="w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Note Body */}
-                  <div className="flex-1 min-h-0 font-sans text-[14px] leading-5 font-medium text-on-surface whitespace-pre-wrap break-words">
-                    {selectedNote.content}
-                  </div>
-
-                  {/* Footer Hairline & Promote Note Banner / Linked Project Indicator */}
-                  <div data-purpose="notes-hairline" className="mt-auto pt-4 border-t">
-                    {selectedNote.project ? (
-                      <div
-                        data-purpose="notes-promote-banner"
-                        className="border rounded-2xl px-4 py-3 flex items-center gap-2 font-mono text-[12px] leading-4 font-medium text-on-surface"
-                      >
-                        <Folder className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{`Linked Project: #${selectedNote.project.slug}`}</span>
-                      </div>
-                    ) : (
-                      <div
-                        data-purpose="notes-promote-banner"
-                        className="border rounded-2xl px-4 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3"
-                      >
-                        <div className="flex flex-col gap-0.5 min-w-0">
-                          <span className="font-sans text-[14px] leading-5 font-semibold text-on-surface">
-                            Ready to start on this note?
+                        {activeNote?.project && (
+                          <span className="inline-flex items-center gap-1 rounded-md border border-outline-variant px-1.5 py-0.5 font-mono text-[10px] leading-4 text-on-surface-variant">
+                            <Folder className="w-3 h-3" aria-hidden="true" />
+                            <span>#{activeNote.project.slug}</span>
                           </span>
-                          <span className="font-sans text-[13px] leading-[18px] text-on-surface-variant">
-                            Promote this idea directly to an active Project with auto-extracted tasks.
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          data-purpose="notes-promote-btn"
-                          onClick={() => setSelectedNoteForPromotion(selectedNote)}
-                          className="rounded-xl px-3.5 py-2 inline-flex items-center gap-1.5 font-sans text-[12px] leading-4 font-medium shrink-0 hover:opacity-95 transition-opacity cursor-pointer"
+                        )}
+
+                        <div
+                          ref={tagBoxRef}
+                          className="relative flex flex-wrap items-center gap-1.5 min-w-0"
                         >
-                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Promote</span>
-                        </button>
+                          <Hash
+                            className="w-3 h-3 text-on-surface-variant shrink-0"
+                            aria-hidden="true"
+                          />
+
+                          <AnimatePresence mode="popLayout">
+                            {editorTags.map((tag) => (
+                              <motion.span
+                                key={tag}
+                                layout={!prefersReducedMotion}
+                                initial={
+                                  prefersReducedMotion
+                                    ? { opacity: 1 }
+                                    : { opacity: 0, scale: 0.88 }
+                                }
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={
+                                  prefersReducedMotion
+                                    ? { opacity: 0 }
+                                    : { opacity: 0, scale: 0.88 }
+                                }
+                                transition={{ duration: 0.14 }}
+                                data-purpose="notes-peach-badge"
+                                className="inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[11px] leading-3.5 font-medium"
+                              >
+                                <span>#{tag}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveTag(tag)}
+                                  aria-label={`Remove tag ${tag}`}
+                                  className="rounded-full p-0.5 opacity-70 hover:opacity-100 cursor-pointer"
+                                >
+                                  <X className="w-2.5 h-2.5" aria-hidden="true" />
+                                </button>
+                              </motion.span>
+                            ))}
+                          </AnimatePresence>
+
+                          <input
+                            ref={tagInputRef}
+                            type="text"
+                            value={tagInput}
+                            onFocus={() => setTagMenuOpen(true)}
+                            onChange={(e) => handleTagInputChange(e.target.value)}
+                            onKeyDown={handleTagKeyDown}
+                            placeholder="+ tag"
+                            aria-label="Add tag"
+                            data-purpose="notes-inline-tag-input"
+                            className="notes-inline-clean w-24 px-1 py-0.5 font-mono text-[11px] leading-4"
+                          />
+
+                          <AnimatePresence>
+                            {tagMenuOpen && tagSuggestions.length > 0 && (
+                              <motion.div
+                                role="listbox"
+                                aria-label="Existing tags"
+                                data-purpose="notes-tag-menu"
+                                initial={
+                                  prefersReducedMotion
+                                    ? { opacity: 1 }
+                                    : { opacity: 0, y: 4, scale: 0.97 }
+                                }
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.12 }}
+                                onMouseDown={(e) => e.preventDefault()}
+                                className="absolute top-full left-0 z-30 mt-1.5 w-48 overflow-hidden rounded-xl border p-1 shadow-md"
+                              >
+                                {tagSuggestions.map((candidate, idx) => (
+                                  <button
+                                    key={candidate}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={idx === tagActiveIndex}
+                                    onMouseEnter={() => setTagActiveIndex(idx)}
+                                    onClick={() => commitTags(candidate)}
+                                    className={`flex w-full items-center rounded-lg px-2.5 py-1.5 text-left font-mono text-[11px] transition-colors cursor-pointer ${
+                                      idx === tagActiveIndex
+                                        ? 'bg-primary/10 text-on-surface font-medium'
+                                        : 'text-on-surface-variant hover:bg-primary/5'
+                                    }`}
+                                  >
+                                    #{candidate}
+                                  </button>
+                                ))}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
                       </div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div
-                  data-purpose="notes-empty-surface"
-                  className="flex-1 lg:min-h-[540px] border rounded-2xl p-10 flex flex-col items-center justify-center text-center gap-3 shadow-sm"
-                >
-                  <StickyNote className="w-7 h-7 text-on-surface-variant" aria-hidden="true" />
-                  <div className="flex flex-col gap-1">
-                    <span className="font-sans text-[15px] leading-5 font-semibold text-on-surface">
-                      No note selected
-                    </span>
-                    <span className="font-sans text-[13px] leading-[18px] text-on-surface-variant max-w-sm">
-                      Select a note from the list to inspect its contents, or adjust your search filter.
-                    </span>
-                  </div>
-                </div>
-              )}
+
+                      {/* Borderless Auto-Resizing Body Editor */}
+                      <div className="mt-2 flex-1 flex flex-col max-w-[700px] w-full">
+                        <textarea
+                          ref={bodyTextareaRef}
+                          value={editorContent}
+                          onChange={(e) => {
+                            const nextBody = e.target.value;
+                            setEditorContent(nextBody);
+                            pushDraftChange({ content: nextBody });
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Escape') {
+                              e.currentTarget.blur();
+                            }
+                          }}
+                          placeholder="Start writing…"
+                          aria-label="Note body"
+                          data-purpose="notes-inline-body"
+                          className="notes-inline-clean w-full flex-1 min-h-[260px] px-0 py-1 font-sans text-[15px] leading-[1.7] text-on-surface"
+                        />
+                      </div>
+                        </motion.div>
+                      </AnimatePresence>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="empty-state"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: prefersReducedMotion ? 0.08 : 0.18 }}
+                      className="flex-1 flex flex-col items-center justify-center text-center gap-3.5 p-6"
+                    >
+                      <div
+                        data-purpose="notes-empty-icon-circle"
+                        className="w-16 h-16 rounded-full flex items-center justify-center"
+                        aria-hidden="true"
+                      >
+                        <FileText className="w-8 h-8 opacity-60" />
+                      </div>
+                      <p className="font-sans text-[14px] leading-5 text-on-surface-variant">
+                        Select a note to view or edit
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </section>
           </section>
 
-          {/* New Note Modal */}
-          {showCreateModal && (
-            <Modal
-              open={showCreateModal}
-              onClose={() => setShowCreateModal(false)}
-              title="Create New Note"
-              description="Capture a new idea, reference, or academic insight."
-            >
-              <form onSubmit={handleCreateSubmit} className="space-y-4">
-                <div>
-                  <label
-                    htmlFor="new-note-title"
-                    className="block font-sans text-label-sm font-medium text-on-surface mb-1"
-                  >
-                    Title
-                  </label>
-                  <input
-                    id="new-note-title"
-                    name="title"
-                    type="text"
-                    required
-                    placeholder="e.g. LifeOS Animation"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-sans text-body-sm focus:outline-none focus:ring-1 focus:ring-secondary"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="new-note-content"
-                    className="block font-sans text-label-sm font-medium text-on-surface mb-1"
-                  >
-                    Content
-                  </label>
-                  <textarea
-                    id="new-note-content"
-                    name="content"
-                    rows={5}
-                    required
-                    placeholder="Write your note in plain text or markdown..."
-                    className="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-sans text-body-sm focus:outline-none focus:ring-1 focus:ring-secondary"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="new-note-tags"
-                    className="block font-sans text-label-sm font-medium text-on-surface mb-1"
-                  >
-                    Tags (comma separated)
-                  </label>
-                  <input
-                    id="new-note-tags"
-                    name="tags"
-                    type="text"
-                    placeholder="general, engineering, ideas"
-                    className="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-sans text-body-sm focus:outline-none focus:ring-1 focus:ring-secondary"
-                  />
-                </div>
-
-                <div className="flex items-center justify-end gap-3 pt-3 border-t border-outline-variant/40">
-                  <button
-                    type="button"
-                    onClick={() => setShowCreateModal(false)}
-                    className="px-4 py-2 rounded-xl bg-surface-container text-on-surface-variant font-sans text-body-sm hover:text-on-surface transition-colors cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isCreating}
-                    className="px-4 py-2 rounded-full bg-primary text-on-primary font-sans text-body-sm font-medium hover:opacity-95 transition-opacity disabled:opacity-50 cursor-pointer"
-                  >
-                    {isCreating ? 'Saving...' : 'Save Note'}
-                  </button>
-                </div>
-              </form>
-            </Modal>
-          )}
+          {/* Delete Undo Toast (6 seconds) */}
+          <AnimatePresence>
+            {deletedToast && (
+              <motion.div
+                role="status"
+                aria-live="polite"
+                data-purpose="notes-delete-toast"
+                data-keep-selection="true"
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                transition={{ duration: 0.16 }}
+                className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-3 rounded-full border border-outline-variant bg-surface px-4 py-2 text-xs font-medium text-on-surface shadow-md"
+              >
+                <span>Note deleted</span>
+                <button
+                  type="button"
+                  onClick={() => void handleUndoDelete()}
+                  className="font-semibold text-primary underline underline-offset-2 cursor-pointer"
+                >
+                  Undo
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Promotion Modal */}
           {selectedNoteForPromotion && (
@@ -867,7 +1573,10 @@ export function NotesGrid({ initialNotes }: NotesGridProps) {
                 setPromotionResult(null);
               }}
               title="Promote Note to Project"
-              description={`Convert "${selectedNoteForPromotion.title}" into an active tracked project.`}
+              description={`Convert "${getDisplayCardTitle(
+                selectedNoteForPromotion.title,
+                selectedNoteForPromotion.content
+              )}" into an active tracked project.`}
             >
               {promotionResult ? (
                 <div className="py-4 text-center space-y-2">

@@ -9,6 +9,8 @@ vi.mock('@/lib/actions/notes', () => ({
   deleteNote: vi.fn().mockResolvedValue({ success: true }),
   promoteNoteToProject: vi.fn().mockResolvedValue({ success: true }),
   createNote: vi.fn().mockResolvedValue({ success: true }),
+  saveNoteRecord: vi.fn().mockResolvedValue({ success: true }),
+  updateNoteRecord: vi.fn().mockResolvedValue({ success: true }),
 }));
 
 const sampleNotes: NoteWithProject[] = [
@@ -59,25 +61,30 @@ describe('Notes Two-Pane Master-Detail View', () => {
     expect(html).toContain('#general (1)');
     expect(html).toContain('#architecture (1)');
 
-    // Left sidebar (lg:col-span-4) containing search, filters, & selected peach badge
-    expect(html).toContain('lg:col-span-4');
+    // Left sidebar (md:col-span-4) containing search, filters, & selected peach badge
+    expect(html).toContain('md:col-span-4');
     expect(html).toContain('data-selected="true"');
     expect(html).toContain('data-purpose="notes-peach-badge"');
     expect(html).toContain('LifeOS Animation');
     expect(html).toContain('Tactile Architecture');
 
-    // Right column reader (lg:col-span-8) + action pill + promote CTA
-    expect(html).toContain('lg:col-span-8');
+    // Right column inline editor (md:col-span-8) + action pill (no bottom promote banner)
+    expect(html).toContain('md:col-span-8');
     expect(html).toContain('data-purpose="notes-action-pill"');
-    expect(html).toContain('Ready to start on this note?');
-    expect(html).toContain('Promote this idea directly to an active Project with auto-extracted tasks.');
+    expect(html).toContain('title="Promote to project"');
+    expect(html).toContain('data-purpose="notes-inline-title"');
+    expect(html).toContain('data-purpose="notes-inline-body"');
+    expect(html).toContain('data-purpose="notes-save-status"');
+    expect(html).not.toContain('Ready to start on this note?');
+    expect(html).not.toContain('Create New Note');
   });
 
-  it('renders linked project banner when note is promoted', () => {
+  it('renders linked project badge when note is promoted', () => {
     const html = renderToString(
       <NotesGrid initialNotes={[sampleNotes[1]]} />
     ).replace(/<!--.*?-->/g, '');
 
-    expect(html).toContain('Linked Project: #design-system');
+    expect(html).toContain('#design-system');
+    expect(html).toContain('Tactile Architecture');
   });
 });

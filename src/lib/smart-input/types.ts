@@ -7,7 +7,15 @@ export type SmartIntentType =
   | 'project'
   | 'idea'
   | 'navigate'
+  | 'query'
   | 'unknown';
+
+export type SmartQueryFunctionName =
+  | 'spendByCategory'
+  | 'dueThisWeek'
+  | 'habitStreak'
+  | 'focusTimeThisWeek'
+  | 'allowanceRemaining';
 
 export type SmartNavigateTarget =
   | 'assignments'
@@ -63,10 +71,16 @@ export interface SmartIntentFields {
   description?: string | null;
   text?: string | null;
   target?: string | null;
+  queryFn?: SmartQueryFunctionName | null;
+  queryCategory?: string | null;
+  queryHabit?: string | null;
+  queryPeriod?: 'today' | 'week' | 'month' | null;
+  queryAnswer?: string | null;
 }
 
 export interface SmartIntent {
   id: string;
+  idempotencyKey?: string;
   type: SmartIntentType;
   confidence: number;
   fields: SmartIntentFields;

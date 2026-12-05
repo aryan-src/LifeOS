@@ -450,7 +450,8 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
     );
     expect(daytimeHtml).toContain('data-today-mode="daytime"');
     expect(daytimeHtml).toContain('Daytime');
-    expect(daytimeHtml).toContain('Start Focus (');
+    expect(daytimeHtml).toContain('All clear for today.');
+    expect(daytimeHtml).not.toContain('today-featured-block');
     expect(daytimeHtml).not.toContain('Daily minimum');
     expect(daytimeHtml).not.toContain('Focus Queue');
     expect(daytimeHtml).not.toContain('Top Priority');

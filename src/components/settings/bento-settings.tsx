@@ -39,6 +39,7 @@ import { Pill } from '@/components/ui/pill';
 import { PageHeader } from '@/components/ui/page-title';
 import { ThemeModeSelector } from './theme-mode-selector';
 import { DeleteAccountModal } from './delete-account-modal';
+import { DataImportCard } from './data-import-card';
 import './settings-viewport.css';
 
 interface BentoSettingsProps {
@@ -669,6 +670,8 @@ export function BentoSettings({ initialProfile, userEmail }: BentoSettingsProps)
                   </HoldButton>
                 </div>
               </Card>
+
+              <DataImportCard />
             </aside>
           </div>
 

@@ -5,7 +5,7 @@ import {
   Search,
   ChevronDown,
   ArrowUpDown,
-  Table as TableIcon,
+  LayoutList,
   LayoutGrid,
 } from 'lucide-react';
 import type { ExpenseSortOrder } from '@/lib/finances/derived';
@@ -119,13 +119,17 @@ export function RecentExpensesControls({
             type="button"
             id="view-table-btn"
             onClick={() => onViewModeChange('table')}
-            title="Table view"
-            aria-label="Table view"
+            title="List view"
+            aria-label="List view"
             aria-pressed={viewMode === 'table'}
             data-purpose={viewMode === 'table' ? 'finances-sage-tab-active' : undefined}
-            className="rounded-[8px] p-1.5 flex items-center justify-center transition-colors cursor-pointer"
+            className={`rounded-[8px] p-1.5 flex items-center justify-center transition-all cursor-pointer ${
+              viewMode === 'table'
+                ? 'bg-surface-container-lowest text-on-surface shadow-sm'
+                : 'text-on-surface-variant hover:text-on-surface'
+            }`}
           >
-            <TableIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            <LayoutList className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -135,7 +139,11 @@ export function RecentExpensesControls({
             aria-label="Grid view"
             aria-pressed={viewMode === 'cards'}
             data-purpose={viewMode === 'cards' ? 'finances-sage-tab-active' : undefined}
-            className="rounded-[8px] p-1.5 flex items-center justify-center transition-colors cursor-pointer"
+            className={`rounded-[8px] p-1.5 flex items-center justify-center transition-all cursor-pointer ${
+              viewMode === 'cards'
+                ? 'bg-surface-container-lowest text-on-surface shadow-sm'
+                : 'text-on-surface-variant hover:text-on-surface'
+            }`}
           >
             <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
           </button>

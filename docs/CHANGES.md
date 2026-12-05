@@ -125,3 +125,53 @@
 - [ ] Phone (`< 640px`, e.g. `375px`): 10 pills render (including "chai ₹40", "gym", "hackathon idea", "DBMS notes", "lab report") and stay within the viewport.
 - [ ] Reduced motion (`prefers-reduced-motion: reduce`): pile renders statically at rest with no falling animation and upright readable labels.
 - [ ] Readability & layering: resting pills tilted beyond +/-90deg flip their inner text 180deg once settled; no pill hides behind or obscures the heading or "Continue with Google" button.
+
+---
+
+# Dashboard Today Card: Uniform Collapsible Rows & Completion Removal
+
+- Added `filterIncompleteTodayTasks` and `toggleExpandedTaskId` in `src/components/dashboard/today-card/today-tasks.ts`, and optional `due_date` / `project` metadata on `TodayTaskItem` in `src/components/dashboard/today-card/morning-state.tsx`.
+- Updated `src/components/dashboard/today-card/daytime-state.tsx` to filter out completed tasks, remove the permanently open featured block, render uniform collapsible 56px+ accordion rows (none open by default, only one open at a time, 200ms expand, 250ms fade+collapse exit, `prefers-reduced-motion` instant transitions, `aria-expanded`/`aria-controls`, stop-propagation on checkbox & actions), and show `"All clear for today."` when empty.
+- Added a 5-second `role="status"` `"Task completed"` + `"Undo"` toast in `src/components/dashboard/variant3-dashboard-view.tsx` wired to the existing `toggleTask` mutation.
+- Added unit tests in `tests/unit/today-card-rows.test.tsx` and updated `tests/unit/dashboard-layout.test.tsx`.
+
+## Manual QA Checklist
+- [ ] Complete a task: clicking checkbox marks it complete via `toggleTask`, animates the row out (~250ms), and shows `"Task completed"` + `"Undo"` toast for 5s.
+- [ ] Undo: clicking `"Undo"` restores the task in its original position in Today and persists via `toggleTask`.
+- [ ] Refresh after completing: completed tasks stay absent from Today after reload while remaining visible in Tasks/Projects/Assignments.
+- [ ] Expand and collapse: no row is open on load; clicking a row header opens its Start Focus split button + duration dropdown; clicking again collapses it; chevron rotates smoothly.
+- [ ] Only one open: clicking a second row closes the previously open row; clicking checkbox or Start Focus inside an open row does not toggle expansion.
+- [ ] Keyboard use: Tab reaches checkbox and row header separately; Enter/Space toggles row expansion with visible focus rings.
+- [ ] Light and Dark, reduced motion (`prefers-reduced-motion: reduce`), and phone width (`375px`): row contrast, instant transitions under reduced motion, and layout fit cleanly.
+
+---
+
+# Settings: Import Data
+
+- Added `version: 1` (backward-compatible with legacy exports lacking `version`) to `getFullAccountExport` in `src/lib/actions/export.ts`.
+- Created strict Zod entity & envelope schemas in `src/lib/import/schema.ts` (stripping unknown fields like `user_id`, enforcing 5 MB / 5,000 rows per table limits).
+- Created `executeAccountImport` in `src/lib/import/engine.ts` and `importAccountData` server action in `src/lib/actions/import.ts`: session-derived `user_id`, fresh `crypto.randomUUID()` IDs with old->new relationship mapping, natural-key duplicate skipping, `dryRun` preview, atomic dependency-ordered batch inserts with reverse rollback on failure, per-user concurrency lock, and `revalidatePath`.
+- Created `DataImportCard` in `src/components/settings/data-import-card.tsx` (accessible label, `.json` button & drag-and-drop, focus-trapped Esc-closable preview `Modal` with table & up to 5 errors, `role="status"` announcements, `AppRouterContext` refresh) and mounted it in `src/components/settings/bento-settings.tsx`.
+- Added unit and security tests in `tests/unit/import-data.test.tsx`.
+
+## Manual QA Checklist
+- [ ] Export then import into a second account: export JSON snapshot from Account A, import into Account B; all items appear under Account B with zero `user_id` leakage.
+- [ ] Import the same file twice: second run previews `0` to add and skips all existing rows as duplicates.
+- [ ] Corrupted file / non-Stash JSON: shows clear error banner (`Unreadable file` / `This file is not a valid Stash export.`) and changes nothing.
+- [ ] Huge file (> 5 MB) / > 5,000 rows: rejected with clear size/row-limit error before writing.
+- [ ] Wrong file type (e.g. `.csv` or `.png`): rejected with `"Wrong file type. Please choose a .json Stash export file."`.
+- [ ] Relationships intact: habit check-ins remain attached to their habits, notes/assignments to their projects, and expenses to their categories.
+- [ ] Light and Dark themes & phone width (`375px`): card, preview modal table, buttons, and status banners render cleanly with visible focus rings and Esc close.
+
+---
+
+# Dashboard Today Card: Morning Mode Done-Task Filter
+
+- Updated `src/components/dashboard/today-card/morning-state.tsx` to filter out completed tasks via `filterIncompleteTodayTasks`, animate completed rows out over ~250ms (`prefers-reduced-motion` instant), and render `"All clear for today."` when no incomplete tasks remain.
+- Added `MorningState` done-task exclusion and empty-state tests in `tests/unit/today-card-rows.test.tsx`.
+
+## Manual QA Checklist
+- [ ] Tick a task in Today (both Morning and Daytime modes) and confirm it fades/collapses out and stays gone after page refresh.
+- [ ] Click `"Undo"` on the 5s `"Task completed"` toast and confirm the task returns to its original position.
+- [ ] Confirm the completed task remains visible in Tasks/Assignments/Projects and Life Score / streak counters still update.
+- [ ] Light and Dark themes and `prefers-reduced-motion: reduce`: instant removal with zero layout jump.

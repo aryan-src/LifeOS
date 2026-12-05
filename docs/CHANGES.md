@@ -175,3 +175,18 @@
 - [ ] Click `"Undo"` on the 5s `"Task completed"` toast and confirm the task returns to its original position.
 - [ ] Confirm the completed task remains visible in Tasks/Assignments/Projects and Life Score / streak counters still update.
 - [ ] Light and Dark themes and `prefers-reduced-motion: reduce`: instant removal with zero layout jump.
+
+---
+
+# Expenses: Last 7 Days Hover-Trace Bar Chart
+
+- Created `src/components/expenses/last-7-days-chart.tsx` (MIT-attributed adaptation of Evil Charts Hover Trace Bar Chart) using `motion/react` `useSpring` for the horizontal trace line, `@number-flow/react` `NumberFlow` for rolling INR digits, `formatInrWhole` (`Intl.NumberFormat('en-IN')`, no decimals), clamped plot bounds (`[8, 100]px`), keyboard navigation (`Tab`, `ArrowLeft`/`ArrowRight`, `Escape`), touch tap-to-toggle + outside-tap clear, `sr-only` 7-day summary, and `prefers-reduced-motion` instant fallback.
+- Replaced the static bar markup in `src/components/finances/expenses-pace-chart.tsx` with `<Last7DaysChart />` while keeping the card header, Daily avg, This Week summary, delta %, and dashed red daily-limit line unchanged.
+- Added unit and render tests in `tests/unit/last-7-days-chart.test.tsx`.
+
+## Manual QA Checklist
+- [ ] Hover each bar: hovered bar highlights in brand green, others dim, trace line springs to bar height, `@number-flow/react` counts smoothly, and static label above hovered bar hides.
+- [ ] Tap on a phone: tapping a bar selects it and shows trace + readout; tapping outside clears it.
+- [ ] Keyboard: Tab/ArrowLeft/ArrowRight focuses bars and shows trace + readout; Escape clears it.
+- [ ] Light and Dark themes & `prefers-reduced-motion: reduce`: contrast is crisp in both themes; reduced motion snaps line and digits with no spring or scale.
+- [ ] Edge cases: Hide charts toggle, month change, empty week with all zeros (`₹0`), and very large amounts (`₹1,23,456`) stay clamped inside the plot.

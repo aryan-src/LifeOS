@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_ESTIMATE_MINUTES, MIN_ESTIMATE_MINUTES } from '@/lib/time/estimate';
 import {
   SMART_NAVIGATE_ROUTES,
   type SmartEditableField,
@@ -20,6 +21,7 @@ export const smartIntentTypeEnum = z.enum([
   'project',
   'idea',
   'navigate',
+  'query',
   'unknown',
 ]);
 
@@ -34,6 +36,7 @@ export const smartEditableFieldEnum = z.enum([
   'dueDate',
   'habit',
   'minutes',
+  'estimated_minutes',
   'label',
   'name',
   'text',
@@ -63,11 +66,17 @@ const rawFieldsSchema = z
     dueDate: z.string().trim().max(32).nullable().optional(),
     habit: z.string().trim().max(120).nullable().optional(),
     minutes: z.number().finite().nullable().optional(),
+    estimated_minutes: z.number().int().nullable().optional(),
     label: z.string().trim().max(160).nullable().optional(),
     name: z.string().trim().max(120).nullable().optional(),
     description: z.string().trim().max(500).nullable().optional(),
     text: z.string().trim().max(500).nullable().optional(),
     target: z.string().trim().max(40).nullable().optional(),
+    queryFn: z.string().trim().max(60).nullable().optional(),
+    queryCategory: z.string().trim().max(80).nullable().optional(),
+    queryHabit: z.string().trim().max(120).nullable().optional(),
+    queryPeriod: z.enum(['today', 'week', 'month']).nullable().optional(),
+    queryAnswer: z.string().trim().max(500).nullable().optional(),
   })
   .default({});
 
@@ -87,6 +96,58 @@ export const geminiStructuredResponseSchema = z.object({
 });
 
 export type GeminiRawResponse = z.infer<typeof geminiStructuredResponseSchema>;
+
+const ALLOWED_QUERY_FNS = new Set([
+  'spendByCategory',
+  'dueThisWeek',
+  'habitStreak',
+  'focusTimeThisWeek',
+  'allowanceRemaining',
+]);
+
+/**
+ * Parses Gemini's JSON output using the multi-intent array wrapper schema,
+ * falling back to the legacy single-intent schema (`geminiRawIntentSchema`) wrapped as a 1-element array.
+ */
+export function parseGeminiStructuredResponse(
+  parsedJson: unknown
+): { success: true; data: GeminiRawResponse; usedFallback: boolean } | { success: false; error: z.ZodError } {
+  const multi = geminiStructuredResponseSchema.safeParse(parsedJson);
+  if (multi.success) {
+    return { success: true, data: multi.data, usedFallback: false };
+  }
+
+  // Fallback 1: legacy single-intent object
+  const single = geminiRawIntentSchema.safeParse(parsedJson);
+  if (single.success) {
+    return { success: true, data: { intents: [single.data] }, usedFallback: true };
+  }
+
+  // Fallback 2: bare array of intents
+  if (Array.isArray(parsedJson)) {
+    const arr = z.array(geminiRawIntentSchema).min(1).max(12).safeParse(parsedJson);
+    if (arr.success) {
+      return { success: true, data: { intents: arr.data }, usedFallback: true };
+    }
+  }
+
+  return { success: false, error: multi.error };
+}
+
+function buildIntentIdempotencyKey(
+  originalInput: string,
+  idx: number,
+  type: SmartIntentType,
+  fields: SmartIntentFields
+): string {
+  const seed = `${originalInput.trim()}|${idx}|${type}|${fields.title ?? fields.note ?? fields.habit ?? fields.name ?? fields.text ?? fields.target ?? fields.queryFn ?? ''}|${fields.amount ?? ''}|${fields.date ?? fields.dueDate ?? ''}|${fields.estimated_minutes ?? ''}`;
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `si_${idx}_${(hash >>> 0).toString(36)}`;
+}
 
 /**
  * Validates that a YYYY-MM-DD string corresponds to an actual calendar date.
@@ -166,7 +227,8 @@ export function sanitizeParsedIntents(
     const type: SmartIntentType = intent.type;
     const confidence = Math.max(0, Math.min(1, Number(intent.confidence) || 0));
     const missingSet = new Set<SmartEditableField>(intent.missing);
-    const fields: SmartIntentFields = { ...intent.fields };
+    const rawQueryFn = intent.fields.queryFn;
+    const fields: SmartIntentFields = { ...intent.fields, queryFn: undefined };
     let matchedId: string | null = null;
 
     if (type === 'expense') {
@@ -221,6 +283,16 @@ export function sanitizeParsedIntents(
         missingSet.add('date');
       }
       fields.time = normalizeTimeString(fields.time);
+      missingSet.delete('estimated_minutes');
+      if (fields.estimated_minutes !== undefined) {
+        fields.estimated_minutes =
+          typeof fields.estimated_minutes === 'number' &&
+          Number.isInteger(fields.estimated_minutes) &&
+          fields.estimated_minutes >= MIN_ESTIMATE_MINUTES &&
+          fields.estimated_minutes <= MAX_ESTIMATE_MINUTES
+            ? fields.estimated_minutes
+            : null;
+      }
     } else if (type === 'assignment') {
       const matched =
         intent.matchedId && assignmentById.get(intent.matchedId)
@@ -248,6 +320,16 @@ export function sanitizeParsedIntents(
       } else if (!matchedId) {
         fields.dueDate = null;
         missingSet.add('dueDate');
+      }
+      missingSet.delete('estimated_minutes');
+      if (fields.estimated_minutes !== undefined) {
+        fields.estimated_minutes =
+          typeof fields.estimated_minutes === 'number' &&
+          Number.isInteger(fields.estimated_minutes) &&
+          fields.estimated_minutes >= MIN_ESTIMATE_MINUTES &&
+          fields.estimated_minutes <= MAX_ESTIMATE_MINUTES
+            ? fields.estimated_minutes
+            : null;
       }
     } else if (type === 'habit_checkin') {
       const matched =
@@ -318,6 +400,23 @@ export function sanitizeParsedIntents(
         };
       }
       missingSet.clear();
+    } else if (type === 'query') {
+      const fn = rawQueryFn?.trim() || null;
+      if (!fn || !ALLOWED_QUERY_FNS.has(fn)) {
+        return {
+          id: `intent-${idx}-${Date.now()}`,
+          idempotencyKey: buildIntentIdempotencyKey(originalInput, idx, 'unknown', {
+            text: originalInput.trim(),
+          }),
+          type: 'unknown',
+          confidence: 0,
+          fields: { text: originalInput.trim() },
+          missing: [],
+          matchedId: null,
+        };
+      }
+      fields.queryFn = fn as SmartIntentFields['queryFn'];
+      missingSet.clear();
     } else {
       fields.text = fields.text?.trim() || originalInput.trim();
       missingSet.clear();
@@ -325,6 +424,7 @@ export function sanitizeParsedIntents(
 
     return {
       id: `intent-${idx}`,
+      idempotencyKey: buildIntentIdempotencyKey(originalInput, idx, type, fields),
       type,
       confidence,
       fields,

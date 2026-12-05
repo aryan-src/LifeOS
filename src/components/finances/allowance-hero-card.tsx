@@ -5,6 +5,7 @@ import type { FinancialAnalytics } from '@/lib/actions/finances';
 import { formatCurrency, formatNumber } from '@/lib/utils/format';
 import { HoverTraceBarChart } from '@/components/ui/hover-trace-bar-chart';
 import { WhereDidMoneyGoCard } from './where-did-money-go-card';
+import { AllowanceForecastLine } from './allowance-forecast-line';
 
 export type TimeFilterTab = 'today' | 'this_week' | 'monthly' | 'all';
 
@@ -274,6 +275,7 @@ export function AllowanceHeroCard({
                   {safeBufferPercent}% safe buffer remaining
                 </span>
               </div>
+              <AllowanceForecastLine analytics={analytics} />
             </div>
           </div>
 

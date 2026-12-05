@@ -243,7 +243,7 @@ export function DeleteAccountModal({
 
           {/* Google Permissions Advisory Note */}
           <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-3 font-sans text-body-xs text-outline leading-relaxed">
-            Note: LifeOS access can also be permanently revoked from your Google Account permissions at{' '}
+            Note: Stash access can also be permanently revoked from your Google Account permissions at{' '}
             <a
               href="https://myaccount.google.com/permissions"
               target="_blank"

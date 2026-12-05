@@ -75,7 +75,7 @@ describe('Initiate New Project Modal (Split 2-Column Sidebar Layout)', () => {
 
     // Hero Header in Left Sidebar
     expect(html).toContain('Initiate New Project');
-    expect(html).toContain('LifeOS Workstream');
+    expect(html).toContain('Stash Workstream');
     expect(html).toContain('bg-emerald-50');
     expect(html).toContain('text-emerald-700');
 

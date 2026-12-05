@@ -143,7 +143,7 @@ export function MacOSSidebar({
                     L
                   </div>
                   <span className="font-semibold text-sm tracking-tight text-stone-900 dark:text-stone-100 truncate group-hover:opacity-80 transition-opacity">
-                    LifeOS
+                    Stash
                   </span>
                 </Link>
 

@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
+import { LoginOrbitDisplay } from '@/components/auth/login-orbit-display';
 
 function GoogleIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -140,30 +141,41 @@ function LoginContent() {
   };
 
   return (
-    <div className="w-full max-w-sm">
-      {/* Brand Icon & Heading */}
+    <div className="w-full max-w-sm mx-auto">
+      {/* Header */}
       <div className="text-center mb-8">
         <Link
           href="/"
-          className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-ivory dark:bg-zinc-900 border border-borderWarm dark:border-zinc-800 shadow-xs text-textMain dark:text-zinc-200 mb-5 group hover:border-textSubtle dark:hover:border-zinc-700 transition-all"
+          aria-label="Stash home"
+          style={{ animationDelay: '0ms' }}
+          className="animate-fade-up inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-surface-container-lowest border border-outline-variant shadow-xs text-on-surface mb-5 hover:border-outline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
         >
           <span className="font-mono text-base font-semibold tracking-tight">✦</span>
         </Link>
-        <h1 className="text-2xl font-serif font-medium tracking-tight text-textMain dark:text-zinc-100">
-          LifeOS
+        <h1
+          style={{ animationDelay: '60ms' }}
+          className="animate-fade-up text-3xl font-serif font-semibold tracking-tight text-on-surface"
+        >
+          Welcome to Stash
         </h1>
-        <p className="mt-2 text-xs text-textMuted dark:text-zinc-400 font-sans leading-relaxed">
-          Your personal operating system for academics, finances, and deep flow.
+        <p
+          style={{ animationDelay: '120ms' }}
+          className="animate-fade-up mt-2 text-sm text-on-surface-variant font-sans leading-relaxed"
+        >
+          Sign in to access your daily workspace.
         </p>
       </div>
 
       {/* Login Card */}
-      <div className="bg-ivory dark:bg-zinc-900/90 backdrop-blur-sm border border-borderWarm dark:border-zinc-800 rounded-2xl p-7 shadow-xs">
+      <div
+        style={{ animationDelay: '180ms' }}
+        className="animate-fade-up bg-surface-container-lowest/95 backdrop-blur-sm border border-outline-variant/80 rounded-2xl p-7 shadow-xs"
+      >
         {/* Account Deletion Notice Banner */}
         {notice && !error && (
           <div
             role="status"
-            className="mb-5 p-3 rounded-xl bg-secondary/10 border border-secondary/30 text-xs text-on-surface leading-snug flex items-start gap-2 animate-in fade-in duration-200"
+            className="mb-5 p-3 rounded-xl bg-secondary/10 border border-secondary/30 text-xs text-on-surface leading-snug flex items-start gap-2"
           >
             <span className="text-secondary mt-0.5">•</span>
             <span>{notice}</span>
@@ -174,9 +186,9 @@ function LoginContent() {
         {error && (
           <div
             role="alert"
-            className="mb-5 p-3 rounded-xl bg-red-50/80 dark:bg-red-950/40 border border-red-200/80 dark:border-red-900/60 text-xs text-red-700 dark:text-red-300 leading-snug flex items-start gap-2 animate-in fade-in duration-200"
+            className="mb-5 p-3 rounded-xl bg-error-container/70 border border-error/30 text-xs text-on-error-container leading-snug flex items-start gap-2"
           >
-            <span className="text-red-500 mt-0.5">•</span>
+            <span className="text-error mt-0.5">•</span>
             <span>{error}</span>
           </div>
         )}
@@ -186,12 +198,12 @@ function LoginContent() {
           type="button"
           onClick={handleGoogleLogin}
           disabled={loading}
-          className="w-full flex items-center justify-center gap-3 px-4 py-2.5 rounded-xl border border-borderWarm dark:border-zinc-700/80 bg-[#FAF9F5] hover:bg-[#F5F3EC] dark:bg-zinc-800 dark:hover:bg-zinc-700 text-textMain dark:text-zinc-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sage dark:focus:ring-zinc-600 transition-all disabled:opacity-60 disabled:cursor-not-allowed shadow-xs active:scale-[0.99] cursor-pointer"
+          className="w-full h-11 flex items-center justify-center gap-3 px-4 rounded-xl border border-outline-variant bg-surface hover:bg-surface-container-low hover:border-outline hover:-translate-y-0.5 text-on-surface text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0 shadow-xs active:scale-[0.99] cursor-pointer"
         >
           {loading ? (
             <div className="flex items-center gap-2">
               <svg
-                className="animate-spin h-4 w-4 text-textMuted"
+                className="animate-spin h-4 w-4 text-on-surface-variant"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
@@ -221,18 +233,29 @@ function LoginContent() {
         </button>
 
         {/* Security & Multi-Tenant Info */}
-        <div className="mt-6 pt-5 border-t border-borderWarm/60 dark:border-zinc-800/80 text-center">
-          <p className="text-[11px] text-textSubtle dark:text-zinc-500 font-mono">
+        <div className="mt-6 pt-5 border-t border-outline-variant/50 text-center space-y-2">
+          <p className="text-[11px] text-on-surface-variant font-mono">
             Secured by Supabase Row-Level Security
+          </p>
+          <p className="text-[11px] text-on-surface-variant/80 font-sans">
+            By continuing, you agree to our{' '}
+            <Link href="/privacy" className="underline hover:text-on-surface">
+              Privacy Policy
+            </Link>{' '}
+            and{' '}
+            <Link href="/license" className="underline hover:text-on-surface">
+              License
+            </Link>
+            .
           </p>
         </div>
       </div>
 
-      {/* Notion-Style Quiet Footer */}
+      {/* Quiet Footer */}
       <div className="mt-8 text-center">
         <Link
           href="/"
-          className="text-xs text-textMuted hover:text-textMain dark:text-zinc-400 dark:hover:text-zinc-200 transition-colors font-sans"
+          className="text-xs text-on-surface-variant hover:text-on-surface transition-colors font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 rounded"
         >
           ← Return to home
         </Link>
@@ -243,16 +266,50 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center p-6 bg-[#FAF9F5] text-textMain dark:bg-zinc-950 dark:text-zinc-100 font-sans selection:bg-[#E1EEE6] dark:selection:bg-zinc-800">
-      <Suspense
-        fallback={
-          <div className="w-full max-w-sm p-8 text-center text-xs text-textSubtle">
-            Loading...
-          </div>
-        }
+    <div className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 bg-surface text-on-surface font-sans selection:bg-secondary/20">
+      {/* Left Showcase Panel */}
+      <aside
+        aria-label="Stash workspace preview"
+        className="hidden lg:flex relative flex-col items-center justify-between overflow-hidden border-r border-outline-variant/50 bg-surface-container-low/70 p-10"
       >
-        <LoginContent />
-      </Suspense>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,108,73,0.09),transparent_65%)]"
+        />
+
+        <div className="relative z-10 w-full flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 font-sans text-sm font-semibold tracking-tight text-on-surface"
+          >
+            <span>Stash</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-secondary" aria-hidden="true" />
+          </Link>
+          <span className="font-mono text-[11px] uppercase tracking-wider text-on-surface-variant">
+            Personal OS
+          </span>
+        </div>
+
+        {/* Ripple + Orbit Display */}
+        <LoginOrbitDisplay />
+
+        <p className="relative z-10 max-w-md text-center font-sans text-sm text-on-surface-variant leading-relaxed">
+          Everything in one calm workspace — tasks, habits, assignments, and expenses.
+        </p>
+      </aside>
+
+      {/* Right Sign-In Panel */}
+      <main className="flex items-center justify-center px-6 py-12">
+        <Suspense
+          fallback={
+            <div className="w-full max-w-sm p-8 text-center text-xs text-on-surface-variant">
+              Loading...
+            </div>
+          }
+        >
+          <LoginContent />
+        </Suspense>
+      </main>
     </div>
   );
 }

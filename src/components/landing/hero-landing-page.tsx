@@ -9,7 +9,7 @@ import { TaglineReveal } from './tagline-reveal';
 import { Benefits } from './benefits';
 import { HowItWorks } from './how-it-works';
 import { FAQ } from './faq';
-import { FinalCTA } from './final-cta';
+import { StashFinalCta as FinalCTA } from './stash-final-cta';
 import { Footer } from './footer';
 import { FAQ_JSON_LD } from './demo-data';
 import './landing.css';

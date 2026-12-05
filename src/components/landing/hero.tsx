@@ -31,7 +31,7 @@ export function Hero() {
         animate={{ opacity: 1, y: 0 }}
         transition={getTransition(0.06)}
       >
-        LifeOS keeps your pocket money, daily tasks, habits, projects and ideas together, so you
+        Stash keeps your pocket money, daily tasks, habits, projects and ideas together, so you
         can see where your day and your money stand at a glance.
       </motion.p>
 

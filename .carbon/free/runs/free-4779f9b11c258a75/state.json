@@ -1,0 +1,440 @@
+{
+  "schema": "carbon.free-run/v1",
+  "edition": "free",
+  "id": "free-4779f9b11c258a75",
+  "command": "carbon",
+  "title": "LifeOS Assessment",
+  "target": "",
+  "createdAt": "2026-11-19T08:36:56.531Z",
+  "updatedAt": "2026-11-19T09:07:07.288Z",
+  "status": "blocked",
+  "current": "Halted at pre-flight verification per user condition 5.",
+  "why": "Strict user rule: 'If you hit a login page, a read-only/bypass state, or any target other than http://localhost:3000, STOP and ask me.'",
+  "settings": {
+    "minutes": 20,
+    "maxChecks": 20,
+    "focus": ""
+  },
+  "checks": [
+    {
+      "id": "sec-rls-isolation",
+      "title": "Row-Level Security (RLS) Tenant Isolation & Leak Prevention",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "planned",
+      "page": ""
+    },
+    {
+      "id": "sec-auth-bypass-guard",
+      "title": "Production Auth Guard & Dev-Bypass Invariant Verification",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "planned",
+      "page": ""
+    },
+    {
+      "id": "sec-server-action-validation",
+      "title": "Server Action Zod Schema Validation & Input Boundary Checks",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "planned",
+      "page": ""
+    },
+    {
+      "id": "data-finances-ledger",
+      "title": "Financial Ledger Computation & Runway Integrity",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "planned",
+      "page": ""
+    },
+    {
+      "id": "func-quick-capture-pipeline",
+      "title": "Quick Capture Natural Language Parser & Offline Queue Replay",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "planned",
+      "page": ""
+    },
+    {
+      "id": "state-focus-timer-engine",
+      "title": "Focus Timer State Machine & Persistence Lifecycle",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "planned",
+      "page": ""
+    },
+    {
+      "id": "state-note-to-project-atomic",
+      "title": "Atomic Note-to-Project Promotion & Referential Integrity",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "planned",
+      "page": ""
+    },
+    {
+      "id": "a11y-keyboard-navigation",
+      "title": "Modal Focus Trapping & Omnibar Keyboard Navigation (WCAG 2.1.1, 2.4.3)",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "planned",
+      "page": ""
+    },
+    {
+      "id": "preflight-auth",
+      "title": "Pre-flight Authentication & Session Verification",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "Blocked: browser remains at http://localhost:3000/login",
+      "evidence": "/Users/aryan/.gemini/antigravity/brain/c3ea7dd3-ce53-4700-b0fa-aa26a244ce92/browser_sandbox/screenshots/step_44.png",
+      "status": "blocked",
+      "page": ""
+    },
+    {
+      "id": "qc-01",
+      "title": "QC-01: 'e 450 coffee' Expense Parser",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "deferred",
+      "page": ""
+    },
+    {
+      "id": "qc-02",
+      "title": "QC-02: 'Finish chapter 5' Task/Note Parser",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "deferred",
+      "page": ""
+    },
+    {
+      "id": "qc-03",
+      "title": "QC-03: '₹1,200 rent' Currency Symbol Parser",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "deferred",
+      "page": ""
+    },
+    {
+      "id": "qc-04",
+      "title": "QC-04: '450rs coffee' Suffix Notation Parser",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "deferred",
+      "page": ""
+    },
+    {
+      "id": "qc-05",
+      "title": "QC-05: Empty Input Submission Handling",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "deferred",
+      "page": ""
+    },
+    {
+      "id": "qc-06a",
+      "title": "QC-06a: Habit Not Yet Done -> Capture -> Undo",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "deferred",
+      "page": ""
+    },
+    {
+      "id": "qc-06b",
+      "title": "QC-06b: Habit Already Done -> Capture Shows Already Done -> Undo",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "deferred",
+      "page": ""
+    },
+    {
+      "id": "qc-07",
+      "title": "QC-07: Offline Queue & Reconnect Sync",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "deferred",
+      "page": ""
+    },
+    {
+      "id": "ft-01",
+      "title": "FT-01: Focus Timer Mid-Session Reload",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "deferred",
+      "page": ""
+    },
+    {
+      "id": "ft-02",
+      "title": "FT-02: Focus Timer Multi-Tab Synchronization",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "deferred",
+      "page": ""
+    },
+    {
+      "id": "ft-03",
+      "title": "FT-03: Focus Timer Completion Idempotency (Single Saved Row)",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "deferred",
+      "page": ""
+    },
+    {
+      "id": "mf-01",
+      "title": "MF-01: Omnibar Initial Focus & Tab Trap",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "deferred",
+      "page": ""
+    },
+    {
+      "id": "mf-02",
+      "title": "MF-02: Omnibar Escape Dismissal & Focus Return",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "deferred",
+      "page": ""
+    },
+    {
+      "id": "mf-03",
+      "title": "MF-03: Secondary Modal (Assignments Grade / Record Expense) Focus Trap & Esc",
+      "domain": "Functionality",
+      "type": "positive",
+      "lane": "directed",
+      "risk": "",
+      "steps": "",
+      "expected": "",
+      "actual": "",
+      "evidence": "",
+      "status": "deferred",
+      "page": ""
+    }
+  ],
+  "findings": [
+    {
+      "id": "find-oauth-loopback-block",
+      "title": "Automated Browser Sandbox Blocks External-to-Loopback OAuth Redirect",
+      "severity": "high",
+      "strength": "suspected",
+      "consequence": "Automated browser testing of authenticated workspace routes (/dashboard, /tasks, /finances) cannot proceed until a valid session is established or loopback redirect is permitted.",
+      "steps": "",
+      "evidence": "",
+      "remediation": "",
+      "verification": "",
+      "page": ""
+    }
+  ],
+  "pages": [
+    {
+      "id": "7d4879503e86",
+      "title": "Command Center Dashboard",
+      "url": "",
+      "image": "",
+      "description": ""
+    },
+    {
+      "id": "13434e6cc03c",
+      "title": "Tasks & Pomodoro Focus",
+      "url": "",
+      "image": "",
+      "description": ""
+    },
+    {
+      "id": "c4fd354bf75f",
+      "title": "Finances & Pocket Money Ledger",
+      "url": "",
+      "image": "",
+      "description": ""
+    },
+    {
+      "id": "36eeb710672f",
+      "title": "Projects Kanban",
+      "url": "",
+      "image": "",
+      "description": ""
+    },
+    {
+      "id": "e4f60e66c480",
+      "title": "Academic Assignments",
+      "url": "",
+      "image": "",
+      "description": ""
+    },
+    {
+      "id": "37c3406c641f",
+      "title": "Habit Tracker",
+      "url": "",
+      "image": "",
+      "description": ""
+    },
+    {
+      "id": "283479635ee5",
+      "title": "Ideas & Scratchpad",
+      "url": "",
+      "image": "",
+      "description": ""
+    },
+    {
+      "id": "42345a4c123c",
+      "title": "Authentication & OAuth",
+      "url": "",
+      "image": "",
+      "description": ""
+    }
+  ],
+  "personas": [
+    {
+      "id": "student-user",
+      "specialist": "jason",
+      "intent": "",
+      "journey": "",
+      "reaction": "",
+      "evidence": ""
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-11-19T08:45:48.697Z",
+      "current": "Completed architectural read-only assessment; priority testing queue structured.",
+      "why": "Prioritize foundational security and data integrity before downstream UI and interaction polish."
+    },
+    {
+      "at": "2026-11-19T09:07:07.288Z",
+      "current": "Halted at pre-flight verification per user condition 5.",
+      "why": "Strict user rule: 'If you hit a login page, a read-only/bypass state, or any target other than http://localhost:3000, STOP and ask me.'"
+    }
+  ],
+  "blockers": [
+    "Browser webview security policy blocks external-to-loopback redirect from https://eaawdzqfnwuokfjdyvpq.supabase.co to http://localhost:3000. Google OAuth callback cannot land in automated webview."
+  ],
+  "summary": "Assessment halted during pre-flight verification. Testing at http://localhost:3000 is blocked because the session is unauthenticated, and the browser sandbox forbids external OAuth redirects back to loopback hosts."
+}

@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Privacy & Architecture',
-  description: 'LifeOS privacy policy and architecture guarantees: zero tracking, row-level database security, and account isolation.',
+  description: 'Stash privacy policy and architecture guarantees: zero tracking, row-level database security, and account isolation.',
 };
 
 export default function PrivacyPage() {
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
             Privacy by Architecture
           </h1>
           <p className="text-base text-textMuted dark:text-zinc-400 leading-relaxed">
-            LifeOS is built for cognitive quiet. That means no tracking pixels, no behavioral analytics, no ad engines, and no third-party telemetry.
+            Stash is built for cognitive quiet. That means no tracking pixels, no behavioral analytics, no ad engines, and no third-party telemetry.
           </p>
         </div>
 
@@ -46,7 +46,7 @@ export default function PrivacyPage() {
               <h2 className="text-lg">1. PostgreSQL Row-Level Security (RLS)</h2>
             </div>
             <p className="text-sm text-textMuted dark:text-zinc-400 leading-relaxed">
-              Every table in your LifeOS database (<code className="font-mono text-xs px-1 py-0.5 rounded bg-[#FAF9F5] dark:bg-zinc-800 border border-borderWarm/60 dark:border-zinc-700">projects</code>, <code className="font-mono text-xs px-1 py-0.5 rounded bg-[#FAF9F5] dark:bg-zinc-800 border border-borderWarm/60 dark:border-zinc-700">tasks</code>, <code className="font-mono text-xs px-1 py-0.5 rounded bg-[#FAF9F5] dark:bg-zinc-800 border border-borderWarm/60 dark:border-zinc-700">notes</code>, <code className="font-mono text-xs px-1 py-0.5 rounded bg-[#FAF9F5] dark:bg-zinc-800 border border-borderWarm/60 dark:border-zinc-700">transactions</code>, <code className="font-mono text-xs px-1 py-0.5 rounded bg-[#FAF9F5] dark:bg-zinc-800 border border-borderWarm/60 dark:border-zinc-700">assignments</code>, <code className="font-mono text-xs px-1 py-0.5 rounded bg-[#FAF9F5] dark:bg-zinc-800 border border-borderWarm/60 dark:border-zinc-700">habits</code>) strictly enforces database policies scoped to <code className="font-mono text-xs px-1 py-0.5 rounded bg-[#FAF9F5] dark:bg-zinc-800 border border-borderWarm/60 dark:border-zinc-700">auth.uid()</code>. Unauthenticated requests are rejected at the database level with immediate access denial.
+              Every table in your Stash database (<code className="font-mono text-xs px-1 py-0.5 rounded bg-[#FAF9F5] dark:bg-zinc-800 border border-borderWarm/60 dark:border-zinc-700">projects</code>, <code className="font-mono text-xs px-1 py-0.5 rounded bg-[#FAF9F5] dark:bg-zinc-800 border border-borderWarm/60 dark:border-zinc-700">tasks</code>, <code className="font-mono text-xs px-1 py-0.5 rounded bg-[#FAF9F5] dark:bg-zinc-800 border border-borderWarm/60 dark:border-zinc-700">notes</code>, <code className="font-mono text-xs px-1 py-0.5 rounded bg-[#FAF9F5] dark:bg-zinc-800 border border-borderWarm/60 dark:border-zinc-700">transactions</code>, <code className="font-mono text-xs px-1 py-0.5 rounded bg-[#FAF9F5] dark:bg-zinc-800 border border-borderWarm/60 dark:border-zinc-700">assignments</code>, <code className="font-mono text-xs px-1 py-0.5 rounded bg-[#FAF9F5] dark:bg-zinc-800 border border-borderWarm/60 dark:border-zinc-700">habits</code>) strictly enforces database policies scoped to <code className="font-mono text-xs px-1 py-0.5 rounded bg-[#FAF9F5] dark:bg-zinc-800 border border-borderWarm/60 dark:border-zinc-700">auth.uid()</code>. Unauthenticated requests are rejected at the database level with immediate access denial.
             </p>
           </section>
 
@@ -73,7 +73,7 @@ export default function PrivacyPage() {
 
         {/* Footer */}
         <div className="pt-8 border-t border-borderWarm dark:border-zinc-800 flex items-center justify-between text-xs font-mono text-textSubtle">
-          <span>LifeOS Personal Computing</span>
+          <span>Stash Personal Computing</span>
           <Link href="/license" className="hover:text-textMain dark:hover:text-zinc-200 transition-colors">
             MIT License
           </Link>

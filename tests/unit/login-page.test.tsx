@@ -34,7 +34,7 @@ describe('Notion-Style Login Page', () => {
   it('renders the Notion-style canvas with "Continue with Google" button', () => {
     const html = renderToString(<LoginPage />);
 
-    expect(html).toContain('LifeOS');
+    expect(html).toContain('Stash');
     expect(html).toContain('Continue with Google');
     expect(html).toContain('Secured by Supabase Row-Level Security');
     expect(html).toContain('Return to home');
@@ -97,5 +97,16 @@ describe('Notion-Style Login Page', () => {
     expect(html).toContain('role="status"');
     expect(html).toContain('Your account and data were deleted.');
     expect(html).not.toContain('role="alert"');
+  });
+
+  it('renders the ripple + orbit display with Stash center brand, 7 glyph discs, and aria-hidden', () => {
+    const html = renderToString(<LoginPage />);
+    expect(html).toContain('data-purpose="login-orbit-display"');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('data-purpose="login-orbit-brand"');
+    expect(html).toContain('>Stash<');
+    expect(html).not.toContain('>S.<');
+    const glyphMatches = html.match(/data-purpose="login-orbit-glyph"/g) ?? [];
+    expect(glyphMatches).toHaveLength(7);
   });
 });

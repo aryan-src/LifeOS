@@ -23,6 +23,29 @@ export const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, {
   message: 'Date must be formatted strictly as YYYY-MM-DD.',
 });
 
+export const estimatedMinutesSchema = z.preprocess(
+  (val) => {
+    if (val === undefined) return undefined;
+    if (val === null || val === '') return null;
+    if (typeof val === 'string') {
+      const trimmed = val.trim();
+      if (!trimmed) return null;
+      if (/^-?\d+(?:\.\d+)?$/.test(trimmed)) {
+        return Number(trimmed);
+      }
+      return val;
+    }
+    return val;
+  },
+  z
+    .number({ message: 'Estimated time must be a whole number of minutes.' })
+    .int({ message: 'Estimated time must be a whole number of minutes.' })
+    .min(5, { message: 'Estimated time must be at least 5 minutes.' })
+    .max(1440, { message: 'Estimated time cannot exceed 1440 minutes.' })
+    .nullable()
+    .optional()
+);
+
 // -------------------------------------------------------------
 // Tasks Schemas
 // -------------------------------------------------------------
@@ -46,6 +69,32 @@ export const createTaskSchema = z.object({
     .optional()
     .nullable()
     .or(z.literal('none').transform(() => null)),
+  estimated_minutes: estimatedMinutesSchema,
+});
+
+export const updateTaskSchema = z.object({
+  taskId: uuidSchema,
+  title: z
+    .string()
+    .trim()
+    .min(1, { message: 'Task title is required.' })
+    .max(255, { message: 'Task title cannot exceed 255 characters.' })
+    .optional(),
+  description: z
+    .string()
+    .trim()
+    .max(2000, { message: 'Description cannot exceed 2000 characters.' })
+    .optional()
+    .nullable(),
+  dueDate: isoDateSchema.optional().nullable(),
+  priority: z.coerce.number().int().min(1).max(4).optional(),
+  projectId: z
+    .string()
+    .uuid({ message: 'Invalid project ID.' })
+    .optional()
+    .nullable()
+    .or(z.literal('none').transform(() => null)),
+  estimated_minutes: estimatedMinutesSchema,
 });
 
 export const toggleTaskSchema = z.object({
@@ -159,6 +208,34 @@ export const createNoteSchema = z.object({
   tags: z.array(z.string().trim().max(50)).default([]),
 });
 
+export const saveNoteRecordSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .max(255, { message: 'Title cannot exceed 255 characters.' })
+    .default(''),
+  content: z
+    .string()
+    .max(50000, { message: 'Note content cannot exceed 50,000 characters.' })
+    .default(''),
+  tags: z.array(z.string().trim().max(50)).default([]),
+  projectId: uuidSchema.optional().nullable(),
+});
+
+export const updateNoteSchema = z.object({
+  id: uuidSchema,
+  title: z
+    .string()
+    .trim()
+    .max(255, { message: 'Title cannot exceed 255 characters.' })
+    .optional(),
+  content: z
+    .string()
+    .max(50000, { message: 'Note content cannot exceed 50,000 characters.' })
+    .optional(),
+  tags: z.array(z.string().trim().max(50)).optional(),
+});
+
 export const togglePinNoteSchema = z.object({
   noteId: uuidSchema,
   isPinned: z.boolean(),
@@ -244,6 +321,29 @@ export const createAssignmentSchema = z.object({
   project_id: uuidSchema.optional().nullable(),
   marks_achieved: z.coerce.number().finite().nonnegative().optional().nullable(),
   total_marks: z.coerce.number().finite().positive().optional().nullable(),
+  estimated_minutes: estimatedMinutesSchema,
+});
+
+export const updateAssignmentSchema = z.object({
+  id: uuidSchema,
+  subject: z
+    .string()
+    .trim()
+    .min(1, { message: 'Subject is required.' })
+    .max(100, { message: 'Subject cannot exceed 100 characters.' })
+    .optional(),
+  title: z
+    .string()
+    .trim()
+    .min(1, { message: 'Title is required.' })
+    .max(200, { message: 'Title cannot exceed 200 characters.' })
+    .optional(),
+  due_date: isoDateSchema.optional().nullable(),
+  status: assignmentStatusEnum.optional(),
+  project_id: uuidSchema.optional().nullable(),
+  marks_achieved: z.coerce.number().finite().nonnegative().optional().nullable(),
+  total_marks: z.coerce.number().finite().positive().optional().nullable(),
+  estimated_minutes: estimatedMinutesSchema,
 });
 
 export const updateAssignmentStatusSchema = z.object({

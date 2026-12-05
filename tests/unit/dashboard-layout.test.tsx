@@ -152,8 +152,7 @@ describe('Dashboard Layout & Element Visibility Verification', () => {
   it('renders WorkspaceHeader without the WORKSPACE badge in the brand area', () => {
     const html = renderToString(<WorkspaceHeader displayName="Aryan" />);
 
-    expect(html).toContain('Life');
-    expect(html).toContain('OS');
+    expect(html).toContain('Stash');
     expect(html).not.toContain('>Workspace</span>');
     expect(html).not.toContain('>WORKSPACE</span>');
   });

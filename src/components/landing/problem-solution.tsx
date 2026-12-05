@@ -54,7 +54,7 @@ export function ProblemSolution() {
 
           {/* With LifeOS Pane */}
           <motion.div className="pane after" {...getMotionProps(0.24)}>
-            <span className="lab">With LifeOS</span>
+            <span className="lab">With Stash</span>
             <div className="tags">
               <span className="chip">Pocket money</span>
               <span className="chip">Tasks</span>

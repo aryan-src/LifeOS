@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { FloatingDock } from '@/components/ui/floating-dock';
+import { BottomNav } from '@/components/layout/bottom-nav';
 import { GlobalFocusController } from '@/components/focus/global-focus-controller';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { useUIStore } from '@/lib/store/use-ui-store';
@@ -17,11 +17,17 @@ function AppShellContent({
   initialTheme?: string | null;
 }) {
   const pathname = usePathname();
-  const isDockVisible = useUIStore((state) => state.isDockVisible);
+  const storeIsDockVisible = useUIStore((state) => state.isDockVisible);
   const setDockVisible = useUIStore((state) => state.setDockVisible);
-  const isModalOpen = useUIStore((state) => state.isModalOpen);
-  const isCreateProjectOpen = useUIStore((state) => state.isCreateProjectOpen);
-  const isLandingPage = useUIStore((state) => state.isLandingPage);
+  const storeIsModalOpen = useUIStore((state) => state.isModalOpen);
+  const storeIsCreateProjectOpen = useUIStore((state) => state.isCreateProjectOpen);
+  const storeIsLandingPage = useUIStore((state) => state.isLandingPage);
+
+  const ssrState = typeof window === 'undefined' ? useUIStore.getState() : null;
+  const isDockVisible = ssrState?.isDockVisible ?? storeIsDockVisible;
+  const isModalOpen = ssrState?.isModalOpen ?? storeIsModalOpen;
+  const isCreateProjectOpen = ssrState?.isCreateProjectOpen ?? storeIsCreateProjectOpen;
+  const isLandingPage = ssrState?.isLandingPage ?? storeIsLandingPage;
 
   const isModalActive = isModalOpen || isCreateProjectOpen;
   const isDockHidden = isLandingPage || isModalActive || !isDockVisible;
@@ -66,8 +72,8 @@ function AppShellContent({
         className="min-h-screen w-full flex flex-col bg-surface text-on-surface selection:bg-secondary/20 selection:text-on-surface transition-colors duration-200"
       >
         {header}
-        <div className="flex-1 flex min-w-0" data-purpose="workspace-body">
-          {!isPublicOrExcludedPage && <FloatingDock isHidden={isDockHidden} />}
+        <div className="flex-1 flex flex-col min-w-0" data-purpose="workspace-body">
+          {!isPublicOrExcludedPage && <BottomNav isHidden={isDockHidden} />}
           {children}
         </div>
       </div>

@@ -12,6 +12,7 @@ import { formatErrorMessage } from '@/lib/utils/errors';
 import { getLocalDateString, getTodayDate } from '@/lib/utils/date';
 import {
   createTaskSchema,
+  updateTaskSchema,
   toggleTaskSchema,
   updateTaskStatusSchema,
   updateTaskPrioritySchema,
@@ -105,12 +106,14 @@ export async function createTask(
   formData: FormData
 ): Promise<ActionResponse<Task>> {
   try {
+    const rawEstimatedMinutes = formData.get('estimated_minutes');
     const parsed = createTaskSchema.safeParse({
       title: formData.get('title'),
       description: formData.get('description'),
       dueDate: formData.get('dueDate') || null,
       priority: formData.get('priority'),
       projectId: formData.get('projectId') || null,
+      estimated_minutes: rawEstimatedMinutes === null ? undefined : rawEstimatedMinutes,
     });
 
     if (!parsed.success) {
@@ -130,6 +133,9 @@ export async function createTask(
       due_date: parsed.data.dueDate || null,
       priority: parsed.data.priority,
       project_id: parsed.data.projectId || null,
+      ...(parsed.data.estimated_minutes !== undefined
+        ? { estimated_minutes: parsed.data.estimated_minutes }
+        : {}),
       is_completed: false,
       sort_order: 0,
     };
@@ -274,6 +280,83 @@ export async function toggleTask(
   targetCompletedState: boolean
 ): Promise<ActionResponse<{ id: string; is_completed: boolean; in_progress: boolean }>> {
   return updateTaskStatus(taskId, { is_completed: targetCompletedState });
+}
+
+export interface UpdateTaskInput {
+  title?: string;
+  description?: string | null;
+  dueDate?: string | null;
+  priority?: number;
+  projectId?: string | null;
+  estimated_minutes?: number | null;
+}
+
+/**
+ * Update mutable fields on a task (such as title, priority, due date, or estimated_minutes).
+ */
+export async function updateTask(
+  taskId: string,
+  updates: UpdateTaskInput
+): Promise<ActionResponse<TaskWithProject>> {
+  try {
+    const parsed = updateTaskSchema.safeParse({ taskId, ...updates });
+    if (!parsed.success) {
+      return { success: false, error: formatZodError(parsed.error) };
+    }
+
+    const supabase = await createClient();
+    const { user, isBypass } = await getAuthenticatedUser(supabase);
+    if (isBypass || !user) {
+      return { success: false, error: DEV_BYPASS_MUTATION_ERROR };
+    }
+
+    const updatePayload: UpdateTask = {
+      updated_at: new Date().toISOString(),
+    };
+
+    if (parsed.data.title !== undefined) updatePayload.title = parsed.data.title;
+    if (parsed.data.description !== undefined) updatePayload.description = parsed.data.description;
+    if (parsed.data.dueDate !== undefined) updatePayload.due_date = parsed.data.dueDate;
+    if (parsed.data.priority !== undefined) updatePayload.priority = parsed.data.priority;
+    if (parsed.data.projectId !== undefined) updatePayload.project_id = parsed.data.projectId;
+    if (parsed.data.estimated_minutes !== undefined) {
+      updatePayload.estimated_minutes = parsed.data.estimated_minutes;
+    }
+
+    const { data, error } = await supabase
+      .from('tasks')
+      .update(updatePayload)
+      .eq('id', parsed.data.taskId)
+      .eq('user_id', user.id)
+      .select(`
+        *,
+        project:projects(id, title, slug)
+      `)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Error updating task:', error);
+      return { success: false, error: formatErrorMessage(error) };
+    }
+
+    if (!data) {
+      return { success: false, error: 'Task not found.' };
+    }
+
+    revalidatePath('/tasks');
+    revalidatePath('/dashboard');
+    revalidatePath('/');
+    try {
+      revalidateTag('projects-metrics', 'max');
+    } catch {
+      // Invariant: outside Next.js request context (e.g. tests)
+    }
+
+    return { success: true, data: data as unknown as TaskWithProject };
+  } catch (err) {
+    console.error('Unhandled error in updateTask:', err);
+    return { success: false, error: formatErrorMessage(err) };
+  }
 }
 
 /**

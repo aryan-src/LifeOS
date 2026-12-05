@@ -5,6 +5,7 @@ import { Check, Play, Maximize2, Plus } from 'lucide-react';
 import type { FocusInsight } from '@/lib/daily-loop/types';
 import type { ActiveTimerSnapshot } from './daytime-state';
 import { EmptyState } from '@/components/ui/empty-state';
+import { SuggestedPlanCard } from '@/components/planner/suggested-plan-card';
 
 export interface TodayTaskItem {
   id: string;
@@ -124,6 +125,7 @@ export function MorningState({
         </div>
 
         {/* Task Rows */}
+        <SuggestedPlanCard />
         {tasks.length === 0 ? (
           <EmptyState compact={true} title="No tasks scheduled for today yet." />
         ) : displayTasks.length === 0 ? (

@@ -5,10 +5,12 @@ import { motion, AnimatePresence } from 'motion/react';
 import { TaskItem } from './task-item';
 import { TaskCreateInput } from './task-create-input';
 import {
+  updateTask,
   updateTaskStatus,
   deleteTask,
   updateTaskPriority,
   type TaskWithProject,
+  type UpdateTaskInput,
 } from '@/lib/actions/tasks';
 import type { ProjectOption } from '@/lib/actions/projects-options';
 import { getTodayDate, getLocalDateString } from '@/lib/utils/date';
@@ -36,6 +38,7 @@ type TaskOptimisticAction =
   | { type: 'toggle-complete'; taskId: string; targetState: boolean }
   | { type: 'toggle-in-progress'; taskId: string; targetState: boolean }
   | { type: 'update-priority'; taskId: string; priority: number }
+  | { type: 'update-task'; taskId: string; updates: UpdateTaskInput }
   | { type: 'delete'; taskId: string };
 
 export function TaskChecklist({
@@ -98,6 +101,21 @@ export function TaskChecklist({
             ? {
                 ...task,
                 priority: update.priority,
+              }
+            : task
+        );
+      }
+      if (update.type === 'update-task') {
+        return state.map((task) =>
+          task.id === update.taskId
+            ? {
+                ...task,
+                ...(update.updates.title !== undefined ? { title: update.updates.title } : {}),
+                ...(update.updates.dueDate !== undefined ? { due_date: update.updates.dueDate } : {}),
+                ...(update.updates.priority !== undefined ? { priority: update.updates.priority } : {}),
+                ...(update.updates.estimated_minutes !== undefined
+                  ? { estimated_minutes: update.updates.estimated_minutes }
+                  : {}),
               }
             : task
         );
@@ -207,6 +225,23 @@ export function TaskChecklist({
       } catch (err) {
         console.error('[TaskChecklist] Unhandled error updating priority:', err);
         setErrorMessage('Failed to update priority due to a connection or server error.');
+      }
+    });
+  };
+
+  const handleUpdateTask = (taskId: string, updates: UpdateTaskInput) => {
+    setErrorMessage(null);
+
+    startTransition(async () => {
+      setOptimisticTasks({ type: 'update-task', taskId, updates });
+      try {
+        const response = await updateTask(taskId, updates);
+        if (!response.success) {
+          setErrorMessage(response.error || 'Failed to update task.');
+        }
+      } catch (err) {
+        console.error('[TaskChecklist] Unhandled error updating task:', err);
+        setErrorMessage('Failed to update task due to a connection or server error.');
       }
     });
   };
@@ -422,6 +457,7 @@ export function TaskChecklist({
                         onToggle={handleToggleComplete}
                         onToggleInProgress={handleToggleTaskInProgressWithBinding}
                         onUpdatePriority={handleUpdatePriority}
+                        onUpdateTask={handleUpdateTask}
                         onDelete={handleDelete}
                       />
                     </motion.div>
@@ -504,6 +540,7 @@ export function TaskChecklist({
                               onToggle={handleToggleComplete}
                               onToggleInProgress={handleToggleTaskInProgressWithBinding}
                               onUpdatePriority={handleUpdatePriority}
+                              onUpdateTask={handleUpdateTask}
                               onDelete={handleDelete}
                             />
                           </motion.div>

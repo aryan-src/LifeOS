@@ -1,8 +1,9 @@
 import { GoogleGenAI, ThinkingLevel, Type, type Schema } from '@google/genai';
 import {
-  geminiStructuredResponseSchema,
+  parseGeminiStructuredResponse,
   sanitizeParsedIntents,
 } from './schema';
+import { isSmartQueryEnabled } from '@/lib/feature-flags';
 import type { SmartInputPromptContext } from './server-context';
 import type { SmartInputFailureReason, SmartIntent } from './types';
 
@@ -37,6 +38,7 @@ const SMART_INPUT_RESPONSE_SCHEMA: Schema = {
               'project',
               'idea',
               'navigate',
+              'query',
               'unknown',
             ],
           },
@@ -64,6 +66,7 @@ const SMART_INPUT_RESPONSE_SCHEMA: Schema = {
                 'dueDate',
                 'habit',
                 'minutes',
+                'estimated_minutes',
                 'label',
                 'name',
                 'text',
@@ -97,6 +100,12 @@ const SMART_INPUT_RESPONSE_SCHEMA: Schema = {
               },
               habit: { type: Type.STRING, nullable: true },
               minutes: { type: Type.NUMBER, nullable: true },
+              estimated_minutes: {
+                type: Type.INTEGER,
+                nullable: true,
+                description:
+                  'Estimated duration in minutes (5 to 1440) for task or assignment ONLY when explicitly stated by the user; otherwise null.',
+              },
               label: {
                 type: Type.STRING,
                 nullable: true,
@@ -117,6 +126,25 @@ const SMART_INPUT_RESPONSE_SCHEMA: Schema = {
                   'tasks',
                   'focus',
                 ],
+                nullable: true,
+              },
+              queryFn: {
+                type: Type.STRING,
+                enum: [
+                  'spendByCategory',
+                  'dueThisWeek',
+                  'habitStreak',
+                  'focusTimeThisWeek',
+                  'allowanceRemaining',
+                ],
+                nullable: true,
+                description: 'Read-only query function name when type is query.',
+              },
+              queryCategory: { type: Type.STRING, nullable: true },
+              queryHabit: { type: Type.STRING, nullable: true },
+              queryPeriod: {
+                type: Type.STRING,
+                enum: ['today', 'week', 'month'],
                 nullable: true,
               },
             },
@@ -227,12 +255,12 @@ EXISTING USER ENTITIES (use exact ids when reasonably similar):
 - Projects: ${serializeList(ctx.projects)}
 - Habits: ${serializeList(ctx.habits)}
 
-HINGLISH & ENGLISH RULES:
-- Understand Hinglish naturally:
+HINGLISH, HINDI & ENGLISH RULES:
+- User input may be written in English, Hindi (including Devanagari), or Romanized Hinglish. Understand all three naturally:
   - "aaj" = ${ctx.todayDate}
   - "kal" = determine from tense/context: "kal tak", "kal karna hai", "kal baje" => future (${ctx.tomorrowDate}); "kal liya", "kal kharcha", "kal gaya", "kal tha", "kal kiya" => past (${ctx.yesterdayDate}).
   - "parso" = future (${ctx.dayAfterTomorrowDate}) or past if past tense.
-  - "ghante" / "ghanta" = hours (multiply by 60 for minutes, e.g. "2 ghante" = 120).
+  - "ghante" / "ghanta" = hours (multiply by 60 for minutes, e.g. "3 ghante" = 180, "ek ghanta" = 60, "aadha ghanta" = 30).
   - "ki" / "ka" / "ke" = of / for.
   - "li" / "liya" / "diya" / "kharch" / "kharcha" / "bhara" = spent / paid (past expense).
   - "karna hai" / "banane hai" / "banana hai" / "lena hai" / "submit karna hai" = to do / upcoming task or assignment (note: "assignment" -> assignment type; general study/prep tasks like "notes banane hai" -> task type).
@@ -248,9 +276,14 @@ CLASSIFICATION & SCHEMA RULES:
    - focus_log missing minutes -> set fields.minutes = null and put "minutes" in missing.
    - task with no date mentioned -> leave fields.date = null; if "aaj"/today or "kal" is mentioned on a task, set fields.date accordingly.
    - expense / habit_checkin / focus_log with no date mentioned -> default to today (${ctx.todayDate}).
+   - task or assignment with an explicitly stated duration (e.g. "about 3 hours", "90 min", "3 ghante", "ek ghanta", "aadha ghanta") -> set fields.estimated_minutes as an integer number of minutes between 5 and 1440. Return estimated_minutes ONLY when the user states a duration — NEVER invent or guess one; otherwise set fields.estimated_minutes = null (do NOT put "estimated_minutes" in missing).
 4. Return all dates strictly as "yyyy-MM-dd" and optional task times as 24-hour "HH:mm" (e.g. "5 baje" = "17:00" if evening/afternoon context, or contextually appropriate).
 5. Split compound sentences ("aur", "and", commas) into separate intents in intents[].
-6. Use confidence in [0, 1]. Use type "unknown" with confidence < 0.5 ONLY when input is gibberish or cannot be classified into any action.
+6. Use confidence in [0, 1]. Use type "unknown" with confidence < 0.5 ONLY when input is gibberish or cannot be classified into any action.${
+    isSmartQueryEnabled()
+      ? `\n7. For read-only questions about the user's own data (spending, due items, habit streak, focus time, remaining allowance), use type "query" and set fields.queryFn to ONE of: spendByCategory, dueThisWeek, habitStreak, focusTimeThisWeek, allowanceRemaining.`
+      : ''
+  }
 
 FEW-SHOT EXAMPLES (assuming today is ${ctx.todayDate}, tomorrow is ${ctx.tomorrowDate}):
 - Input: "500 ki vegetable/sabji li"
@@ -260,7 +293,13 @@ FEW-SHOT EXAMPLES (assuming today is ${ctx.todayDate}, tomorrow is ${ctx.tomorro
 - Input: "dbms assignment kal tak submit karna hai"
   Output: {"intents":[{"type":"assignment","confidence":0.93,"matchedId":null,"missing":[],"fields":{"title":"DBMS assignment","course":"DBMS","dueDate":"${ctx.tomorrowDate}"}}]}
 - Input: "aaj java ke notes banane hai"
-  Output: {"intents":[{"type":"task","confidence":0.93,"missing":[],"fields":{"title":"Java notes","date":"${ctx.todayDate}"}}]}
+  Output: {"intents":[{"type":"task","confidence":0.93,"missing":[],"fields":{"title":"Java notes","date":"${ctx.todayDate}","estimated_minutes":null}}]}
+- Input: "essay, about 3 hours"
+  Output: {"intents":[{"type":"task","confidence":0.93,"missing":[],"fields":{"title":"Essay","estimated_minutes":180}}]}
+- Input: "lab report 90 min kal tak"
+  Output: {"intents":[{"type":"assignment","confidence":0.92,"missing":[],"fields":{"title":"Lab report","course":"General","dueDate":"${ctx.tomorrowDate}","estimated_minutes":90}}]}
+- Input: "essay ke liye 3 ghante"
+  Output: {"intents":[{"type":"task","confidence":0.92,"missing":[],"fields":{"title":"Essay","estimated_minutes":180}}]}
 - Input: "gym kiya aaj"
   Output: {"intents":[{"type":"habit_checkin","confidence":0.96,"matchedId":null,"missing":[],"fields":{"habit":"Gym","date":"${ctx.todayDate}"}}]}
 - Input: "2 ghante wireframes pe focus kiya"
@@ -352,7 +391,7 @@ export async function parseSmartInputWithGemini(
         continue;
       }
 
-      const zodResult = geminiStructuredResponseSchema.safeParse(parsedJson);
+      const zodResult = parseGeminiStructuredResponse(parsedJson);
       if (!zodResult.success) {
         const issueSummary = zodResult.error.issues
           .slice(0, 3)

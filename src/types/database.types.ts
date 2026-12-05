@@ -92,6 +92,7 @@ export interface Database {
           description: string | null;
           is_completed: boolean;
           in_progress?: boolean;
+          estimated_minutes?: number | null;
           due_date: string | null;
           priority: number;
           sort_order: number;
@@ -107,6 +108,7 @@ export interface Database {
           description?: string | null;
           is_completed?: boolean;
           in_progress?: boolean;
+          estimated_minutes?: number | null;
           due_date?: string | null;
           priority?: number;
           sort_order?: number;
@@ -122,6 +124,7 @@ export interface Database {
           description?: string | null;
           is_completed?: boolean;
           in_progress?: boolean;
+          estimated_minutes?: number | null;
           due_date?: string | null;
           priority?: number;
           sort_order?: number;
@@ -316,6 +319,7 @@ export interface Database {
           subject: string;
           title: string;
           due_date: string | null;
+          estimated_minutes?: number | null;
           status: AssignmentStatus;
           marks_achieved: number | null;
           total_marks: number | null;
@@ -329,6 +333,7 @@ export interface Database {
           subject: string;
           title: string;
           due_date?: string | null;
+          estimated_minutes?: number | null;
           status?: AssignmentStatus;
           marks_achieved?: number | null;
           total_marks?: number | null;
@@ -342,6 +347,7 @@ export interface Database {
           subject?: string;
           title?: string;
           due_date?: string | null;
+          estimated_minutes?: number | null;
           status?: AssignmentStatus;
           marks_achieved?: number | null;
           total_marks?: number | null;

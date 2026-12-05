@@ -39,7 +39,7 @@ export function TaglineReveal() {
   }, [shouldReduceMotion]);
 
   return (
-    <section ref={containerRef} className="tag-sec" aria-label="What LifeOS does">
+    <section ref={containerRef} className="tag-sec" aria-label="What Stash does">
       <p className="tg">
         {TAGLINE_WORDS.map((word, idx) => {
           const isLit = shouldReduceMotion || idx < litCount;

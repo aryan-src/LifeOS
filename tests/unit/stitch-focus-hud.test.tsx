@@ -52,7 +52,7 @@ describe('Stitch Session Complete Modal & Floating Timer HUD', () => {
       />
     );
     expect(withDock).toContain('data-dock-clearance="32px"');
-    expect(withDock).toContain('bottom-[108px]');
+    expect(withDock).toContain('bottom-[calc(var(--bottom-nav-h,76px)+env(safe-area-inset-bottom,0px)+12px)]');
     expect(withDock).toContain('data-purpose="timer-hud-controls"');
     expect(withDock).toContain('sm:group-hover:opacity-100');
 
@@ -71,6 +71,6 @@ describe('Stitch Session Complete Modal & Floating Timer HUD', () => {
       />
     );
     expect(withoutDock).toContain('bottom-5');
-    expect(withoutDock).not.toContain('bottom-[108px]');
+    expect(withoutDock).not.toContain('bottom-[calc(var(--bottom-nav-h,76px)+env(safe-area-inset-bottom,0px)+12px)]');
   });
 });

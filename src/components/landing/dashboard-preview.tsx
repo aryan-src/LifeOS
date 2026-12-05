@@ -18,7 +18,7 @@ export function DashboardPreview() {
     <motion.div
       className="frame"
       role="img"
-      aria-label="Sample LifeOS dashboard showing a monthly budget, today’s focus timer, habit streak, active projects and a saved idea"
+      aria-label="Sample Stash dashboard showing a monthly budget, today’s focus timer, habit streak, active projects and a saved idea"
       initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-50px' }}

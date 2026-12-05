@@ -1,33 +1,55 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'motion/react';
+import { BRAND } from '@/lib/brand';
+import ShapeHero from '@/components/kokonutui/shape-hero';
+import { CTA_PILL_COUNTS, getCtaPillsForWidth } from '@/components/landing/cta-pills';
 
-export function FinalCTA() {
-  const shouldReduceMotion = useReducedMotion();
+function useCtaPills() {
+  const [count, setCount] = useState<number>(CTA_PILL_COUNTS.desktop);
 
-  const getMotionProps = () => ({
-    initial: shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: '-60px' },
-    transition: {
-      duration: shouldReduceMotion ? 0 : 0.7,
-      ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
-    },
-  });
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const sync = () => {
+      const nextCount = getCtaPillsForWidth(window.innerWidth).length;
+      setCount((prev) => (prev === nextCount ? prev : nextCount));
+    };
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, []);
 
-  return (
-    <section className="sec" id="signup" aria-labelledby="final-title">
-      <div className="sec-in">
-        <motion.div className="final" {...getMotionProps()}>
-          <h2 id="final-title">Put your whole day on one screen</h2>
-          <p>Free for now. Your dashboard is ready as soon as you sign up.</p>
-          <Link className="btn btn-lg" href="/login">
-            Start free
-          </Link>
-        </motion.div>
-      </div>
-    </section>
+  return getCtaPillsForWidth(
+    count === CTA_PILL_COUNTS.desktop
+      ? 1024
+      : count === CTA_PILL_COUNTS.tablet
+        ? 640
+        : 375
   );
 }
+
+export function FinalCta() {
+  const shapes = useCtaPills();
+
+  return (
+    <>
+      <ShapeHero
+        as="h2"
+        fill={1}
+        shapes={shapes}
+        title="Your day, already figured out."
+        description={`Expenses, tasks, deadlines and habits — all in ${BRAND}.`}
+        className="min-h-[600px] sm:min-h-[680px] border-t-2 border-[var(--ink)] bg-[var(--bg)] text-[var(--ink)] [&_h2]:font-[var(--font-display)] [&_h2]:font-extrabold [&_h2]:tracking-[-0.035em] [&_h2]:text-[clamp(38px,6.4vw,88px)] [&_h2]:leading-[0.98] [&_p]:text-[var(--mute)]"
+        actions={
+          <Link className="sl-btn" href="/login">
+            Continue with Google
+          </Link>
+        }
+      />
+      <footer>{BRAND}</footer>
+    </>
+  );
+}
+
+export const FinalCTA = FinalCta;

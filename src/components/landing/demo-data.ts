@@ -161,7 +161,7 @@ export const HOW_IT_WORKS_STEPS: StepItem[] = [
 export const FAQ_ITEMS: FAQItem[] = [
   {
     id: 'what-is-lifeos',
-    question: 'What is LifeOS?',
+    question: 'What is Stash?',
     answer:
       'A single dashboard that tracks your pocket money, daily and weekly tasks, habits, projects and ideas.',
   },
@@ -169,7 +169,7 @@ export const FAQ_ITEMS: FAQItem[] = [
     id: 'is-it-free',
     question: 'Is it really free?',
     answer:
-      'Yes, LifeOS is free to use right now. If that changes, you’ll hear about it before it does.',
+      'Yes, Stash is free to use right now. If that changes, you’ll hear about it before it does.',
   },
   {
     id: 'need-a-card',
@@ -185,7 +185,7 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     id: 'work-on-phone',
     question: 'Does it work on my phone?',
-    answer: 'Yes. LifeOS runs in your phone’s browser, so there’s nothing to install.',
+    answer: 'Yes. Stash runs in your phone’s browser, so there’s nothing to install.',
   },
   {
     id: 'delete-data',

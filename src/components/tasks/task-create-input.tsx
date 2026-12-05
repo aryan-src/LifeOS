@@ -25,6 +25,7 @@ import type { ProjectOption } from '@/lib/actions/projects-options';
 import { getTodayDate } from '@/lib/utils/date';
 import { cn } from '@/lib/utils';
 import { BorderBeam } from '@/components/ui/border-beam';
+import { EstimatedTimeField } from '@/components/ui/estimated-time-field';
 
 // ----------------------------------------------------------------------
 // Transition Physics & Spring Curves from Origin / Jahed AI Input
@@ -138,6 +139,8 @@ export function TaskCreateInput({
   const [dueDate, setDueDate] = useState(selectedDueDate || todayStr);
   const [priority, setPriority] = useState<number>(2);
   const [projectId, setProjectId] = useState<string>('none');
+  const [estimatedMinutes, setEstimatedMinutes] = useState<number | null>(null);
+  const [isEstimateValid, setIsEstimateValid] = useState(true);
 
   // UI Interactive States
   const [expanded, setExpanded] = useState(false);
@@ -268,7 +271,7 @@ export function TaskCreateInput({
 
   // Update overall container height
   useEffect(() => {
-    setContainerHeight(Math.max(116, textareaHeight + 52));
+    setContainerHeight(Math.max(158, textareaHeight + 92));
     setTimeout(updateFades, 0);
   }, [textareaHeight]);
 
@@ -285,6 +288,8 @@ export function TaskCreateInput({
     if (state.success) {
       setTitle('');
       setDueDate(selectedDueDate || todayStr);
+      setEstimatedMinutes(null);
+      setIsEstimateValid(true);
       setIsSmoothResize(false);
       setExpanded(false);
       setIsProjectSelectOpen(false);
@@ -365,6 +370,10 @@ export function TaskCreateInput({
 
   const handleSubmit = () => {
     if (!title.trim() || isPending) return;
+    if (!isEstimateValid) {
+      onError?.('Estimated time must be between 5m and 24h (e.g. 45m, 1.5h, 3 ghante).');
+      return;
+    }
     formRef.current?.requestSubmit();
   };
 
@@ -388,19 +397,24 @@ export function TaskCreateInput({
       <input type="hidden" name="dueDate" value={dueDate} />
       <input type="hidden" name="priority" value={priority} />
       <input type="hidden" name="projectId" value={projectId} />
+      <input type="hidden" name="estimated_minutes" value={estimatedMinutes ?? ''} />
 
       {/* Main Adaptive Task Input Box */}
       <div
         ref={containerRef}
         onMouseDown={(e) => {
-          const isTextarea = e.target === textareaRef.current;
-          if (expanded && !isTextarea && !isPending) {
+          const targetEl = e.target as HTMLElement | null;
+          const isInteractive = targetEl?.closest(
+            'input, button, select, textarea, [data-no-refocus]'
+          );
+          if (expanded && !isInteractive && !isPending) {
             e.preventDefault();
             textareaRef.current?.focus();
           }
         }}
         style={{
-          height: expanded ? containerHeight : 50,
+          height: expanded ? undefined : 50,
+          minHeight: expanded ? containerHeight : 50,
           transition: isSmoothResize
             ? SMOOTH_HEIGHT_TRANSITION
             : SPRING_TRANSITION,
@@ -486,15 +500,32 @@ export function TaskCreateInput({
           }}
         />
 
-        {/* Bottom Task Toolbar Actions */}
+        {/* Spacer preserving textarea height in expanded flex flow */}
+        {expanded && (
+          <div style={{ height: textareaHeight }} aria-hidden="true" />
+        )}
+
+        {/* Expanded Estimated Time & Bottom Task Toolbar Actions */}
         <div
           className={cn(
-            'absolute bottom-2 left-3 right-12 z-[10] flex items-center gap-1.5 transition-all duration-300 ease-[cubic-bezier(0.175,0.885,0.32,1.275)]',
+            'relative z-[10] flex-col gap-2 px-3 pb-2.5 transition-all duration-300 ease-[cubic-bezier(0.175,0.885,0.32,1.275)]',
             expanded
-              ? 'opacity-100 blur-0 translate-y-0 pointer-events-auto'
-              : 'opacity-0 blur-sm translate-y-2 pointer-events-none'
+              ? 'flex opacity-100 blur-0 translate-y-0 pointer-events-auto'
+              : 'hidden opacity-0 blur-sm translate-y-2 pointer-events-none'
           )}
         >
+          <div className="border-t border-outline-variant/40 pt-2">
+            <EstimatedTimeField
+              compact
+              label="Estimated time"
+              value={estimatedMinutes}
+              onChange={setEstimatedMinutes}
+              onValidityChange={setIsEstimateValid}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
           {/* 1. Project Selector Pill */}
           <div className="relative" ref={projectMenuRef}>
             <button
@@ -742,46 +773,48 @@ export function TaskCreateInput({
               </div>
             )}
           </div>
-        </div>
+            </div>
 
-        {/* Action Button & Shortcut Hint at Bottom-Right */}
-        <div className="absolute right-2.5 bottom-2 z-[10] flex items-center gap-1.5">
-          {expanded && (
-            <span className="hidden sm:inline font-mono text-[11px] text-stone-400 dark:text-zinc-500 mr-1 select-none">
-              Press ↵ Enter
-            </span>
-          )}
-          <button
-            id="add-task-btn"
-            type="button"
-            onMouseDown={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-            }}
-            onClick={handleSubmit}
-            disabled={!hasValue || isPending}
-            aria-label="Add Task"
-            style={{ borderRadius: 9999 }}
-            className={cn(
-              'flex size-8 items-center justify-center transition-all duration-300 outline-none cursor-pointer',
-              hasValue
-                ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 shadow-sm hover:opacity-90 active:scale-95'
-                : 'bg-surface-container text-outline/50 cursor-not-allowed opacity-60'
-            )}
-          >
-            {isPending ? (
-              <Loader2 size={15} className="animate-spin text-current" />
-            ) : (
-              <ArrowUp
-                size={15}
-                strokeWidth={2.25}
+            {/* Action Button & Shortcut Hint at Bottom-Right */}
+            <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+              {expanded && (
+                <span className="hidden sm:inline font-mono text-[11px] text-stone-400 dark:text-zinc-500 mr-1 select-none">
+                  Press ↵ Enter
+                </span>
+              )}
+              <button
+                id="add-task-btn"
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onClick={handleSubmit}
+                disabled={!hasValue || isPending}
+                aria-label="Add Task"
+                style={{ borderRadius: 9999 }}
                 className={cn(
-                  'transition-transform duration-200',
-                  hasValue ? 'translate-y-0 scale-100' : 'translate-y-0.5 scale-90'
+                  'flex size-8 items-center justify-center transition-all duration-300 outline-none cursor-pointer',
+                  hasValue
+                    ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 shadow-sm hover:opacity-90 active:scale-95'
+                    : 'bg-surface-container text-outline/50 cursor-not-allowed opacity-60'
                 )}
-              />
-            )}
-          </button>
+              >
+                {isPending ? (
+                  <Loader2 size={15} className="animate-spin text-current" />
+                ) : (
+                  <ArrowUp
+                    size={15}
+                    strokeWidth={2.25}
+                    className={cn(
+                      'transition-transform duration-200',
+                      hasValue ? 'translate-y-0 scale-100' : 'translate-y-0.5 scale-90'
+                    )}
+                  />
+                )}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 

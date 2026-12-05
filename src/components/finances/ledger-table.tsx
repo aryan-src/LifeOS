@@ -19,6 +19,7 @@ import {
   Trash2,
   Plus,
   AlertTriangle,
+  Wallet,
 } from 'lucide-react';
 import { ContinuousPagination } from '@/components/ui/continuous-pagination';
 
@@ -437,7 +438,9 @@ export function LedgerTable({
 
         {/* Expense Records Table */}
         <div
-          className="min-h-[420px] overflow-x-auto overflow-y-hidden"
+          className={`overflow-x-auto overflow-y-hidden flex flex-col ${
+            paginatedTransactions.length > 0 ? 'min-h-[420px]' : ''
+          }`}
           tabIndex={0}
           role="region"
           aria-label="Recent expenses table"
@@ -472,36 +475,20 @@ export function LedgerTable({
               </tr>
             </thead>
 
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.tbody
-                key={safeCurrentPage}
-                className="divide-y divide-outline-variant/40 font-sans text-[13px] leading-[18px] text-on-surface"
-                id="ledger-table-body"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{
-                  opacity: 0,
-                  transition: { duration: 0.15 },
-                }}
-                transition={{ duration: 0.18 }}
-              >
-                {paginatedTransactions.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={6}
-                      className="py-24 text-center text-on-surface-variant"
-                    >
-                      <p className="font-sans text-[14px] leading-5 font-medium text-on-surface">
-                        No transactions found
-                      </p>
-                      <p className="mt-1 font-sans text-[13px] leading-[18px] text-on-surface-variant">
-                        {searchQuery || selectedCategory !== 'all'
-                          ? 'Try adjusting your search or category filter'
-                          : 'Record a new expense to start tracking'}
-                      </p>
-                    </td>
-                  </tr>
-                ) : (
+            {paginatedTransactions.length > 0 && (
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.tbody
+                  key={safeCurrentPage}
+                  className="divide-y divide-outline-variant/40 font-sans text-[13px] leading-[18px] text-on-surface"
+                  id="ledger-table-body"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{
+                    opacity: 0,
+                    transition: { duration: 0.15 },
+                  }}
+                  transition={{ duration: 0.18 }}
+                >
                   <AnimatePresence mode="popLayout" initial={false}>
                     {paginatedTransactions.map((row, index) => {
                       const isIncome = row.type === 'income' || row.amount > 0;
@@ -609,10 +596,47 @@ export function LedgerTable({
                       );
                     })}
                   </AnimatePresence>
-                )}
-              </motion.tbody>
-            </AnimatePresence>
+                </motion.tbody>
+              </AnimatePresence>
+            )}
           </table>
+
+          {paginatedTransactions.length === 0 && (
+            <div
+              data-purpose="ledger-table-empty"
+              className="flex flex-1 min-h-[300px] flex-col items-center justify-center px-6 py-12 text-center"
+            >
+              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border fin-hairline bg-surface-container-low text-on-surface-variant">
+                <Wallet className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <p className="font-sans text-[15px] leading-5 font-semibold text-on-surface">
+                No transactions found
+              </p>
+              <p className="mt-1 max-w-xs font-sans text-[13px] leading-[18px] text-on-surface-variant">
+                {searchQuery || selectedCategory !== 'all'
+                  ? 'Try adjusting your search or category filter'
+                  : 'Record a new expense to start tracking'}
+              </p>
+              <button
+                type="button"
+                data-purpose="empty-add-expense-btn"
+                onClick={() => {
+                  if (onRecordExpense) {
+                    onRecordExpense();
+                    return;
+                  }
+                  const omniInput = document.querySelector<HTMLInputElement>(
+                    '[data-purpose="smart-input"], #smart-capture-input'
+                  );
+                  omniInput?.focus();
+                }}
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#1F5D4A] px-4 py-2 font-sans text-[13px] leading-4 font-medium text-white shadow-xs transition-colors hover:bg-[#184B3B] cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Add Expense</span>
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Pagination Footer */}

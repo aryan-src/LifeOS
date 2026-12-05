@@ -207,6 +207,7 @@ html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expe
   background-color: var(--fin-surface) !important;
   color: var(--fin-ink) !important;
   border-color: var(--fin-border) !important;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08) !important;
 }
 
 html:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="expenses-header-controls"] [data-purpose="finances-sage-group"] button[data-purpose="finances-sage-tab-active"] svg,
@@ -330,7 +331,13 @@ html:is(:root, [data-theme]) [data-purpose="finances-stage"] select[data-purpose
   color: var(--fin-ink) !important;
 }
 
-:is(:root, [data-theme]) [data-purpose="finances-stage"] tbody tr:hover {
+:is(:root, [data-theme]) [data-purpose="finances-stage"] #spending-ledger-table,
+:is(:root, [data-theme]) [data-purpose="finances-stage"] #ledger-table-body,
+:is(:root, [data-theme]) [data-purpose="finances-stage"] [data-purpose="ledger-table-empty"] {
+  background-color: transparent !important;
+}
+
+:is(:root, [data-theme]) [data-purpose="finances-stage"] tbody tr:not([data-empty-row="true"]):hover {
   background-color: var(--fin-task-row) !important;
 }
 

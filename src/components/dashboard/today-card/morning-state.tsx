@@ -1,9 +1,11 @@
 'use client';
 
 import React from 'react';
-import { Check, Play, Maximize2, Plus } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Play, Maximize2, Plus } from 'lucide-react';
 import type { FocusInsight } from '@/lib/daily-loop/types';
 import type { ActiveTimerSnapshot } from './daytime-state';
+import { filterIncompleteTodayTasks } from './today-tasks';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SuggestedPlanCard } from '@/components/planner/suggested-plan-card';
 
@@ -11,6 +13,8 @@ export interface TodayTaskItem {
   id: string;
   title: string;
   is_completed: boolean;
+  due_date?: string | null;
+  project?: { title: string; slug: string } | null;
 }
 
 export interface MorningStateProps {
@@ -41,15 +45,16 @@ export function MorningState({
   onOpenFocusView,
   onAddTask,
 }: MorningStateProps) {
-  const incompleteTasks = tasks.filter((t) => !t.is_completed);
+  const reduceMotion = useReducedMotion();
+  const incompleteTasks = filterIncompleteTodayTasks(tasks);
   const topPriorityTask =
-    tasks.find((t) => t.id === selectedTaskId && !t.is_completed) ||
+    incompleteTasks.find((t) => t.id === selectedTaskId) ||
     incompleteTasks[0] ||
     null;
 
   const remainingTasks = topPriorityTask
-    ? tasks.filter((t) => t.id !== topPriorityTask.id)
-    : tasks;
+    ? incompleteTasks.filter((t) => t.id !== topPriorityTask.id)
+    : incompleteTasks;
   const displayTasks = remainingTasks;
   const isTimerLive =
     activeTimer !== null &&
@@ -126,8 +131,8 @@ export function MorningState({
 
         {/* Task Rows */}
         <SuggestedPlanCard />
-        {tasks.length === 0 ? (
-          <EmptyState compact={true} title="No tasks scheduled for today yet." />
+        {incompleteTasks.length === 0 ? (
+          <EmptyState compact={true} title="All clear for today." />
         ) : displayTasks.length === 0 ? (
           <div className="rounded-[12px] border border-outline-variant bg-background px-4 py-2.5 text-center font-sans text-body-xs dash-text-muted">
             No other tasks scheduled for today.
@@ -137,39 +142,39 @@ export function MorningState({
             className="flex flex-col gap-2"
             data-purpose="today-morning-plan-list"
           >
-            {displayTasks.map((task) => (
-              <div
-                key={task.id}
-                data-purpose="today-task-row"
-                className="flex min-h-[44px] items-center gap-3 rounded-[12px] border px-4 py-2.5 transition-opacity hover:opacity-95"
-              >
-                <button
-                  type="button"
-                  onClick={() => onToggleTask(task.id)}
-                  aria-label={`Mark ${task.title} as ${task.is_completed ? 'incomplete' : 'complete'}`}
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 ${
-                    task.is_completed
-                      ? 'bg-primary text-on-primary'
-                      : 'border border-outline-variant bg-surface-container-lowest text-transparent hover:border-primary'
-                  }`}
+            <AnimatePresence initial={false}>
+              {displayTasks.map((task) => (
+                <motion.div
+                  key={task.id}
+                  initial={false}
+                  exit={
+                    reduceMotion
+                      ? { opacity: 0, transition: { duration: 0 } }
+                      : {
+                          opacity: 0,
+                          height: 0,
+                          transition: { duration: 0.25, ease: 'easeOut' },
+                        }
+                  }
+                  data-purpose="today-task-row"
+                  className="flex min-h-[44px] items-center gap-3 overflow-hidden rounded-[12px] border px-4 py-2.5 transition-opacity hover:opacity-95"
                 >
-                  {task.is_completed ? (
-                    <Check className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" />
-                  ) : null}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSelectTask(task.id)}
-                  className={`flex-1 min-w-0 text-left font-sans text-[14px] leading-5 break-words cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 rounded ${
-                    task.is_completed
-                      ? 'dash-text-muted line-through'
-                      : 'font-medium text-on-surface'
-                  }`}
-                >
-                  {task.title}
-                </button>
-              </div>
-            ))}
+                  <button
+                    type="button"
+                    onClick={() => onToggleTask(task.id)}
+                    aria-label={`Mark ${task.title} complete`}
+                    className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-transparent transition-colors hover:border-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => onSelectTask(task.id)}
+                    className="flex-1 min-w-0 text-left font-sans text-[14px] leading-5 font-medium text-on-surface break-words cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50 rounded"
+                  >
+                    {task.title}
+                  </button>
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
         )}
       </div>

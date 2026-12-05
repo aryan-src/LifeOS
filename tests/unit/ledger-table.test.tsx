@@ -264,5 +264,28 @@ describe('LifeOSLedgerTable Component & Helpers', () => {
       expect(html).toContain('overflow-y-hidden');
       expect(html).toContain('id="ledger-table-body"');
     });
+
+    it('renders unified empty state with wallet icon, Add Expense CTA, and no stray min-h-[420px] split', () => {
+      const html = renderToString(
+        <LedgerTable
+          transactions={[]}
+          onDelete={vi.fn().mockResolvedValue({ success: true })}
+          onRecordExpense={vi.fn()}
+          viewMode="table"
+          onViewModeChange={vi.fn()}
+        />
+      );
+
+      expect(html).toContain('data-purpose="ledger-table-empty"');
+      expect(html).toContain('No transactions found');
+      expect(html).toContain('Record a new expense to start tracking');
+      expect(html).toContain('data-purpose="empty-add-expense-btn"');
+      expect(html).toContain('Add Expense');
+      expect(html).toContain('bg-[#1F5D4A]');
+      expect(html).not.toContain('min-h-[420px]');
+      expect(html).toContain('id="view-table-btn"');
+      expect(html).toContain('id="view-grid-btn"');
+      expect(html).toContain('aria-pressed="true"');
+    });
   });
 });

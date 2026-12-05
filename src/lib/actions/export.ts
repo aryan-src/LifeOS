@@ -6,6 +6,7 @@ import type { ActionResponse } from '@/types/action.types';
 import type { NoteExportItem, TransactionExportItem, AssignmentExportItem, TaskExportItem, HabitExportItem } from '@/lib/export/formatters';
 
 export interface FullAccountExportData {
+  version: 1;
   exportedAt: string;
   notes: NoteExportItem[];
   projects: Array<{
@@ -47,6 +48,7 @@ export async function getFullAccountExport(): Promise<ActionResponse<FullAccount
       return {
         success: true,
         data: {
+          version: 1,
           exportedAt: new Date().toISOString(),
           notes: [],
           projects: [],
@@ -111,6 +113,7 @@ export async function getFullAccountExport(): Promise<ActionResponse<FullAccount
     ]);
 
     const exportData: FullAccountExportData = {
+      version: 1,
       exportedAt: new Date().toISOString(),
       notes: (notesRes.data || []) as unknown as NoteExportItem[],
       projects: (projectsRes.data || []) as unknown as FullAccountExportData['projects'],

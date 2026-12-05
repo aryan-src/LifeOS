@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useUIStore } from '@/lib/store/use-ui-store';
 import { useFocusTimerStore } from '@/lib/store/use-focus-timer-store';
 import { toggleHabitLog, type HabitWithLog } from '@/lib/actions/habits';
@@ -181,8 +181,15 @@ export function Variant3DashboardView({
       id: t.id,
       title: t.title,
       is_completed: Boolean(t.is_completed),
+      due_date: t.due_date ?? null,
+      project: t.project ? { title: t.project.title, slug: t.project.slug } : null,
     }))
   );
+  const [completedToast, setCompletedToast] = useState<{
+    taskId: string;
+    title: string;
+  } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setLocalTasks(
@@ -190,9 +197,26 @@ export function Variant3DashboardView({
         id: t.id,
         title: t.title,
         is_completed: Boolean(t.is_completed),
+        due_date: t.due_date ?? null,
+        project: t.project ? { title: t.project.title, slug: t.project.slug } : null,
       }))
     );
   }, [todayTasks]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const showCompletedToast = (taskId: string, title: string) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setCompletedToast({ taskId, title });
+    toastTimerRef.current = setTimeout(() => {
+      setCompletedToast(null);
+      toastTimerRef.current = null;
+    }, 5000);
+  };
 
   const handleToggleTask = async (taskId: string) => {
     const target = localTasks.find((t) => t.id === taskId);
@@ -203,6 +227,13 @@ export function Variant3DashboardView({
       prev.map((t) => (t.id === taskId ? { ...t, is_completed: nextCompleted } : t))
     );
 
+    if (nextCompleted) {
+      showCompletedToast(taskId, target.title);
+    } else if (completedToast?.taskId === taskId) {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      setCompletedToast(null);
+    }
+
     try {
       await toggleTask(taskId, nextCompleted);
     } catch (err) {
@@ -210,6 +241,10 @@ export function Variant3DashboardView({
       setLocalTasks((prev) =>
         prev.map((t) => (t.id === taskId ? { ...t, is_completed: target.is_completed } : t))
       );
+      if (nextCompleted) {
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        setCompletedToast(null);
+      }
     }
   };
 
@@ -342,6 +377,28 @@ export function Variant3DashboardView({
           </section>
         </div>
       </div>
+
+      {completedToast && (
+        <div
+          role="status"
+          data-purpose="today-task-completed-toast"
+          className="fixed bottom-24 right-6 z-50 flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest/95 px-4 py-2.5 font-sans text-body-sm font-medium text-on-surface shadow-ambient backdrop-blur-xl"
+        >
+          <span>Task completed</span>
+          <button
+            type="button"
+            onClick={() => {
+              const { taskId } = completedToast;
+              if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+              setCompletedToast(null);
+              void handleToggleTask(taskId);
+            }}
+            className="rounded-md px-2 py-0.5 font-sans text-[12px] font-semibold text-primary hover:bg-primary/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+          >
+            Undo
+          </button>
+        </div>
+      )}
     </div>
   );
 }
